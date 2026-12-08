@@ -56,7 +56,7 @@ Second \"item\" text"</string>
     <string name="morphe_kakaotalk_chatlog_read_receipts_user">ユーザー</string>
     <string name="morphe_kakaotalk_channel_id_label">チャンネルID</string>
     <string name="morphe_kakaotalk_channel_id_copied">チャンネルIDをコピーしました</string>
-    <string name="morphe_label_for_ample_settings">Ayufa</string>
+    <string name="morphe_label_for_ample_settings">Morphe設定</string>
     <string name="morphe_settings_section_chat">チャット</string>
     <string name="morphe_settings_section_navigation">外観とナビゲーション</string>
     <string name="morphe_settings_section_features">機能</string>

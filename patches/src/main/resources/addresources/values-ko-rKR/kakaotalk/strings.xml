@@ -40,7 +40,7 @@
     <string name="morphe_kakaotalk_chatlog_read_receipts_user">사용자</string>
     <string name="morphe_kakaotalk_channel_id_label">채널 ID</string>
     <string name="morphe_kakaotalk_channel_id_copied">채널 ID 복사됨</string>
-    <string name="morphe_label_for_ample_settings">Ayufa</string>
+    <string name="morphe_label_for_ample_settings">Morphe 설정</string>
     <string name="morphe_settings_section_chat">채팅</string>
     <string name="morphe_settings_section_navigation">화면 및 탐색</string>
     <string name="morphe_settings_section_features">기능</string>
