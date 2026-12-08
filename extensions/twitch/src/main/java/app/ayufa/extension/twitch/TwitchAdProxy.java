@@ -47,10 +47,12 @@ public final class TwitchAdProxy {
     private static volatile int loadCount = 0;
     private static volatile int preloadCount = 0;
     private static volatile int loadSourceCount = 0;
+    private static volatile int exoCount = 0;
     private static volatile String lastChannel = "";
     private static volatile String lastStatus = "未通信";
     private static volatile String lastSeenHost = "";
     private static volatile String lastNonTargetHost = "";
+    private static volatile String lastExoHost = "";
 
     private TwitchAdProxy() {
     }
@@ -68,9 +70,13 @@ public final class TwitchAdProxy {
         StringBuilder sb = new StringBuilder("プロキシ状態: " + lastStatus + "（計 " + rewriteCount + " 回）");
         sb.append(" [load:").append(loadCount)
                 .append(" pre:").append(preloadCount)
-                .append(" src:").append(loadSourceCount).append(']');
+                .append(" src:").append(loadSourceCount)
+                .append(" exo:").append(exoCount).append(']');
         if (!lastSeenHost.isEmpty()) {
             sb.append(" / 直近ロード: ").append(lastSeenHost);
+        }
+        if (!lastExoHost.isEmpty()) {
+            sb.append(" / Exo: ").append(lastExoHost);
         }
         if (!lastNonTargetHost.isEmpty()) {
             sb.append(" / 対象外: ").append(lastNonTargetHost);
@@ -293,6 +299,32 @@ public final class TwitchAdProxy {
     /** Rewrites preloaded {@code Source} Usher URIs so preloaded live streams also use the proxy. */
     public static Uri rewritePreloadUri(Uri uri) {
         preloadCount++;
+        if (uri != null) {
+            Uri rewritten = rewriteUri(uri);
+            if (rewritten == uri) {
+                String h = uri.getHost();
+                if (h != null && !h.isEmpty() && !h.endsWith("luminous.dev")) {
+                    lastNonTargetHost = h;
+                }
+            }
+            return rewritten;
+        }
+        return null;
+    }
+
+    /** Rewrites URIs loaded by the ExoPlayer-backed core player ({@code tv.twitch.android.shared.player.core.b.A0}). */
+    public static Uri rewriteExoUri(Uri uri) {
+        exoCount++;
+        if (uri == null) {
+            return null;
+        }
+        try {
+            String h = uri.getHost();
+            if (h != null && !h.isEmpty()) {
+                lastExoHost = h;
+            }
+        } catch (Throwable ignored) {
+        }
         return rewriteUri(uri);
     }
 

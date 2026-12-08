@@ -100,5 +100,17 @@ val streamAdProxyPatch = bytecodePatch(
                 move-result-object $reg
             """.trimIndent()
         }
+
+        // Second player implementation (ExoPlayer-backed Ltv/twitch/android/shared/player/core/b;.A0):
+        // p1 is v29 (> v15), v0 is free scratch at index 0.
+        ExoCorePlayerLoadUriFingerprint.method.addInstructions(
+            0,
+            """
+                move-object/from16 v0, p1
+                invoke-static { v0 }, $TWITCH_AD_PROXY_CLASS->rewriteExoUri(Landroid/net/Uri;)Landroid/net/Uri;
+                move-result-object v0
+                move-object/from16 p1, v0
+            """.trimIndent()
+        )
     }
 }

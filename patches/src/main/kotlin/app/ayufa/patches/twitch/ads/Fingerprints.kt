@@ -145,6 +145,17 @@ internal object UsherPreloadUrlBuildFingerprint : Fingerprint(
     )
 )
 
+/** ExoPlayer-backed core player URI loader (`Ltv/twitch/android/shared/player/core/b;.A0(Uri, Lkq60;)V`, `regs=31, ins=3, p1=v29, v0 free`). Verified against 32.3.0. */
+internal object ExoCorePlayerLoadUriFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/shared/player/core/b;",
+    name = "A0",
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/net/Uri;",
+        "Lkq60;"
+    )
+)
+
 /** GraphQL AdProperties primary constructor (`regs=10, ins=10, p0=v0`). Verified against 32.3.0. */
 internal object AdPropertiesInitFingerprint : Fingerprint(
     definingClass = "Ltv/twitch/android/models/graphql/AdProperties;",
