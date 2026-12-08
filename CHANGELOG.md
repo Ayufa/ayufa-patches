@@ -1,3 +1,9 @@
+## [1.8.1](https://github.com/Ayufa/ayufa-patches/compare/v1.8.0...v1.8.1) (2026-12-08)
+
+### 🐛 Bug Fixes
+
+* **KakaoTalk:** internal resource cleanup ([fa9fa31](https://github.com/Ayufa/ayufa-patches/commit/fa9fa3175032f2dcb44f6a90825a18ede0751130))
+
 ## [1.8.0](https://github.com/Ayufa/ayufa-patches/compare/v1.7.0...v1.8.0) (2026-12-08)
 
 ### ✨ New Features
