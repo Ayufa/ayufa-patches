@@ -2,6 +2,9 @@ name: Build .mpp (manual)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - wip/twitch
 
 permissions:
   contents: read
