@@ -28,6 +28,7 @@ public final class TwitchAutoClaim {
     // Diagnostics: which stage of the claim chain was reached last, and the
     // last swallowed error, so a failure can be pinpointed from the status row.
     private static volatile int pointsHookFired = 0;
+    private static volatile int pointsCtorFired = 0;
     private static volatile String lastStage = "-";
     private static volatile String lastError = "";
 
@@ -55,7 +56,7 @@ public final class TwitchAutoClaim {
         return "自動受け取り: ポイント " + pointsClaimed
                 + " / Drops " + dropsClaimed
                 + " / 連続視聴 " + streaksClaimed
-                + "\n診断: フック " + pointsHookFired
+                + "\n診断: フック " + pointsHookFired + " / 生成 " + pointsCtorFired
                 + " / クライアント " + (graphQlClient != null ? "有" : "無")
                 + " / 段階 " + lastStage
                 + (lastError.isEmpty() ? "" : " / " + lastError);
@@ -64,6 +65,20 @@ public final class TwitchAutoClaim {
     /** Auto-claims a Channel Points bonus chest when {@code ClaimAvailableModel} is returned. */
     public static void onChannelPointsClaimAvailable(Object claimAvailableModel) {
         pointsHookFired++;
+        claimPoints(claimAvailableModel);
+    }
+
+    /**
+     * Entry point hooked at {@code ClaimAvailableModel.<init>}: the model is
+     * deserialized from the PubSub event, so its construction fires no matter
+     * which consumer ends up displaying the chest.
+     */
+    public static void onClaimAvailableModelCreated(Object claimAvailableModel) {
+        pointsCtorFired++;
+        claimPoints(claimAvailableModel);
+    }
+
+    private static void claimPoints(Object claimAvailableModel) {
         stage("hook");
         if (claimAvailableModel == null || !TwitchSettings.autoClaimPoints()) {
             stage("hook-gate");

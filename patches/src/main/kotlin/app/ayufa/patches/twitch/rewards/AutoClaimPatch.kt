@@ -44,6 +44,24 @@ internal object ClaimAvailableModelGetterFingerprint : Fingerprint(
     parameters = listOf()
 )
 
+/**
+ * Channel Points claim model constructor. The model is deserialized from
+ * the PubSub event, so its construction fires regardless of which consumer
+ * displays the chest (the container getter turned out not to be called in
+ * every session). Verified against 32.3.0.
+ */
+internal object ClaimAvailableModelInitFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/models/communitypoints/ClaimAvailableModel;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf(
+        "Ljava/lang/String;",
+        "Ltv/twitch/android/models/Tuid;",
+        "Ltv/twitch/android/models/Tuid;",
+        "Ltv/twitch/android/models/communitypoints/PointGain;"
+    )
+)
+
 /** Drops claim container getter. Verified against 32.3.0. */
 internal object DropsClaimContainerGetterFingerprint : Fingerprint(
     definingClass = "Ltv/twitch/android/shared/drops/model/DropsClaimPubSubResponse\$DropsClaimContainer;",
@@ -100,6 +118,21 @@ val autoClaimPatch = bytecodePatch(
             """
                 invoke-static { $reg }, $TWITCH_AUTO_CLAIM_CLASS->onChannelPointsClaimAvailable(Ljava/lang/Object;)V
             """.trimIndent()
+        }
+
+        ClaimAvailableModelInitFingerprint.method.apply {
+            val insns = implementation?.instructions
+                ?: throw PatchException("ClaimAvailableModel.<init> has no implementation")
+            val returnIndex = insns.indexOfFirst { it.opcode == Opcode.RETURN_VOID }
+            if (returnIndex < 0) {
+                throw PatchException("No return-void found in ClaimAvailableModel.<init>")
+            }
+            addInstructions(
+                returnIndex,
+                """
+                    invoke-static { p0 }, $TWITCH_AUTO_CLAIM_CLASS->onClaimAvailableModelCreated(Ljava/lang/Object;)V
+                """.trimIndent()
+            )
         }
 
         DropsClaimContainerGetterFingerprint.method.rewriteAllReturnObjects { reg ->
