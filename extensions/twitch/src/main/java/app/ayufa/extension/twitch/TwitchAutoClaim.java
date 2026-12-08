@@ -55,7 +55,17 @@ public final class TwitchAutoClaim {
                 return;
             }
             String claimId = (String) idObj;
-            String channelId = chObj.toString();
+            String channelId = null;
+            try {
+                Object idVal = chObj.getClass().getMethod("getId").invoke(chObj);
+                if (idVal != null) {
+                    channelId = idVal.toString();
+                }
+            } catch (Throwable ignored) {
+            }
+            if (channelId == null) {
+                channelId = chObj.toString();
+            }
             if (claimId.isEmpty() || channelId.isEmpty() || !markClaimed("cp:" + claimId)) {
                 return;
             }
@@ -213,30 +223,65 @@ public final class TwitchAutoClaim {
                         }
                     });
 
-            Object observable = targetMethod.invoke(null, client, mutation, mapperProxy, 12);
-            if (observable == null) {
+            // Llnj.m returns a Kotlin coroutines Flow, NOT an Rx type: the app
+            // itself converts it with RxHelperKt.e(...) (which yields an Rx
+            // Single) and only then subscribes. Mirror that exactly.
+            Object flow = targetMethod.invoke(null, client, mutation, mapperProxy, 12);
+            if (flow == null) {
                 return false;
             }
 
-            for (Method m : observable.getClass().getMethods()) {
-                if (!"subscribe".equals(m.getName())) {
+            ClassLoader cl = clientClass.getClassLoader();
+            Class<?> rxHelper = Class.forName("tv.twitch.android.util.RxHelperKt", false, cl);
+            Method convert = null;
+            for (Method m : rxHelper.getMethods()) {
+                if (!"e".equals(m.getName())
+                        || !java.lang.reflect.Modifier.isStatic(m.getModifiers())) {
                     continue;
                 }
                 Class<?>[] params = m.getParameterTypes();
-                if (params.length == 2 && params[0].isInterface() && params[1].isInterface()) {
-                    InvocationHandler noop = new InvocationHandler() {
-                        @Override
-                        public Object invoke(Object proxy, Method method, Object[] args) {
-                            return null;
-                        }
-                    };
-                    Object onNext = Proxy.newProxyInstance(
-                            params[0].getClassLoader(), new Class<?>[]{params[0]}, noop);
-                    Object onError = Proxy.newProxyInstance(
-                            params[1].getClassLoader(), new Class<?>[]{params[1]}, noop);
-                    m.invoke(observable, onNext, onError);
-                    return true;
+                if (params.length == 1 && params[0].isAssignableFrom(flow.getClass())) {
+                    convert = m;
+                    break;
                 }
+            }
+            if (convert == null) {
+                return false;
+            }
+            Object single = convert.invoke(null, flow);
+            if (single == null) {
+                return false;
+            }
+
+            // Find subscribe(observer): the observer interface (SingleObserver)
+            // lives in the io.reactivex root package, and subscribing must not
+            // return another Single (rules out map/flatMap-style operators,
+            // whose callbacks live in io.reactivex.functions).
+            for (Method m : single.getClass().getMethods()) {
+                if (m.getParameterCount() != 1) {
+                    continue;
+                }
+                Class<?> p = m.getParameterTypes()[0];
+                if (!p.isInterface()) {
+                    continue;
+                }
+                Package pkg = p.getPackage();
+                if (pkg == null || !"io.reactivex".equals(pkg.getName())) {
+                    continue;
+                }
+                if (m.getReturnType().isAssignableFrom(single.getClass())) {
+                    continue;
+                }
+                InvocationHandler noop = new InvocationHandler() {
+                    @Override
+                    public Object invoke(Object proxy, Method method, Object[] args) {
+                        return null;
+                    }
+                };
+                Object observer = Proxy.newProxyInstance(
+                        p.getClassLoader(), new Class<?>[]{p}, noop);
+                m.invoke(single, observer);
+                return true;
             }
         } catch (Throwable ignored) {
         }

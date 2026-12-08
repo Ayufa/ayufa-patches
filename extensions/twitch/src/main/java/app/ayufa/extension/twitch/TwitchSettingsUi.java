@@ -6,12 +6,10 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
-import android.content.res.ColorStateList;
-import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
-import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.text.InputType;
 import android.util.TypedValue;
@@ -29,15 +27,47 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 /**
- * Full-screen native settings sub-page styled after stock Twitch settings
- * screens (flat list, hairline dividers, dark/light theme aware, and stock
- * Switch/Radio rows).
+ * Full-screen native settings sub-page rendered entirely with the host
+ * activity's own theme (the stock Twitch settings theme): no hardcoded
+ * palette and no manual widget tinting, so switches, radio buttons, text
+ * and backgrounds look exactly like the stock settings screens.
  */
 public final class TwitchSettingsUi {
 
-    private static final int ACCENT = 0xFF9146FF;
-
     private TwitchSettingsUi() {
+    }
+
+    /** Resolves a theme color attribute, falling back when unresolved. */
+    private static int themeColor(Context ctx, int attr, int fallback) {
+        TypedValue out = new TypedValue();
+        if (ctx.getTheme().resolveAttribute(attr, out, true)) {
+            if (out.type >= TypedValue.TYPE_FIRST_COLOR_INT
+                    && out.type <= TypedValue.TYPE_LAST_COLOR_INT) {
+                return out.data;
+            }
+            if (out.resourceId != 0) {
+                try {
+                    return ctx.getResources().getColor(out.resourceId, ctx.getTheme());
+                } catch (Resources.NotFoundException ignored) {
+                }
+            }
+        }
+        return fallback;
+    }
+
+    private static boolean isDarkColor(int color) {
+        double luminance = (0.299 * Color.red(color) + 0.587 * Color.green(color)
+                + 0.114 * Color.blue(color)) / 255.0;
+        return luminance < 0.5;
+    }
+
+    /** Blends fg over bg with the given alpha (0-255) for fg. */
+    private static int blendOver(int fg, int bg, int alpha) {
+        float a = alpha / 255f;
+        int r = (int) (Color.red(fg) * a + Color.red(bg) * (1 - a));
+        int g = (int) (Color.green(fg) * a + Color.green(bg) * (1 - a));
+        int b = (int) (Color.blue(fg) * a + Color.blue(bg) * (1 - a));
+        return Color.rgb(r, g, b);
     }
 
     public static void show(final Activity activity) {
@@ -46,19 +76,18 @@ public final class TwitchSettingsUi {
         }
         TwitchSettings.init(activity);
 
-        boolean isDark = (activity.getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        final int bg = isDark ? 0xFF0E0E10 : 0xFFFFFFFF;
-        final int surface = isDark ? 0xFF18181B : 0xFFF2F2F4;
-        final int textPrimary = isDark ? 0xFFEFEFF1 : 0xFF0E0E10;
-        final int textSecondary = isDark ? 0xFFADADB8 : 0xFF53535F;
-        final int dividerColor = isDark ? 0xFF1F1F23 : 0xFFE5E5E8;
-        final int borderColor = isDark ? 0xFF3A3A3D : 0xFFD0D0D6;
-        final int trackOff = isDark ? 0xFF53535F : 0xFFB8B8C2;
+        // Every color comes from the host (stock Twitch settings) theme.
+        final int bg = themeColor(activity, android.R.attr.colorBackground, 0xFF0E0E10);
+        final int textPrimary = themeColor(activity, android.R.attr.textColorPrimary, 0xFFEFEFF1);
+        final int textSecondary = themeColor(activity, android.R.attr.textColorSecondary, 0xFFADADB8);
+        final int dividerColor = blendOver(textSecondary, bg, 0x40);
+        final boolean isDark = isDarkColor(bg);
 
         final float density = activity.getResources().getDisplayMetrics().density;
 
-        final Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar);
+        // No explicit theme: the dialog inherits the activity's theme, so all
+        // widgets (Switch, RadioButton, EditText) render exactly like stock.
+        final Dialog dialog = new Dialog(activity);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
         LinearLayout root = new LinearLayout(activity);
@@ -66,7 +95,7 @@ public final class TwitchSettingsUi {
         root.setBackgroundColor(bg);
         root.setFitsSystemWindows(true);
 
-        // Top app bar (56dp) matching Twitch's stock Toolbar
+        // Top app bar (56dp)
         LinearLayout appBar = new LinearLayout(activity);
         appBar.setOrientation(LinearLayout.HORIZONTAL);
         appBar.setGravity(Gravity.CENTER_VERTICAL);
@@ -115,7 +144,7 @@ public final class TwitchSettingsUi {
 
         // Section: 広告ブロック
         addSectionHeader(activity, list, density, textSecondary, "広告ブロック");
-        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor, trackOff,
+        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor,
                 "ライブ配信の本編広告をブロック",
                 "配信の HLS プレイリストを広告回避プロキシ経由にします",
                 TwitchSettings.streamAdBlock(),
@@ -125,7 +154,7 @@ public final class TwitchSettingsUi {
                         TwitchSettings.setStreamAdBlock(isChecked);
                     }
                 });
-        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor, trackOff,
+        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor,
                 "画面内・フィード広告を非表示",
                 "フィード動画広告・ディスプレイ広告・音声広告を非表示にします",
                 TwitchSettings.hideAds(),
@@ -138,7 +167,7 @@ public final class TwitchSettingsUi {
 
         // Section: チャット・プライバシー
         addSectionHeader(activity, list, density, textSecondary, "チャット・プライバシー");
-        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor, trackOff,
+        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor,
                 "削除済みチャットメッセージを残す",
                 "CLEARMSG / CLEARCHAT によるチャット削除を無視します",
                 TwitchSettings.showDeletedMessages(),
@@ -148,7 +177,7 @@ public final class TwitchSettingsUi {
                         TwitchSettings.setShowDeletedMessages(isChecked);
                     }
                 });
-        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor, trackOff,
+        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor,
                 "トラッキング・解析を無効化",
                 "ComScore / Branch / Spade を停止（minute-watched は維持）",
                 TwitchSettings.disableTracking(),
@@ -161,7 +190,7 @@ public final class TwitchSettingsUi {
 
         // Section: 自動受け取り
         addSectionHeader(activity, list, density, textSecondary, "自動受け取り");
-        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor, trackOff,
+        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor,
                 "チャンネルポイントを自動取得",
                 "配信視聴中のボーナス宝箱を自動で受け取ります",
                 TwitchSettings.autoClaimPoints(),
@@ -171,7 +200,7 @@ public final class TwitchSettingsUi {
                         TwitchSettings.setAutoClaimPoints(isChecked);
                     }
                 });
-        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor, trackOff,
+        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor,
                 "Drops を自動受け取り",
                 "獲得条件を満たした Drops を自動で受け取ります",
                 TwitchSettings.autoClaimDrops(),
@@ -181,7 +210,7 @@ public final class TwitchSettingsUi {
                         TwitchSettings.setAutoClaimDrops(isChecked);
                     }
                 });
-        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor, trackOff,
+        addToggleRow(activity, list, density, textPrimary, textSecondary, dividerColor,
                 "連続視聴ボーナスを自動受け取り",
                 "連続視聴マイルストーン到達時に自動で共有・受け取りします",
                 TwitchSettings.autoClaimWatchStreak(),
@@ -281,21 +310,13 @@ public final class TwitchSettingsUi {
         inputWrap.setPadding((int) (16 * density), (int) (12 * density),
                 (int) (16 * density), (int) (12 * density));
 
+        // No custom background/border: the theme styles the EditText like stock.
         final EditText customInput = new EditText(activity);
         customInput.setHint("https://eu.luminous.dev/live/{channel}");
-        customInput.setHintTextColor(textSecondary);
-        customInput.setTextColor(textPrimary);
         customInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
         customInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         customInput.setSingleLine(true);
         customInput.setText(TwitchSettings.getCustomProxyUrl());
-        GradientDrawable inputBg = new GradientDrawable();
-        inputBg.setColor(surface);
-        inputBg.setCornerRadius(4 * density);
-        inputBg.setStroke(Math.max(1, (int) density), borderColor);
-        customInput.setBackground(inputBg);
-        int inPad = (int) (12 * density);
-        customInput.setPadding(inPad, inPad, inPad, inPad);
         inputWrap.addView(customInput, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         list.addView(inputWrap, new LinearLayout.LayoutParams(
@@ -404,7 +425,6 @@ public final class TwitchSettingsUi {
             int textPrimary,
             int textSecondary,
             int dividerColor,
-            int trackOff,
             String title,
             String subtitle,
             boolean initialValue,
@@ -443,20 +463,10 @@ public final class TwitchSettingsUi {
             textCol.addView(subView, subLp);
         }
 
+        // No manual tinting: the host theme styles the switch like stock.
         final Switch sw = new Switch(ctx);
         sw.setChecked(initialValue);
         sw.setOnCheckedChangeListener(listener);
-        try {
-            sw.setThumbTintList(ColorStateList.valueOf(Color.WHITE));
-            sw.setTrackTintList(new ColorStateList(
-                    new int[][]{
-                            new int[]{android.R.attr.state_checked},
-                            new int[]{}
-                    },
-                    new int[]{ACCENT, trackOff}
-            ));
-        } catch (Throwable ignored) {
-        }
 
         row.addView(textCol, textLp);
         row.addView(sw);
@@ -520,9 +530,9 @@ public final class TwitchSettingsUi {
             textCol.addView(subView, subLp);
         }
 
+        // No manual tinting: the host theme styles the radio button like stock.
         RadioButton rb = new RadioButton(ctx);
         rb.setChecked(checked);
-        rb.setButtonTintList(ColorStateList.valueOf(ACCENT));
         rb.setClickable(false);
         rb.setFocusable(false);
 
