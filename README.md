@@ -3,69 +3,77 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
-  <img alt="Ayufa Patches" src=".github/assets/banner-dark.svg" width="100%">
+  <img alt="Ayufa Patches" src=".github/assets/banner-dark.svg" width="640">
 </picture>
 
 <br>
-<br>
 
-Morphe 向けの個人パッチ集です。広告の非表示や細かい使い勝手の改善をまとめています。
+Morphe 向けの個人パッチ集です。広告を消したり、細かい使い勝手を整えたりしています。
 
 <br>
 
 <a href="https://morphe.software/add-source?github=Ayufa/ayufa-patches">
-  <img src=".github/assets/add-to-morphe.svg" alt="Morphe に追加" height="44">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/cta-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/cta-light.svg">
+    <img alt="Add to Morphe" src=".github/assets/cta-dark.svg" height="50">
+  </picture>
 </a>
 
 <br>
 <br>
 
-<a href="https://github.com/Ayufa/ayufa-patches/releases"><img src="https://img.shields.io/github/v/release/Ayufa/ayufa-patches?include_prereleases&style=flat&label=release&color=2D5BA8&labelColor=1F2328" alt="Release"></a>&nbsp;
-<a href="LICENSE"><img src="https://img.shields.io/github/license/Ayufa/ayufa-patches?style=flat&label=license&color=2E9E9B&labelColor=1F2328" alt="License"></a>&nbsp;
-<a href="https://github.com/Ayufa/ayufa-patches/issues"><img src="https://img.shields.io/github/issues/Ayufa/ayufa-patches?style=flat&label=issues&color=57606A&labelColor=1F2328" alt="Issues"></a>
-
-<br>
-
-**日本語** &nbsp;·&nbsp; [English](README.en.md) &nbsp;·&nbsp; [Releases](https://github.com/Ayufa/ayufa-patches/releases) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Sponsors](https://github.com/sponsors/Ayufa)
+**日本語** &nbsp;/&nbsp; [English](README.en.md) &nbsp;·&nbsp; [Releases](https://github.com/Ayufa/ayufa-patches/releases) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Issues](https://github.com/Ayufa/ayufa-patches/issues) &nbsp;·&nbsp; [Sponsors](https://github.com/sponsors/Ayufa)
 
 </div>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img alt="" src=".github/assets/divider-dark.svg" width="560">
+  </picture>
+</p>
 
-> [!NOTE]
-> 公式の [Morphe パッチ](https://github.com/MorpheApp/morphe-patches) ではありません。個人環境で動作確認したものを公開しているため、利用は自己責任でお願いします。
+> 公式の [Morphe パッチ](https://github.com/MorpheApp/morphe-patches) ではなく、個人が趣味で作っているものです。自分の端末で動作確認していますが、すべての環境での動作は保証できません。
 
 ## 使い方
 
-1. 上の **Add to Morphe** ボタンから、このリポジトリを Morphe のパッチソースに追加します。
-2. 下の表にある**対応バージョンの APK** を用意します（バージョン違いには適用できません）。
-3. 適用したいパッチを選んでビルドします（本家パッチとの併用は不要で、単体で動作します）。
+1. 上の **Add to Morphe** から、このリポジトリを Morphe のパッチソースに追加する
+2. 下の表にある**対応バージョンの APK** を用意する（バージョン違いは非対応）
+3. 使いたいパッチを選んで適用する（本家パッチは不要・単体で動作）
 
 ## 対応アプリ
 
-| アプリ | 対応バージョン | パッチ数 |
+| アプリ | バージョン | パッチ数 |
 | :--- | :---: | :---: |
 | **Simeji** | `23.8` | 14 |
 | **Kakao Talk** | `26.10.1` | 79 |
 | **Yahoo!乗換案内** | `8.5.8` | 2 |
 
-<sub>※ 上記のほか、汎用パッチ（Disable Sentry telemetry）を 1 件含みます。</sub>
+<sub>※ ほかに汎用パッチ（Disable Sentry telemetry）を 1 件含みます。</sub>
 
-### Simeji (`23.8`)
+### メモ・注意点
 
-- **アプリ内設定で切り替え可能** — 「アプリ内設定画面を追加」を当てると、Simeji の **設定タブ一番下** に「Ayufaパッチ設定」が追加され、再パッチなしで各パッチをオン／オフできます（初期値は VIP 偽装のみオフ）。
-- **23.8 では署名検証回避が必須** — 「変換エンジンの署名検証を回避」をオフにすると、再署名ビルドで変換候補が表示されなくなります。
-- **Google ログイン不可** — 再署名により署名照合が通らなくなるため、Google アカウントではログインできません。Baidu アカウント（ID／パスワード）でのログインは利用できます。
-- **VIP 偽装の範囲** — ツールバーカスタマイズや自作きせかえの VIP パーツなど、端末内で完結する機能のみ対象です。クラウドきせかえ・バックアップ・翻訳・AI 枠などサーバー判定の特典は使えません。
+**Simeji (`23.8`)**
+- 「アプリ内設定画面を追加」を当てると、Simeji の **設定タブ一番下** に「Ayufaパッチ設定」が出て、再パッチなしでオン／オフできます（初期値は VIP 偽装のみオフ）。
+- 23.8 では「変換エンジンの署名検証を回避」を有効にしてください（オフだと変換候補が出ません）。
+- 再署名のため Google アカウントではログインできません。Baidu アカウント（ID／パスワード）は使えます。
+- 「VIPを偽装」で動くのは端末内で完結する機能だけです（クラウドきせかえ・バックアップ・翻訳・AI 枠などサーバー判定の特典は使えません）。
 
-### Kakao Talk (`26.10.1`)
+**Kakao Talk (`26.10.1`)**
+- チャット・オープンチャット・プロフィール・広告／テレメトリ周りなど 79 件。詳細は下のパッチ一覧から確認できます。
 
-- チャット・オープンチャット・プロフィール・広告／テレメトリ関連など 79 件のパッチを収録しています。各パッチの詳細は下の「パッチ一覧」を開いて確認してください。
+**Yahoo!乗換案内 (`8.5.8`)**
+- バナー・ネイティブ広告、全画面オーバーレイ広告、LY 連携モーダルを消します。動画広告は対象外です（配布形式は分割 APK）。
 
-### Yahoo!乗換案内 (`8.5.8`)
-
-- バナー・ネイティブ広告、全画面オーバーレイ広告、LY 連携のプロモーションモーダルを非表示にします。
-- 動画広告は対象外です。配布形式は分割 APK（XAPK 等）になります。
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img alt="" src=".github/assets/divider-dark.svg" width="560">
+  </picture>
+</p>
 
 ## パッチ一覧
 
@@ -226,13 +234,21 @@ Morphe 向けの個人パッチ集です。広告の非表示や細かい使い�
 
 <!-- PATCHES_END -->
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img alt="" src=".github/assets/divider-dark.svg" width="560">
+  </picture>
+</p>
+
 ## よくある質問
 
 <details>
 <summary>対応バージョン以外の APK にも当てられますか？</summary>
 <br>
 
-当てられません。バージョンごとにバイトコードを検証しているため、必ず対応バージョンの APK を用意してください。
+当てられません。バージョンごとに動作を確認しているため、対応バージョンの APK を用意してください。
 
 </details>
 
@@ -248,37 +264,42 @@ Morphe 向けの個人パッチ集です。広告の非表示や細かい使い�
 <summary>「VIPを偽装」をオンにしてもクラウドきせかえが使えません</summary>
 <br>
 
-VIP 偽装が有効にするのは端末内で完結する判定（ツールバーカスタマイズ、自作きせかえの VIP パーツなど）のみです。クラウドきせかえ・バックアップ・翻訳・AI 枠などサーバー側で管理される特典は利用できません。
+端末内で完結する判定（ツールバーカスタマイズ、自作きせかえの VIP パーツなど）のみ対象です。クラウドきせかえ・バックアップ・翻訳・AI 枠などサーバー側で管理される特典は使えません。
 
 </details>
 
 <details>
-<summary>本家の Morphe パッチと一緒に適用する必要はありますか？</summary>
+<summary>本家の Morphe パッチと一緒に使う必要がありますか？</summary>
 <br>
 
 不要です。このリポジトリのパッチは単体で動作します。
 
 </details>
 
-## 不具合の報告
+## 不具合の報告・ビルド
 
-[Issues](https://github.com/Ayufa/ayufa-patches/issues) から報告してください。以下の情報を添えていただけると確認がスムーズです。
+不具合は [Issues](https://github.com/Ayufa/ayufa-patches/issues) へどうぞ。**アプリ名とバージョン / 使ったリリース（例: `v1.8.1`） / APK の形式（単一 APK・XAPK 等） / 可能ならログ** を添えてもらえると助かります。
 
-- アプリ名とバージョン
-- 使用したリリース（例: `v1.8.1`）
-- APK の入手元と形式（単一 APK / XAPK など）
-- エラーログ（取得できる場合）
-
-## 自分でビルドする
+自分でビルドする場合は次を実行すると `patches/build/libs/` に `.mpp` が生成されます。
 
 ```bash
 ./gradlew :patches:buildAndroid
 ```
 
-ビルドが完了すると `patches/build/libs/` に `.mpp` バンドルが生成されます。開発は `dev` ブランチで行い、`main` へのマージで安定版リリースが作成されます（上流追従の詳細は [docs/UPSTREAM.md](docs/UPSTREAM.md)）。
+<sub>開発は `dev` ブランチで行い、`main` へのマージで安定版リリースが作られます（[docs/UPSTREAM.md](docs/UPSTREAM.md)）。</sub>
 
-## クレジット・ライセンス
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img alt="" src=".github/assets/divider-dark.svg" width="560">
+  </picture>
+</p>
 
-- ベース: [Morphe](https://github.com/MorpheApp/) / [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template)
-- 支援（任意）: [GitHub Sponsors](https://github.com/sponsors/Ayufa)
-- ライセンス: [GPL-3.0](LICENSE)（[NOTICE](NOTICE) もあわせてご確認ください）
+<p align="center">
+  <sub>
+    Based on <a href="https://github.com/MorpheApp/">Morphe</a> &amp; <a href="https://github.com/MorpheApp/morphe-patches-template">morphe-patches-template</a>
+    &nbsp;·&nbsp; <a href="LICENSE">GPL-3.0</a> (<a href="NOTICE">NOTICE</a>)
+    &nbsp;·&nbsp; <a href="https://github.com/sponsors/Ayufa">GitHub Sponsors</a>
+  </sub>
+</p>

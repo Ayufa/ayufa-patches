@@ -3,43 +3,45 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
-  <img alt="Ayufa Patches" src=".github/assets/banner-dark.svg" width="100%">
+  <img alt="Ayufa Patches" src=".github/assets/banner-dark.svg" width="640">
 </picture>
 
 <br>
-<br>
 
-A personal Morphe patch collection for ad removal and quality-of-life tweaks across Android apps.
+A personal Morphe patch collection — ad removal and small quality-of-life tweaks for everyday Android apps.
 
 <br>
 
 <a href="https://morphe.software/add-source?github=Ayufa/ayufa-patches">
-  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="44">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/cta-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/cta-light.svg">
+    <img alt="Add to Morphe" src=".github/assets/cta-dark.svg" height="50">
+  </picture>
 </a>
 
 <br>
 <br>
 
-<a href="https://github.com/Ayufa/ayufa-patches/releases"><img src="https://img.shields.io/github/v/release/Ayufa/ayufa-patches?include_prereleases&style=flat&label=release&color=2D5BA8&labelColor=1F2328" alt="Release"></a>&nbsp;
-<a href="LICENSE"><img src="https://img.shields.io/github/license/Ayufa/ayufa-patches?style=flat&label=license&color=2E9E9B&labelColor=1F2328" alt="License"></a>&nbsp;
-<a href="https://github.com/Ayufa/ayufa-patches/issues"><img src="https://img.shields.io/github/issues/Ayufa/ayufa-patches?style=flat&label=issues&color=57606A&labelColor=1F2328" alt="Issues"></a>
-
-<br>
-
-[日本語](README.md) &nbsp;·&nbsp; **English** &nbsp;·&nbsp; [Releases](https://github.com/Ayufa/ayufa-patches/releases) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Sponsors](https://github.com/sponsors/Ayufa)
+[日本語](README.md) &nbsp;/&nbsp; **English** &nbsp;·&nbsp; [Releases](https://github.com/Ayufa/ayufa-patches/releases) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Issues](https://github.com/Ayufa/ayufa-patches/issues) &nbsp;·&nbsp; [Sponsors](https://github.com/sponsors/Ayufa)
 
 </div>
 
----
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img alt="" src=".github/assets/divider-dark.svg" width="560">
+  </picture>
+</p>
 
-> [!NOTE]
-> These are not official [Morphe patches](https://github.com/MorpheApp/morphe-patches). Patches are tested on personal devices only; use at your own risk.
+> Not an official [Morphe](https://github.com/MorpheApp/morphe-patches) repository. Patches are tested on personal devices only; use at your own risk.
 
 ## Getting Started
 
-1. Tap **Add to Morphe** above to register this repository as a patch source.
-2. Prepare the **exact target APK version** listed below (other versions are not supported).
-3. Pick the patches you want and build — no upstream patches are required.
+1. Tap **Add to Morphe** above to add this repository as a patch source.
+2. Grab the **exact target APK version** listed below (other versions are not supported).
+3. Select the patches you want and build — works standalone without upstream patches.
 
 ## Supported Apps
 
@@ -51,25 +53,27 @@ A personal Morphe patch collection for ad removal and quality-of-life tweaks acr
 
 <sub>Also includes 1 universal patch (Disable Sentry telemetry).</sub>
 
-### Simeji (`23.8`)
+### Notes
 
-- **In-app toggles** — With 「アプリ内設定画面を追加」 applied, an "Ayufaパッチ設定" entry is added to the bottom of Simeji's **Settings** tab so every patch can be toggled without re-patching (everything enabled by default except VIP spoofing).
-- **Signature bypass required on 23.8** — Keep 「変換エンジンの署名検証を回避」 enabled; otherwise `libbaiduime.so` refuses to initialize conversion candidates in re-signed builds.
-- **No Google Sign-In** — Re-signed APKs cannot pass Google Sign-In's package + certificate check. Baidu account (ID/password) login is unaffected.
-- **Scope of VIP spoofing** — Only on-device features (toolbar customization, VIP parts in custom skins, etc.) are unlocked. Server-side perks such as cloud skins, backup, translation, and AI quotas remain unavailable.
+**Simeji (`23.8`)**
+- With 「アプリ内設定画面を追加」 applied, "Ayufaパッチ設定" appears at the bottom of Simeji's **Settings** tab to toggle every patch without re-patching (all on by default except VIP spoofing).
+- Keep 「変換エンジンの署名検証を回避」 enabled on 23.8, otherwise conversion candidates will not initialize in re-signed builds.
+- Google Sign-In does not work on re-signed APKs; Baidu account (ID/password) login is unaffected.
+- VIP spoofing only unlocks on-device features (toolbar customization, VIP parts in custom skins). Server-side perks (cloud skins, backup, translation, AI quota) remain unavailable.
 
-### Kakao Talk (`26.10.1`)
+**Kakao Talk (`26.10.1`)**
+- 79 patches covering chats, Open Chat, profile media, ads, and telemetry. See the full list in the [Japanese README](README.md#パッチ一覧).
 
-- Includes 79 patches covering chats, Open Chat, profile media, ads, and telemetry. See the full list in the [Japanese README](README.md#パッチ一覧).
+**Yahoo! Transit (`8.5.8`)**
+- Removes banner/native ads, full-screen overlay ads, and the LY linkage modal. Video ads are out of scope (distributed as split APKs).
 
-### Yahoo! Transit (`8.5.8`)
-
-- Removes banner/native ads, full-screen overlay ads, and the LY linkage promotion modal.
-- Video ads are out of scope. The app is distributed as split APKs (XAPK, etc.).
-
-## Patches List
-
-See the auto-generated full list in the [Japanese README](README.md#パッチ一覧).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img alt="" src=".github/assets/divider-dark.svg" width="560">
+  </picture>
+</p>
 
 ## FAQ
 
@@ -77,7 +81,7 @@ See the auto-generated full list in the [Japanese README](README.md#パッチ一
 <summary>Can I apply these patches to other app versions?</summary>
 <br>
 
-No. Each patch is verified against the exact target bytecode, so please match the supported version.
+No. Each patch is verified against the exact target version's bytecode.
 
 </details>
 
@@ -85,7 +89,7 @@ No. Each patch is verified against the exact target bytecode, so please match th
 <summary>Why does Google Sign-In fail on Simeji?</summary>
 <br>
 
-Re-signed APKs cannot pass Google Sign-In's signature verification (package name + certificate), which cannot be bypassed by a patch. Use a Baidu account (ID/password) instead.
+Re-signed APKs cannot pass Google Sign-In's package + certificate check. Use a Baidu account (ID/password) instead.
 
 </details>
 
@@ -93,7 +97,7 @@ Re-signed APKs cannot pass Google Sign-In's signature verification (package name
 <summary>Does VIP spoofing unlock cloud skins or AI features?</summary>
 <br>
 
-No. Only checks evaluated on-device (toolbar customization, VIP parts in custom skins, etc.) are affected. Server-verified perks remain unavailable.
+No. Only on-device checks are affected; server-verified perks remain unavailable.
 
 </details>
 
@@ -105,25 +109,30 @@ No. These patches work standalone.
 
 </details>
 
-## Reporting Bugs
+## Bug Reports & Building
 
-Please open an issue in [Issues](https://github.com/Ayufa/ayufa-patches/issues) and include:
+Please report bugs in [Issues](https://github.com/Ayufa/ayufa-patches/issues) with the **app name & version**, **release tag** (e.g. `v1.8.1`), **APK format** (single APK / XAPK), and **logs** if available.
 
-- App name and version
-- Patch release used (e.g. `v1.8.1`)
-- APK source and format (single APK / XAPK, etc.)
-- Logs, if available
-
-## Building
+To build locally (outputs `.mpp` to `patches/build/libs/`):
 
 ```bash
 ./gradlew :patches:buildAndroid
 ```
 
-The compiled `.mpp` bundle is written to `patches/build/libs/`. Development happens on `dev`, and merging into `main` cuts a stable release (see [docs/UPSTREAM.md](docs/UPSTREAM.md) for upstream tracking details).
+<sub>Development happens on `dev`; merging to `main` cuts a stable release ([docs/UPSTREAM.md](docs/UPSTREAM.md)).</sub>
 
-## Credits & License
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img alt="" src=".github/assets/divider-dark.svg" width="560">
+  </picture>
+</p>
 
-- Built on [Morphe](https://github.com/MorpheApp/) and [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template)
-- Support (optional): [GitHub Sponsors](https://github.com/sponsors/Ayufa)
-- License: [GPL-3.0](LICENSE) (see also [NOTICE](NOTICE))
+<p align="center">
+  <sub>
+    Based on <a href="https://github.com/MorpheApp/">Morphe</a> &amp; <a href="https://github.com/MorpheApp/morphe-patches-template">morphe-patches-template</a>
+    &nbsp;·&nbsp; <a href="LICENSE">GPL-3.0</a> (<a href="NOTICE">NOTICE</a>)
+    &nbsp;·&nbsp; <a href="https://github.com/sponsors/Ayufa">GitHub Sponsors</a>
+  </sub>
+</p>
