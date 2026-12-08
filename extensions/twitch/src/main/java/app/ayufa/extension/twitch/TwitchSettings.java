@@ -332,4 +332,45 @@ public final class TwitchSettings {
     public static List<?> filterAdList(List<?> original) {
         return hideAds() ? Collections.emptyList() : original;
     }
+
+    // ---- Ad-block gate hit counters (diagnostics shown in the settings status) ----
+
+    private static void bumpCounter(String key) {
+        try {
+            SharedPreferences sp = prefs();
+            if (sp != null) {
+                sp.edit().putInt(key, sp.getInt(key, 0) + 1).apply();
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Called when the feed video ad player's parse step is blocked. */
+    public static void countVideoAdParse() {
+        bumpCounter("gate_video_ad_parse");
+    }
+
+    /** Called when the feed video ad player's player-build step is blocked. */
+    public static void countVideoAdBuild() {
+        bumpCounter("gate_video_ad_build");
+    }
+
+    /** Called when the feed video ad player's activation step is blocked. */
+    public static void countVideoAdActive() {
+        bumpCounter("gate_video_ad_active");
+    }
+
+    public static String getAdBlockStatusSummary() {
+        try {
+            SharedPreferences sp = prefs();
+            if (sp == null) {
+                return "広告ブロック: 記録なし";
+            }
+            return "広告ブロック: 動画 parse " + sp.getInt("gate_video_ad_parse", 0)
+                    + " / build " + sp.getInt("gate_video_ad_build", 0)
+                    + " / active " + sp.getInt("gate_video_ad_active", 0);
+        } catch (Throwable ignored) {
+            return "広告ブロック: 記録なし";
+        }
+    }
 }

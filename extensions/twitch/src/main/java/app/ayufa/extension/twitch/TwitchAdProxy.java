@@ -46,6 +46,8 @@ public final class TwitchAdProxy {
     private static volatile int rewriteCount = 0;
     private static volatile String lastChannel = "";
     private static volatile String lastStatus = "未通信";
+    private static volatile String lastSeenHost = "";
+    private static volatile String lastNonTargetHost = "";
 
     private TwitchAdProxy() {
     }
@@ -60,7 +62,14 @@ public final class TwitchAdProxy {
         if (rewriteCount == 0 && "未通信".equals(lastStatus)) {
             return "プロキシ状態: 未通信（配信を開くとここに記録されます）";
         }
-        return "プロキシ状態: " + lastStatus + "（計 " + rewriteCount + " 回）";
+        StringBuilder sb = new StringBuilder("プロキシ状態: " + lastStatus + "（計 " + rewriteCount + " 回）");
+        if (!lastSeenHost.isEmpty()) {
+            sb.append(" / 直近ロード: ").append(lastSeenHost);
+        }
+        if (!lastNonTargetHost.isEmpty()) {
+            sb.append(" / 対象外: ").append(lastNonTargetHost);
+        }
+        return sb.toString();
     }
 
     /**
@@ -110,13 +119,19 @@ public final class TwitchAdProxy {
             }
 
             String originalUrl = origUriObj.toString();
+            String seenHost = ((Uri) origUriObj).getHost();
+            if (seenHost != null && !seenHost.isEmpty()) {
+                lastSeenHost = seenHost;
+            }
             String rewrittenUrl = rewriteUrl(originalUrl);
             if (rewrittenUrl == null || rewrittenUrl.equals(originalUrl)) {
+                if (seenHost != null && !seenHost.isEmpty()) {
+                    lastNonTargetHost = seenHost;
+                }
                 if (TwitchSettings.streamAdBlock()
                         && rewriteCount == 0
                         && "未通信".equals(lastStatus)) {
-                    String host = ((Uri) origUriObj).getHost();
-                    lastStatus = "対象外URL: " + (host != null ? host : "unknown");
+                    lastStatus = "対象外URL: " + (seenHost != null ? seenHost : "unknown");
                 }
                 if (player != null) {
                     synchronized (PENDING_LOADS) {

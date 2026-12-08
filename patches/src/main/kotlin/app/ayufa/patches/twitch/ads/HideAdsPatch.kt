@@ -4,7 +4,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
 import app.ayufa.patches.twitch.shared.TWITCH_SETTINGS_CLASS
 import app.ayufa.patches.twitch.shared.finishIfEnabledAfterSuperOnCreate
-import app.ayufa.patches.twitch.shared.returnVoidIfEnabled
+import app.ayufa.patches.twitch.shared.returnVoidIfEnabledCounting
 import app.ayufa.patches.twitch.shared.rewriteAllReturnObjects
 
 @Suppress("unused")
@@ -19,16 +19,19 @@ val hideTwitchAdsPatch = bytecodePatch(
     extendWith("extensions/twitch.mpe")
 
     execute {
-        VideoAdPlayerParseAndBuildFingerprint.method.returnVoidIfEnabled(
+        VideoAdPlayerParseAndBuildFingerprint.method.returnVoidIfEnabledCounting(
             "hideAds",
+            "countVideoAdParse",
             "ayufa_twitch_video_ad_parse"
         )
-        VideoAdPlayerBuildPlayerFingerprint.method.returnVoidIfEnabled(
+        VideoAdPlayerBuildPlayerFingerprint.method.returnVoidIfEnabledCounting(
             "hideAds",
+            "countVideoAdBuild",
             "ayufa_twitch_video_ad_build"
         )
-        VideoAdPlayerApplyActiveFingerprint.method.returnVoidIfEnabled(
+        VideoAdPlayerApplyActiveFingerprint.method.returnVoidIfEnabledCounting(
             "hideAds",
+            "countVideoAdActive",
             "ayufa_twitch_video_ad_active"
         )
 

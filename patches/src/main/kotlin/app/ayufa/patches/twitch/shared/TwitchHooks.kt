@@ -123,6 +123,28 @@ internal fun MutableMethod.returnVoidIfEnabled(helper: String, label: String) {
 }
 
 /**
+ * Like [returnVoidIfEnabled], but also bumps a diagnostic counter on
+ * `TwitchSettings` (a `()V` method named [counter]) when the gate blocks,
+ * so the settings status can prove the gate actually fired.
+ */
+internal fun MutableMethod.returnVoidIfEnabledCounting(
+    helper: String,
+    counter: String,
+    label: String
+) {
+    addInstructions(
+        0,
+        settingsGate(helper, label) +
+            """
+                invoke-static {}, $TWITCH_SETTINGS_CLASS->$counter()V
+                return-void
+                :$label
+                nop
+            """
+    )
+}
+
+/**
  * Finishes the activity right after `super.onCreate()` (or Hilt wrapper) when
  * [helper] on `TwitchSettings` returns true (requires `local >= 1`).
  */

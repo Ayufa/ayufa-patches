@@ -307,7 +307,8 @@ public final class TwitchSettingsUi {
 
         final String statusText = TwitchAdProxy.getStatusSummary()
                 + "\n" + TwitchAutoClaim.getStatusSummary()
-                + "\n" + TwitchStartupTab.getStatusSummary();
+                + "\n" + TwitchStartupTab.getStatusSummary()
+                + "\n" + TwitchSettings.getAdBlockStatusSummary();
         LinearLayout statusRow = new LinearLayout(activity);
         statusRow.setOrientation(LinearLayout.VERTICAL);
         statusRow.setPadding((int) (16 * density), (int) (12 * density),

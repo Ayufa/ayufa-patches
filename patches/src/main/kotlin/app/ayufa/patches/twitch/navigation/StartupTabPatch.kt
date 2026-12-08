@@ -49,6 +49,22 @@ internal object DiscoveryFeedHomePresenterInitFingerprint : Fingerprint(
     )
 )
 
+/**
+ * The app's own default-home-page provider (`Lqhk;.b()`).
+ *
+ * Its result is baked into the bottom-navigation home destination
+ * (`Ll9o;.<init>` builds the home destination's arguments from it), so this
+ * is the single chokepoint every home startup path consumes. Verified
+ * against Twitch 32.3.0 (`regs=3`, `this=v2`; reads the
+ * `default_home_page` experiment preference and otherwise returns Live).
+ */
+internal object DefaultHomePageProviderFingerprint : Fingerprint(
+    definingClass = "Lqhk;",
+    name = "b",
+    returnType = "Ltv/twitch/android/models/feed/DiscoveryFeedPage;",
+    parameters = listOf()
+)
+
 @Suppress("unused")
 val startupTabPatch = bytecodePatch(
     name = "起動時のホームタブを選択可能にする",
@@ -61,6 +77,23 @@ val startupTabPatch = bytecodePatch(
     extendWith("extensions/twitch.mpe")
 
     execute {
+        // Primary hook: replace the default home page at its provider.
+        // v0 is safe scratch here: the original body's first write to v0 is
+        // the move-result of its own first call, which still happens after
+        // this prologue when the configured page is null (stock behavior).
+        DefaultHomePageProviderFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static {}, $TWITCH_STARTUP_TAB_CLASS->resolveConfiguredPage()Ljava/lang/Object;
+                move-result-object v0
+                if-eqz v0, :ayufa_default_home_stock
+                check-cast v0, Ltv/twitch/android/models/feed/DiscoveryFeedPage;
+                return-object v0
+                :ayufa_default_home_stock
+                nop
+            """.trimIndent()
+        )
+
         DiscoveryFeedHomePresenterInitFingerprint.method.addInstructions(
             0,
             """
