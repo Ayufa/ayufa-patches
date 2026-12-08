@@ -41,13 +41,13 @@ internal const val EXTENSION_CLASS =
     "Lapp/ayufa/extension/kakaotalk/patches/BypassMoatCheckPatch;"
 internal const val BYPASS_MOAT =
     "Lapp/ayufa/extension/kakaotalk/settings/Settings;->bypassMoatIntegrityCheck()Z"
-private const val MOAT_STATUS_GATE_METHOD = "revanced_moatStatusGate"
-private const val MOAT_INITIALIZE_GATE_METHOD = "revanced_moatInitializeGate"
-private const val MOAT_UPDATE_GATE_METHOD = "revanced_moatUpdateGate"
-private const val MOAT_PATTERN_GATE_METHOD = "revanced_moatPatternGate"
-private const val MOAT_PACKAGES_GATE_METHOD = "revanced_moatPackagesGate"
-private const val MOAT_SUPPORT_GATE_METHOD = "revanced_moatSupportGate"
-private const val MOAT_LOG_GATE_METHOD = "revanced_moatLogGate"
+private const val MOAT_STATUS_GATE_METHOD = "ayufa_moatStatusGate"
+private const val MOAT_INITIALIZE_GATE_METHOD = "ayufa_moatInitializeGate"
+private const val MOAT_UPDATE_GATE_METHOD = "ayufa_moatUpdateGate"
+private const val MOAT_PATTERN_GATE_METHOD = "ayufa_moatPatternGate"
+private const val MOAT_PACKAGES_GATE_METHOD = "ayufa_moatPackagesGate"
+private const val MOAT_SUPPORT_GATE_METHOD = "ayufa_moatSupportGate"
+private const val MOAT_LOG_GATE_METHOD = "ayufa_moatLogGate"
 private const val CONTEXT_TYPE = "Landroid/content/Context;"
 private const val STRING_TYPE = "Ljava/lang/String;"
 private const val MAP_TYPE = "Ljava/util/Map;"
@@ -411,7 +411,7 @@ val bypassMoatCheckPatch = patch(
                     "(${parameters.joinToString("")})${gate.target.returnType}"
             var callSites = 0
             methodCall(gate.target).matchAllMethodIndicesForEach(requireMatches = false) { index ->
-                if (name.startsWith("revanced_moat")) return@matchAllMethodIndicesForEach
+                if (name.startsWith("ayufa_moat")) return@matchAllMethodIndicesForEach
                 replaceInvoke(index, descriptor)
                 callSites++
             }

@@ -29,7 +29,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
-private const val ADD_MORPHE_SETTINGS_ITEM_METHOD = "revanced_addMorpheSettingsItem"
+private const val ADD_MORPHE_SETTINGS_ITEM_METHOD = "ayufa_addMorpheSettingsItem"
 private const val DEFAULT_CONSTRUCTOR_MARKER = "Lkotlin/jvm/internal/DefaultConstructorMarker;"
 
 @Suppress("unused")
@@ -137,7 +137,7 @@ val addSettingsTabPatch = patch(
             new-instance v$instanceRegister, ${mainSettingItemTypeClass.type}
             const-string v$nameRegister, "MORPHE"
             const/16 v$ordinalRegister, 0x${morpheOrdinal.toString(16)}
-            const-string v$stringResIdRegister, "morphe_label_for_ample_settings"
+            const-string v$stringResIdRegister, "morphe_label_for_settings"
             const-string v$resourceTypeRegister, "string"
             invoke-static {v$resourceTypeRegister, v$stringResIdRegister}, Lapp/ayufa/extension/kakaotalk/helper/ResourceHelper;->getResourceId(Ljava/lang/String;Ljava/lang/String;)I
             move-result v$stringResIdRegister

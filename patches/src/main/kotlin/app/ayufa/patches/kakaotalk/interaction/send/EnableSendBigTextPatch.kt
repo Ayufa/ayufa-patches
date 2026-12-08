@@ -28,7 +28,7 @@ private const val EXTENSION_CLASS =
     "Lapp/ayufa/extension/kakaotalk/patches/EnableSendBigTextPatch;"
 private const val ENABLE_SEND_BIG_TEXT =
     "Lapp/ayufa/extension/kakaotalk/settings/Settings;->enableSendBigText()Z"
-private const val SEND_BIG_TEXT_METHOD = "revanced_sendBigText"
+private const val SEND_BIG_TEXT_METHOD = "ayufa_sendBigText"
 
 @Suppress("unused")
 val enableSendBigTextPatch = patch(

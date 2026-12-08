@@ -10,7 +10,7 @@ import java.lang.reflect.Method;
 
 public final class OpenChatFeedProfileClickableSpan extends ClickableSpan {
     private static final int SPAN_FLAGS = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
-    private static final String OPEN_PROFILE_METHOD = "revanced_openOpenChatFeedProfile";
+    private static final String OPEN_PROFILE_METHOD = "ayufa_openOpenChatFeedProfile";
 
     private final Object holder;
     private final Object member;

@@ -35,8 +35,8 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val CLICKABLE_SPAN_CLASS =
     "Lapp/ayufa/extension/kakaotalk/chatlog/OpenChatFeedProfileClickableSpan;"
-private const val BIND_FEED_PROFILE_CLICK_METHOD = "revanced_bindOpenChatFeedProfileClick"
-private const val OPEN_FEED_PROFILE_METHOD = "revanced_openOpenChatFeedProfile"
+private const val BIND_FEED_PROFILE_CLICK_METHOD = "ayufa_bindOpenChatFeedProfileClick"
+private const val OPEN_FEED_PROFILE_METHOD = "ayufa_openOpenChatFeedProfile"
 
 private data class OpenChatFeedProfileReferences(
     val chatLogType: String,
@@ -187,9 +187,9 @@ private fun bindOpenChatFeedProfileClickMethod(
             move-result-object v0
             invoke-static {v0}, ${references.openChatRoomCheck.smaliReference}
             move-result v0
-            if-eqz v0, :revanced_feed_profile_end
+            if-eqz v0, :ayufa_feed_profile_end
 
-            :revanced_feed_profile_try_start
+            :ayufa_feed_profile_try_start
             new-instance v0, Lorg/json/JSONObject;
             invoke-virtual {p1}, ${references.chatLogMessageGetter.smaliReference}
             move-result-object v1
@@ -204,37 +204,37 @@ private fun bindOpenChatFeedProfileClickMethod(
             move-result-object v1
 
             sget-object v2, ${references.openLinkJoinFeedTypeField.smaliReference}
-            if-ne v1, v2, :revanced_feed_profile_leave
+            if-ne v1, v2, :ayufa_feed_profile_leave
 
             const-string v1, "members"
             invoke-virtual {v0, v1}, Lorg/json/JSONObject;->optJSONArray(Ljava/lang/String;)Lorg/json/JSONArray;
             move-result-object v0
-            if-eqz v0, :revanced_feed_profile_try_end
+            if-eqz v0, :ayufa_feed_profile_try_end
             sget-object v1, ${references.feedMemberCompanionField.smaliReference}
             invoke-virtual {v1, v0}, ${references.parseFeedMembers.smaliReference}
             move-result-object v0
             invoke-interface {v0}, Ljava/util/List;->size()I
             move-result v1
             const/4 v2, 0x1
-            if-ne v1, v2, :revanced_feed_profile_try_end
+            if-ne v1, v2, :ayufa_feed_profile_try_end
             const/4 v1, 0x0
             invoke-interface {v0, v1}, Ljava/util/List;->get(I)Ljava/lang/Object;
             move-result-object v0
             check-cast v0, ${references.feedMemberCompanionField.definingClass}
-            goto :revanced_feed_profile_resolve_member
+            goto :ayufa_feed_profile_resolve_member
 
-            :revanced_feed_profile_leave
+            :ayufa_feed_profile_leave
             sget-object v2, ${references.leaveFeedTypeField.smaliReference}
-            if-ne v1, v2, :revanced_feed_profile_try_end
+            if-ne v1, v2, :ayufa_feed_profile_try_end
             const-string v1, "member"
             invoke-virtual {v0, v1}, Lorg/json/JSONObject;->optJSONObject(Ljava/lang/String;)Lorg/json/JSONObject;
             move-result-object v0
-            if-eqz v0, :revanced_feed_profile_try_end
+            if-eqz v0, :ayufa_feed_profile_try_end
             sget-object v1, ${references.feedMemberCompanionField.smaliReference}
             invoke-virtual {v1, v0}, ${references.parseFeedMember.smaliReference}
             move-result-object v0
 
-            :revanced_feed_profile_resolve_member
+            :ayufa_feed_profile_resolve_member
             invoke-virtual {v0}, ${references.feedMemberNicknameGetter.smaliReference}
             move-result-object v8
             invoke-virtual {p0}, ${references.chatRoomGetter.smaliReference}
@@ -250,32 +250,32 @@ private fun bindOpenChatFeedProfileClickMethod(
             move-object v7, v0
             invoke-virtual/range {v2 .. v7}, ${references.memberResolver.smaliReference}
             move-result-object v0
-            if-eqz v0, :revanced_feed_profile_try_end
+            if-eqz v0, :ayufa_feed_profile_try_end
 
             invoke-virtual {v0}, ${references.friendDisplayNameGetter.smaliReference}
             move-result-object v9
             invoke-virtual {p2}, Landroid/widget/TextView;->getText()Ljava/lang/CharSequence;
             move-result-object v10
-            if-eqz v10, :revanced_feed_profile_bind_raw_name
-            if-eqz v9, :revanced_feed_profile_bind_raw_name
+            if-eqz v10, :ayufa_feed_profile_bind_raw_name
+            if-eqz v9, :ayufa_feed_profile_bind_raw_name
             invoke-interface {v10}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
             move-result-object v10
             invoke-virtual {v10, v9}, Ljava/lang/String;->indexOf(Ljava/lang/String;)I
             move-result v11
-            if-ltz v11, :revanced_feed_profile_bind_raw_name
+            if-ltz v11, :ayufa_feed_profile_bind_raw_name
             invoke-static {p2, v9, p0, v0}, $CLICKABLE_SPAN_CLASS->bind(Landroid/widget/TextView;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
-            goto :revanced_feed_profile_try_end
+            goto :ayufa_feed_profile_try_end
 
-            :revanced_feed_profile_bind_raw_name
+            :ayufa_feed_profile_bind_raw_name
             invoke-static {p2, v8, p0, v0}, $CLICKABLE_SPAN_CLASS->bind(Landroid/widget/TextView;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V
 
-            :revanced_feed_profile_try_end
-            goto :revanced_feed_profile_end
+            :ayufa_feed_profile_try_end
+            goto :ayufa_feed_profile_end
 
-            :revanced_feed_profile_catch
+            :ayufa_feed_profile_catch
             move-exception v0
 
-            :revanced_feed_profile_end
+            :ayufa_feed_profile_end
             return-void
         """.trimIndent(),
     )
@@ -339,11 +339,11 @@ private fun openOpenChatFeedProfileMethod(
             check-cast p1, ${references.openLinkChatMemberIntent.parameterTypeNames[1]}
             invoke-virtual {p1}, ${references.friendOpenProfileCheck.smaliReference}
             move-result v0
-            if-eqz v0, :revanced_open_profile_link_check
+            if-eqz v0, :ayufa_open_profile_link_check
             const/4 v2, 0x0
-            goto :revanced_open_profile_open_profile
+            goto :ayufa_open_profile_open_profile
 
-            :revanced_open_profile_link_check
+            :ayufa_open_profile_link_check
             $loadManager
             invoke-virtual {p0}, ${references.chatRoomGetter.smaliReference}
             move-result-object v1
@@ -351,22 +351,22 @@ private fun openOpenChatFeedProfileMethod(
             move-result-wide v1
             invoke-interface {v0, v1, v2}, ${references.openLinkGetter.smaliReference}
             move-result-object v1
-            if-eqz v1, :revanced_open_profile_generic
+            if-eqz v1, :ayufa_open_profile_generic
             invoke-virtual {v1}, ${references.openLinkProfileFirstCheck.smaliReference}
             move-result v0
-            if-eqz v0, :revanced_open_profile_generic
+            if-eqz v0, :ayufa_open_profile_generic
             invoke-virtual {v1}, ${references.openLinkProfileSecondCheck.smaliReference}
             move-result v0
-            if-eqz v0, :revanced_open_profile_generic
+            if-eqz v0, :ayufa_open_profile_generic
             $loadManager
             invoke-virtual {p1}, ${references.friendOpenProfileIdGetter.smaliReference}
             move-result-wide v3
             invoke-interface {v0, v1, v3, v4}, ${references.openLinkProfileMemberCheck.smaliReference}
             move-result v0
-            if-eqz v0, :revanced_open_profile_generic
+            if-eqz v0, :ayufa_open_profile_generic
             move-object v2, v1
 
-            :revanced_open_profile_open_profile
+            :ayufa_open_profile_open_profile
             $loadFacade
             invoke-virtual {p2}, Landroid/view/View;->getContext()Landroid/content/Context;
             move-result-object v1
@@ -382,9 +382,9 @@ private fun openOpenChatFeedProfileMethod(
             const/4 v7, 0x0
             invoke-static/range {v0 .. v7}, ${references.openProfileIntentFactory.smaliReference}
             move-result-object v0
-            goto :revanced_open_profile_intent
+            goto :ayufa_open_profile_intent
 
-            :revanced_open_profile_generic
+            :ayufa_open_profile_generic
             $loadFacade
             invoke-virtual {p2}, Landroid/view/View;->getContext()Landroid/content/Context;
             move-result-object v1
@@ -412,14 +412,14 @@ private fun openOpenChatFeedProfileMethod(
             invoke-interface/range {v0 .. v7}, ${references.openLinkChatMemberIntent.smaliReference}
             move-result-object v0
 
-            :revanced_open_profile_intent
-            if-eqz v0, :revanced_open_profile_end
+            :ayufa_open_profile_intent
+            if-eqz v0, :ayufa_open_profile_end
 
             invoke-virtual {p2}, Landroid/view/View;->getContext()Landroid/content/Context;
             move-result-object v1
             invoke-virtual {v1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
 
-            :revanced_open_profile_end
+            :ayufa_open_profile_end
             return-void
         """.trimIndent(),
     )

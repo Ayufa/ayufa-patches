@@ -65,16 +65,16 @@ import org.w3c.dom.Element
 
 private const val ARGB_32_MASK = 0xFFFF_FFFFL
 private const val OPAQUE_ALPHA = 0xFF00_0000L
-private const val MODIFIED_PROFILE_NICKNAME_METHOD = "revanced_modified_profile_nickname"
-private const val MODIFIED_PROFILE_USER_ID_METHOD = "revanced_modified_profile_user_id"
-private const val MODIFIED_PROFILE_IMAGE_URL_METHOD = "revanced_modified_profile_image_url"
-private const val MODIFIED_PROFILE_IMAGE_TYPE_METHOD = "revanced_modified_profile_image_type"
-private const val PRESERVE_MODIFIED_HISTORY_METHOD = "revanced_preserveModifiedHistory"
+private const val MODIFIED_PROFILE_NICKNAME_METHOD = "ayufa_modified_profile_nickname"
+private const val MODIFIED_PROFILE_USER_ID_METHOD = "ayufa_modified_profile_user_id"
+private const val MODIFIED_PROFILE_IMAGE_URL_METHOD = "ayufa_modified_profile_image_url"
+private const val MODIFIED_PROFILE_IMAGE_TYPE_METHOD = "ayufa_modified_profile_image_type"
+private const val PRESERVE_MODIFIED_HISTORY_METHOD = "ayufa_preserveModifiedHistory"
 private const val CHAT_INFO_VIEW_CLASS = "Lcom/kakao/talk/widget/chatlog/ChatInfoView;"
 private const val EXTENSION_CLASS =
     "Lapp/ayufa/extension/kakaotalk/patches/ShowDeletedHiddenOrEditedMessagePatch;"
 
-internal const val MODIFIED_MESSAGE_IS_DELETED_OR_HIDDEN_METHOD = "revanced_isDeletedOrHidden"
+internal const val MODIFIED_MESSAGE_IS_DELETED_OR_HIDDEN_METHOD = "ayufa_isDeletedOrHidden"
 
 private data class ModifiedProfileReferences(
     val getRecyclerItemReference: MethodReference,
@@ -219,11 +219,11 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
             getMaxHeightMethod.instructions.count() - 1,
             """
                 iget-object v0, v4, Lcom/kakao/talk/widget/chatlog/ChatInfoView;->extension:Lapp/ayufa/extension/kakaotalk/chatlog/ChatInfoExtension;
-                if-eqz v0, :revanced_ext_end
+                if-eqz v0, :ayufa_ext_end
                 invoke-virtual {v0}, Lapp/ayufa/extension/kakaotalk/chatlog/ChatInfoExtension;->getAdditionalHeight()I
                 move-result v0
                 add-int/2addr v2, v0
-                :revanced_ext_end
+                :ayufa_ext_end
                 nop
             """.trimIndent()
         )
@@ -290,9 +290,9 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
             setChatLogIdMethod.instructions.count() - 1,
             """
                 iget-object p0, p0, Lcom/kakao/talk/widget/chatlog/ChatInfoView;->extension:Lapp/ayufa/extension/kakaotalk/chatlog/ChatInfoExtension;
-                if-eqz p0, :revanced_set_chat_log_id_end
+                if-eqz p0, :ayufa_set_chat_log_id_end
                 invoke-virtual {p0, p1, p2}, Lapp/ayufa/extension/kakaotalk/chatlog/ChatInfoExtension;->setChatLogId(J)V
-                :revanced_set_chat_log_id_end
+                :ayufa_set_chat_log_id_end
                 nop
             """.trimIndent()
         )
@@ -421,7 +421,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
                         addInstructions(
                             0,
                             """
-                                const-string v0, "_revanced_deleted"
+                                const-string v0, "_ayufa_deleted"
                                 invoke-virtual {p0, v0, p1}, ${chatLogVFieldClass.type}->${putBooleanMethod.name}(Ljava/lang/String;Z)V
                                 return-void
                             """,
@@ -441,7 +441,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
                             0,
                             """
                                 iget-object v0, p0, ${jsonField.smaliReference}
-                                const-string v1, "_revanced_deleted"
+                                const-string v1, "_ayufa_deleted"
                                 const/4 v2, 0x0
                                 invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;Z)Z
                                 move-result v0
@@ -464,7 +464,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
                         addInstructions(
                             0,
                             """
-                                const-string v0, "_revanced_hidden"
+                                const-string v0, "_ayufa_hidden"
                                 invoke-virtual {p0, v0, p1}, ${chatLogVFieldClass.type}->${putBooleanMethod.name}(Ljava/lang/String;Z)V
                                 return-void
                             """,
@@ -484,7 +484,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
                             0,
                             """
                                 iget-object v0, p0, ${jsonField.smaliReference}
-                                const-string v1, "_revanced_hidden"
+                                const-string v1, "_ayufa_hidden"
                                 const/4 v2, 0x0
                                 invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->optBoolean(Ljava/lang/String;Z)Z
                                 move-result v0
@@ -509,7 +509,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
                         addInstructions(
                             0,
                             """
-                                const-string v0, "_revanced_modified_history"
+                                const-string v0, "_ayufa_modified_history"
                                 invoke-static {p3, p1, p2}, Lapp/ayufa/extension/kakaotalk/chatlog/ModifiedMessageHistoryExtension;->mergeModifiedHistory(Ljava/lang/String;Ljava/lang/String;I)Ljava/lang/String;
                                 move-result-object v1
                                 invoke-virtual {p0, v0, v1}, ${chatLogVFieldClass.type}->${putStringMethod.name}(Ljava/lang/String;Ljava/lang/String;)V
@@ -531,7 +531,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
                             0,
                             """
                                 iget-object v0, p0, ${jsonField.smaliReference}
-                                const-string v1, "_revanced_modified_history"
+                                const-string v1, "_ayufa_modified_history"
                                 const-string v2, ""
                                 invoke-virtual {v0, v1, v2}, Lorg/json/JSONObject;->optString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
                                 move-result-object v0
@@ -645,7 +645,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
                 val flagSetter = if (deleted) "putDeleted" else "putHidden"
                 val deletedRegister = if (deleted) valueHigh else flag
                 val hiddenRegister = if (deleted) flag else valueHigh
-                val endLabel = if (deleted) "revanced_deleted_sync_end" else "revanced_hidden_sync_end"
+                val endLabel = if (deleted) "ayufa_deleted_sync_end" else "ayufa_hidden_sync_end"
                 return """
                     iget-object v$value, p1, ${chatLogClass.type}->${vFieldField.name}:${vFieldField.type}
                     const/4 v$valueHigh, 0x1
@@ -705,7 +705,7 @@ val showDeletedHiddenOrEditedMessagePatch = patch(
             }
             val bindModifiedChatInfo = bridgeMethod(
                 definingClass = classDef.type,
-                name = "revanced_bindModifiedChatInfo",
+                name = "ayufa_bindModifiedChatInfo",
                 parameterTypes = listOf(CHAT_INFO_VIEW_CLASS),
                 returnType = "V",
                 accessFlags = AccessFlags.PRIVATE.value,
@@ -826,18 +826,18 @@ private fun isDeletedOrHiddenMethod(
             invoke-virtual {p0}, $definingClass->getId()J
             move-result-wide v0
             iget-object v2, p0, $vFieldReference
-            if-eqz v2, :revanced_check_cache
+            if-eqz v2, :ayufa_check_cache
             invoke-virtual {v2}, $vFieldType->getDeleted()Z
             move-result v3
-            if-nez v3, :revanced_modified
+            if-nez v3, :ayufa_modified
             invoke-virtual {v2}, $vFieldType->getHidden()Z
             move-result v3
-            if-nez v3, :revanced_modified
-            :revanced_check_cache
+            if-nez v3, :ayufa_modified
+            :ayufa_check_cache
             invoke-static {v0, v1}, Lapp/ayufa/extension/kakaotalk/chatlog/ChatInfoExtension;->isDeletedOrHiddenById(J)Z
             move-result v0
             return v0
-            :revanced_modified
+            :ayufa_modified
             const/4 v0, 0x1
             return v0
         """.trimIndent(),
@@ -1067,10 +1067,10 @@ private fun modifiedProfileAccessorMethods(
                 invoke-virtual {v0}, ${references.getProfileStatusReference.smaliReference}
                 move-result-object v0
                 sget-object v1, ${references.openProfileFieldReference.smaliReference}
-                if-ne v0, v1, :revanced_modified_profile_not_open
+                if-ne v0, v1, :ayufa_modified_profile_not_open
                 const/4 v0, -0x1
                 return v0
-                :revanced_modified_profile_not_open
+                :ayufa_modified_profile_not_open
                 const/4 v0, 0x0
                 return v0
             """.trimIndent(),

@@ -40,7 +40,7 @@
     <string name="morphe_kakaotalk_chatlog_read_receipts_user">사용자</string>
     <string name="morphe_kakaotalk_channel_id_label">채널 ID</string>
     <string name="morphe_kakaotalk_channel_id_copied">채널 ID 복사됨</string>
-    <string name="morphe_label_for_ample_settings">Morphe 설정</string>
+    <string name="morphe_label_for_settings">Morphe 설정</string>
     <string name="morphe_settings_section_chat">채팅</string>
     <string name="morphe_settings_section_navigation">화면 및 탐색</string>
     <string name="morphe_settings_section_features">기능</string>
@@ -134,8 +134,6 @@
     <string name="morphe_settings_reset_all_summary">이 화면의 Morphe 설정을 기본값으로 되돌립니다.</string>
     <string name="morphe_settings_link_github">GitHub</string>
     <string name="morphe_settings_link_github_summary">GitHub에서 소스 코드를 확인해보세요.</string>
-    <string name="morphe_settings_link_telegram">Telegram</string>
-    <string name="morphe_settings_link_telegram_summary">텔레그램에서 공지와 업데이트를 확인해보세요.</string>
     <string name="morphe_settings_restart_required_title">재시작 필요</string>
     <string name="morphe_settings_restart_required">이 변경사항을 적용하려면 앱을 다시 시작해야 합니다.</string>
     <string name="morphe_settings_restart_required_restart">재시작</string>
