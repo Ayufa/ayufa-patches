@@ -17,6 +17,25 @@ internal object GraphQlClientInitFingerprint : Fingerprint(
     parameters = listOf("Lck2;", "Ljb7;", "Lsb7;", "Lhv4;", "Lxoj;")
 )
 
+/**
+ * GraphQL executor (`Llnj;.b`) — the suspend function every GraphQL
+ * operation (queries included) funnels through, so hooking its entry
+ * guarantees the client instance is captured early in any session.
+ * Verified against 32.3.0.
+ */
+internal object GraphQlExecutorFingerprint : Fingerprint(
+    definingClass = "Llnj;",
+    name = "b",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf(
+        "Lcsq;",
+        "Lkotlin/jvm/functions/Function1;",
+        "Z",
+        "Z",
+        "Leea;"
+    )
+)
+
 /** Channel Points bonus claim container getter. Verified against 32.3.0. */
 internal object ClaimAvailableModelGetterFingerprint : Fingerprint(
     definingClass = "Ltv/twitch/android/models/communitypoints/ClaimAvailableContainer;",
@@ -53,6 +72,15 @@ val autoClaimPatch = bytecodePatch(
     extendWith("extensions/twitch.mpe")
 
     execute {
+        // Instance method: p0 is the client itself. Runs for every GraphQL
+        // operation, so the client is captured long before a bonus appears.
+        GraphQlExecutorFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0 }, $TWITCH_AUTO_CLAIM_CLASS->registerGraphQlClient(Ljava/lang/Object;)V
+            """.trimIndent()
+        )
+
         GraphQlClientInitFingerprint.method.apply {
             val insns = implementation?.instructions
                 ?: throw PatchException("Llnj.<init> has no implementation")

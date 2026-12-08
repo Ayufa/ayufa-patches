@@ -25,6 +25,21 @@ public final class TwitchAutoClaim {
     private static volatile int dropsClaimed = 0;
     private static volatile int streaksClaimed = 0;
 
+    // Diagnostics: which stage of the claim chain was reached last, and the
+    // last swallowed error, so a failure can be pinpointed from the status row.
+    private static volatile int pointsHookFired = 0;
+    private static volatile String lastStage = "-";
+    private static volatile String lastError = "";
+
+    private static void stage(String s) {
+        lastStage = s;
+    }
+
+    private static void error(String where, Throwable t) {
+        lastError = where + ": " + t.getClass().getSimpleName()
+                + (t.getMessage() != null ? " " + t.getMessage() : "");
+    }
+
     private TwitchAutoClaim() {
     }
 
@@ -39,12 +54,19 @@ public final class TwitchAutoClaim {
     public static String getStatusSummary() {
         return "自動受け取り: ポイント " + pointsClaimed
                 + " / Drops " + dropsClaimed
-                + " / 連続視聴 " + streaksClaimed;
+                + " / 連続視聴 " + streaksClaimed
+                + "\n診断: フック " + pointsHookFired
+                + " / クライアント " + (graphQlClient != null ? "有" : "無")
+                + " / 段階 " + lastStage
+                + (lastError.isEmpty() ? "" : " / " + lastError);
     }
 
     /** Auto-claims a Channel Points bonus chest when {@code ClaimAvailableModel} is returned. */
     public static void onChannelPointsClaimAvailable(Object claimAvailableModel) {
+        pointsHookFired++;
+        stage("hook");
         if (claimAvailableModel == null || !TwitchSettings.autoClaimPoints()) {
+            stage("hook-gate");
             return;
         }
         try {
@@ -70,15 +92,18 @@ public final class TwitchAutoClaim {
                 return;
             }
 
+            stage("ids-ok");
             ClassLoader cl = claimAvailableModel.getClass().getClassLoader();
             Class<?> inputClass = Class.forName("z67", false, cl);
             Object input = inputClass.getConstructor(String.class, String.class).newInstance(channelId, claimId);
             Class<?> mutClass = Class.forName("f77", false, cl);
             Object mutation = mutClass.getConstructor(inputClass).newInstance(input);
+            stage("mutation-built");
             if (executeMutation(mutation)) {
                 pointsClaimed++;
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            error("points", t);
         }
     }
 
@@ -114,7 +139,8 @@ public final class TwitchAutoClaim {
             if (executeMutation(mutation)) {
                 dropsClaimed++;
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            error("drops", t);
         }
     }
 
@@ -165,7 +191,8 @@ public final class TwitchAutoClaim {
             if (executeMutation(mutation)) {
                 streaksClaimed++;
             }
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
+            error("streak", t);
         }
     }
 
@@ -186,9 +213,25 @@ public final class TwitchAutoClaim {
         }
     }
 
+    /** Invocation handler that also answers Object methods sanely. */
+    private static Object handleObjectMethod(Object proxy, Method method, Object[] args) {
+        String name = method.getName();
+        if ("hashCode".equals(name)) {
+            return System.identityHashCode(proxy);
+        }
+        if ("equals".equals(name)) {
+            return proxy == (args != null && args.length > 0 ? args[0] : null);
+        }
+        if ("toString".equals(name)) {
+            return "AyufaProxy";
+        }
+        return null;
+    }
+
     private static boolean executeMutation(Object mutation) {
         Object client = graphQlClient;
         if (client == null || mutation == null) {
+            stage("no-client");
             return false;
         }
         try {
@@ -209,8 +252,10 @@ public final class TwitchAutoClaim {
                 }
             }
             if (targetMethod == null) {
+                stage("no-method");
                 return false;
             }
+            stage("method-found");
 
             Class<?> mapperIface = targetMethod.getParameterTypes()[2];
             Object mapperProxy = Proxy.newProxyInstance(
@@ -219,6 +264,9 @@ public final class TwitchAutoClaim {
                     new InvocationHandler() {
                         @Override
                         public Object invoke(Object proxy, Method method, Object[] args) {
+                            if (method.getDeclaringClass() == Object.class) {
+                                return handleObjectMethod(proxy, method, args);
+                            }
                             return (args != null && args.length > 0) ? args[0] : null;
                         }
                     });
@@ -228,8 +276,10 @@ public final class TwitchAutoClaim {
             // Single) and only then subscribes. Mirror that exactly.
             Object flow = targetMethod.invoke(null, client, mutation, mapperProxy, 12);
             if (flow == null) {
+                stage("no-flow");
                 return false;
             }
+            stage("invoked");
 
             ClassLoader cl = clientClass.getClassLoader();
             Class<?> rxHelper = Class.forName("tv.twitch.android.util.RxHelperKt", false, cl);
@@ -246,12 +296,15 @@ public final class TwitchAutoClaim {
                 }
             }
             if (convert == null) {
+                stage("no-convert");
                 return false;
             }
             Object single = convert.invoke(null, flow);
             if (single == null) {
+                stage("no-single");
                 return false;
             }
+            stage("converted");
 
             // Find subscribe(observer): the observer interface (SingleObserver)
             // lives in the io.reactivex root package, and subscribing must not
@@ -275,15 +328,21 @@ public final class TwitchAutoClaim {
                 InvocationHandler noop = new InvocationHandler() {
                     @Override
                     public Object invoke(Object proxy, Method method, Object[] args) {
+                        if (method.getDeclaringClass() == Object.class) {
+                            return handleObjectMethod(proxy, method, args);
+                        }
                         return null;
                     }
                 };
                 Object observer = Proxy.newProxyInstance(
                         p.getClassLoader(), new Class<?>[]{p}, noop);
                 m.invoke(single, observer);
+                stage("subscribed");
                 return true;
             }
-        } catch (Throwable ignored) {
+            stage("no-subscribe");
+        } catch (Throwable t) {
+            error("exec", t);
         }
         return false;
     }
