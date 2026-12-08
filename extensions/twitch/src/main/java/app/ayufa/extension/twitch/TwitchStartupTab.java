@@ -31,15 +31,11 @@ public final class TwitchStartupTab {
 
     /**
      * Returns the page for the configured startup tab, or {@code null} when
-     * the setting is "default" or the page cannot be built (stock behavior).
+     * the page cannot be built (falls back to stock behavior).
      */
     public static Object resolveConfiguredPage() {
         try {
             String tab = TwitchSettings.getStartupTab();
-            if (TwitchSettings.TAB_DEFAULT.equals(tab)) {
-                lastStatus = "純正のまま";
-                return null;
-            }
             Object page = buildConfiguredPage(tab, TwitchStartupTab.class.getClassLoader());
             if (page == null) {
                 lastStatus = "解決失敗";
@@ -57,10 +53,6 @@ public final class TwitchStartupTab {
                 TwitchSettings.init(context);
             }
             String tab = TwitchSettings.getStartupTab();
-            if (TwitchSettings.TAB_DEFAULT.equals(tab)) {
-                lastStatus = "純正のまま";
-                return originalPage;
-            }
 
             ClassLoader cl = originalPage != null
                     ? originalPage.getClass().getClassLoader()

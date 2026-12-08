@@ -1,8 +1,10 @@
 package app.ayufa.extension.twitch;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.Collections;
 import java.util.Iterator;
@@ -58,7 +60,7 @@ public final class TwitchAutoClaim {
     // through the presenter's own claim method (gd9.G) makes the app run
     // its complete stock claim flow, including the UI state update that a
     // bare mutation dispatch cannot perform.
-    private static volatile Object claimPresenter;
+    private static volatile WeakReference<Object> claimPresenterRef;
     private static volatile String claimPresenterChannelId;
 
     /** Captures the community-points presenter and its channel id. */
@@ -76,7 +78,7 @@ public final class TwitchAutoClaim {
             if (idVal == null) {
                 return;
             }
-            claimPresenter = presenter;
+            claimPresenterRef = new WeakReference<Object>(presenter);
             claimPresenterChannelId = idVal.toString();
         } catch (Throwable ignored) {
         }
@@ -90,12 +92,28 @@ public final class TwitchAutoClaim {
      * tracking callback, and the claim itself is dispatched before that.
      */
     private static boolean claimViaPresenter(String channelId, String claimId) {
-        Object presenter = claimPresenter;
+        WeakReference<Object> ref = claimPresenterRef;
+        Object presenter = ref != null ? ref.get() : null;
         if (presenter == null || channelId == null
                 || !channelId.equals(claimPresenterChannelId)) {
             return false;
         }
         try {
+            // Verify gd9.b (cd9) still holds a non-null ChannelInfo in cd9.l;
+            // otherwise gd9.G silently returns without dispatching the mutation.
+            Field stateHolderField = presenter.getClass().getDeclaredField("b");
+            stateHolderField.setAccessible(true);
+            Object stateHolder = stateHolderField.get(presenter);
+            if (stateHolder == null) {
+                return false;
+            }
+            Field chInfoField = stateHolder.getClass().getDeclaredField("l");
+            chInfoField.setAccessible(true);
+            Object activeChannelInfo = chInfoField.get(stateHolder);
+            if (activeChannelInfo == null) {
+                return false;
+            }
+
             ClassLoader cl = presenter.getClass().getClassLoader();
             Class<?> metaClass = Class.forName(
                     "tv.twitch.android.shared.one.chat.pub.ChatModeMetadata", false, cl);
@@ -216,16 +234,19 @@ public final class TwitchAutoClaim {
             stage("hook-gate");
             return;
         }
+        String claimKey = "cp:" + claimId;
         if (channelId == null || claimId == null
                 || channelId.isEmpty() || claimId.isEmpty()
-                || !markClaimed("cp:" + claimId)) {
+                || !markClaimed(claimKey)) {
             return;
         }
         stage("ids-ok");
+        boolean claimed = false;
         try {
             // Preferred path: the app's own claim flow (updates the UI too).
             if (claimViaPresenter(channelId, claimId)) {
                 pointsClaimed++;
+                claimed = true;
                 return;
             }
             Class<?> inputClass = Class.forName("z67", false, cl);
@@ -235,9 +256,14 @@ public final class TwitchAutoClaim {
             stage("mutation-built");
             if (executeMutation(mutation)) {
                 pointsClaimed++;
+                claimed = true;
             }
         } catch (Throwable t) {
             error("claim", t);
+        } finally {
+            if (!claimed) {
+                unmarkClaimed(claimKey);
+            }
         }
     }
 
@@ -263,15 +289,24 @@ public final class TwitchAutoClaim {
                     dropInstanceId = (String) val;
                 }
             }
-            if (dropInstanceId == null || dropInstanceId.isEmpty() || !markClaimed("drop:" + dropInstanceId)) {
+            String claimKey = "drop:" + dropInstanceId;
+            if (dropInstanceId == null || dropInstanceId.isEmpty() || !markClaimed(claimKey)) {
                 return;
             }
 
-            ClassLoader cl = dropsClaim.getClass().getClassLoader();
-            Class<?> mutClass = Class.forName("s77", false, cl);
-            Object mutation = mutClass.getConstructor(String.class).newInstance(dropInstanceId);
-            if (executeMutation(mutation)) {
-                dropsClaimed++;
+            boolean claimed = false;
+            try {
+                ClassLoader cl = dropsClaim.getClass().getClassLoader();
+                Class<?> mutClass = Class.forName("s77", false, cl);
+                Object mutation = mutClass.getConstructor(String.class).newInstance(dropInstanceId);
+                if (executeMutation(mutation)) {
+                    dropsClaimed++;
+                    claimed = true;
+                }
+            } finally {
+                if (!claimed) {
+                    unmarkClaimed(claimKey);
+                }
             }
         } catch (Throwable t) {
             error("drops", t);
@@ -305,25 +340,34 @@ public final class TwitchAutoClaim {
                 return;
             }
             String milestoneId = (String) idObj;
-            if (!markClaimed("streak:" + milestoneId)) {
+            String claimKey = "streak:" + milestoneId;
+            if (!markClaimed(claimKey)) {
                 return;
             }
 
-            ClassLoader cl = dl9Handler.getClass().getClassLoader();
-            Class<?> jlsClass = Class.forName("jls", false, cl);
-            Object jlsObj;
+            boolean claimed = false;
             try {
-                jlsObj = jlsClass.getConstructor(Object.class).newInstance("");
-            } catch (Throwable ignored) {
-                jlsObj = jlsClass.getConstructor(Object.class).newInstance((Object) null);
-            }
-            Class<?> eqzClass = Class.forName("eqz", false, cl);
-            Object eqzObj = eqzClass.getConstructor(jlsClass, String.class, String.class)
-                    .newInstance(jlsObj, channelId, milestoneId);
-            Class<?> jqzClass = Class.forName("jqz", false, cl);
-            Object mutation = jqzClass.getConstructor(eqzClass).newInstance(eqzObj);
-            if (executeMutation(mutation)) {
-                streaksClaimed++;
+                ClassLoader cl = dl9Handler.getClass().getClassLoader();
+                Class<?> jlsClass = Class.forName("jls", false, cl);
+                Object jlsObj;
+                try {
+                    jlsObj = jlsClass.getConstructor(Object.class).newInstance("");
+                } catch (Throwable ignored) {
+                    jlsObj = jlsClass.getConstructor(Object.class).newInstance((Object) null);
+                }
+                Class<?> eqzClass = Class.forName("eqz", false, cl);
+                Object eqzObj = eqzClass.getConstructor(jlsClass, String.class, String.class)
+                        .newInstance(jlsObj, channelId, milestoneId);
+                Class<?> jqzClass = Class.forName("jqz", false, cl);
+                Object mutation = jqzClass.getConstructor(eqzClass).newInstance(eqzObj);
+                if (executeMutation(mutation)) {
+                    streaksClaimed++;
+                    claimed = true;
+                }
+            } finally {
+                if (!claimed) {
+                    unmarkClaimed(claimKey);
+                }
             }
         } catch (Throwable t) {
             error("streak", t);
@@ -344,6 +388,12 @@ public final class TwitchAutoClaim {
             }
             CLAIMED_IDS.add(key);
             return true;
+        }
+    }
+
+    private static void unmarkClaimed(String key) {
+        synchronized (CLAIMED_IDS) {
+            CLAIMED_IDS.remove(key);
         }
     }
 
@@ -440,12 +490,13 @@ public final class TwitchAutoClaim {
             }
             stage("converted");
 
-            // Find subscribe(observer): the observer interface (SingleObserver)
-            // lives in the io.reactivex root package, and subscribing must not
-            // return another Single (rules out map/flatMap-style operators,
-            // whose callbacks live in io.reactivex.functions).
+            // Find subscribe(SingleObserver): prefer the public final method
+            // (Lio/reactivex/u;.m(Lio/reactivex/v;)V) over the non-final
+            // subscribeActual override (n) so RxJava error handling is intact.
+            Method subscribeMethod = null;
+            Method fallbackSubscribe = null;
             for (Method m : single.getClass().getMethods()) {
-                if (m.getParameterCount() != 1) {
+                if (m.getParameterCount() != 1 || m.getReturnType() != void.class) {
                     continue;
                 }
                 Class<?> p = m.getParameterTypes()[0];
@@ -456,9 +507,19 @@ public final class TwitchAutoClaim {
                 if (pkg == null || !"io.reactivex".equals(pkg.getName())) {
                     continue;
                 }
-                if (m.getReturnType().isAssignableFrom(single.getClass())) {
-                    continue;
+                if (Modifier.isFinal(m.getModifiers())) {
+                    subscribeMethod = m;
+                    break;
                 }
+                if (fallbackSubscribe == null) {
+                    fallbackSubscribe = m;
+                }
+            }
+            if (subscribeMethod == null) {
+                subscribeMethod = fallbackSubscribe;
+            }
+            if (subscribeMethod != null) {
+                Class<?> p = subscribeMethod.getParameterTypes()[0];
                 InvocationHandler noop = new InvocationHandler() {
                     @Override
                     public Object invoke(Object proxy, Method method, Object[] args) {
@@ -470,7 +531,7 @@ public final class TwitchAutoClaim {
                 };
                 Object observer = Proxy.newProxyInstance(
                         p.getClassLoader(), new Class<?>[]{p}, noop);
-                m.invoke(single, observer);
+                subscribeMethod.invoke(single, observer);
                 stage("subscribed");
                 return true;
             }

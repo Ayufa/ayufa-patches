@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Runtime-configurable settings for the Ayufa Twitch patches, backed by
@@ -335,44 +336,30 @@ public final class TwitchSettings {
         return hideAds() ? Collections.emptyList() : original;
     }
 
-    // ---- Ad-block gate hit counters (diagnostics shown in the settings status) ----
+    // ---- Ad-block gate hit counters (in-memory session diagnostics) ----
 
-    private static void bumpCounter(String key) {
-        try {
-            SharedPreferences sp = prefs();
-            if (sp != null) {
-                sp.edit().putInt(key, sp.getInt(key, 0) + 1).apply();
-            }
-        } catch (Throwable ignored) {
-        }
-    }
+    private static final AtomicInteger VIDEO_AD_PARSE_COUNT = new AtomicInteger(0);
+    private static final AtomicInteger VIDEO_AD_BUILD_COUNT = new AtomicInteger(0);
+    private static final AtomicInteger VIDEO_AD_ACTIVE_COUNT = new AtomicInteger(0);
 
     /** Called when the feed video ad player's parse step is blocked. */
     public static void countVideoAdParse() {
-        bumpCounter("gate_video_ad_parse");
+        VIDEO_AD_PARSE_COUNT.incrementAndGet();
     }
 
     /** Called when the feed video ad player's player-build step is blocked. */
     public static void countVideoAdBuild() {
-        bumpCounter("gate_video_ad_build");
+        VIDEO_AD_BUILD_COUNT.incrementAndGet();
     }
 
     /** Called when the feed video ad player's activation step is blocked. */
     public static void countVideoAdActive() {
-        bumpCounter("gate_video_ad_active");
+        VIDEO_AD_ACTIVE_COUNT.incrementAndGet();
     }
 
     public static String getAdBlockStatusSummary() {
-        try {
-            SharedPreferences sp = prefs();
-            if (sp == null) {
-                return "広告ブロック: 記録なし";
-            }
-            return "広告ブロック: 動画 parse " + sp.getInt("gate_video_ad_parse", 0)
-                    + " / build " + sp.getInt("gate_video_ad_build", 0)
-                    + " / active " + sp.getInt("gate_video_ad_active", 0);
-        } catch (Throwable ignored) {
-            return "広告ブロック: 記録なし";
-        }
+        return "広告ブロック: 動画 parse " + VIDEO_AD_PARSE_COUNT.get()
+                + " / build " + VIDEO_AD_BUILD_COUNT.get()
+                + " / active " + VIDEO_AD_ACTIVE_COUNT.get();
     }
 }

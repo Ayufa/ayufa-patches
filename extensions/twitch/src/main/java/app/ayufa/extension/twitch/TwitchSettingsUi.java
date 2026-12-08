@@ -383,22 +383,23 @@ public final class TwitchSettingsUi {
             }
         });
 
+        dialog.show();
+
         try {
             Window window = dialog.getWindow();
             if (window != null) {
-                window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                View decor = window.getDecorView();
+                decor.setPadding(0, 0, 0, 0);
                 window.setBackgroundDrawable(new ColorDrawable(bg));
+                window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
                 window.setStatusBarColor(bg);
                 window.setNavigationBarColor(bg);
                 if (!isDark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    View decor = window.getDecorView();
                     decor.setSystemUiVisibility(decor.getSystemUiVisibility() | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
                 }
             }
         } catch (Throwable ignored) {
         }
-
-        dialog.show();
     }
 
     private static void addSectionHeader(
