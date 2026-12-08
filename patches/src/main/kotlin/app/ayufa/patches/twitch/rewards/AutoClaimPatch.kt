@@ -1,0 +1,90 @@
+package app.ayufa.patches.twitch.rewards
+
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.bytecodePatch
+import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
+import app.ayufa.patches.twitch.shared.TWITCH_AUTO_CLAIM_CLASS
+import app.ayufa.patches.twitch.shared.rewriteAllReturnObjects
+import com.android.tools.smali.dexlib2.Opcode
+
+/** Twitch GraphQL client constructor (`Llnj;.<init>`). Verified against 32.3.0 (`regs=6, ins=6, p0=v0`). */
+internal object GraphQlClientInitFingerprint : Fingerprint(
+    definingClass = "Llnj;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf("Lck2;", "Ljb7;", "Lsb7;", "Lhv4;", "Lxoj;")
+)
+
+/** Channel Points bonus claim container getter. Verified against 32.3.0. */
+internal object ClaimAvailableModelGetterFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/models/communitypoints/ClaimAvailableContainer;",
+    name = "getClaimAvailableModel",
+    returnType = "Ltv/twitch/android/models/communitypoints/ClaimAvailableModel;",
+    parameters = listOf()
+)
+
+/** Drops claim container getter. Verified against 32.3.0. */
+internal object DropsClaimContainerGetterFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/shared/drops/model/DropsClaimPubSubResponse\$DropsClaimContainer;",
+    name = "getContainer",
+    returnType = "Ltv/twitch/android/shared/drops/model/DropsClaim;",
+    parameters = listOf()
+)
+
+/** Watch Streak PubSub flow emitter (`Ldl9;.emit`). Verified against 32.3.0 (`regs=13, ins=3, p0=v10, p1=v11`). */
+internal object WatchStreakPubSubEmitFingerprint : Fingerprint(
+    definingClass = "Ldl9;",
+    name = "emit",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;", "Lcea;")
+)
+
+@Suppress("unused")
+val autoClaimPatch = bytecodePatch(
+    name = "ポイント・Drops・連続視聴を自動受け取り",
+    description = "配信視聴中のチャンネルポイントボーナス・Drops報酬・連続視聴ボーナスを自動で受け取ります。" +
+        "項目ごとの ON/OFF はアプリ内の「Ayufaパッチ設定」から切り替えられます。",
+    default = true
+) {
+    compatibleWith(COMPATIBILITY_TWITCH)
+
+    extendWith("extensions/twitch.mpe")
+
+    execute {
+        GraphQlClientInitFingerprint.method.apply {
+            val insns = implementation?.instructions
+                ?: throw PatchException("Llnj.<init> has no implementation")
+            val returnIndex = insns.indexOfFirst { it.opcode == Opcode.RETURN_VOID }
+            if (returnIndex < 0) {
+                throw PatchException("No return-void found in Llnj.<init>")
+            }
+            addInstructions(
+                returnIndex,
+                """
+                    invoke-static { p0 }, $TWITCH_AUTO_CLAIM_CLASS->registerGraphQlClient(Ljava/lang/Object;)V
+                """.trimIndent()
+            )
+        }
+
+        ClaimAvailableModelGetterFingerprint.method.rewriteAllReturnObjects { reg ->
+            """
+                invoke-static { $reg }, $TWITCH_AUTO_CLAIM_CLASS->onChannelPointsClaimAvailable(Ljava/lang/Object;)V
+            """.trimIndent()
+        }
+
+        DropsClaimContainerGetterFingerprint.method.rewriteAllReturnObjects { reg ->
+            """
+                invoke-static { $reg }, $TWITCH_AUTO_CLAIM_CLASS->onDropClaimAvailable(Ljava/lang/Object;)V
+            """.trimIndent()
+        }
+
+        WatchStreakPubSubEmitFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0, p1 }, $TWITCH_AUTO_CLAIM_CLASS->onWatchStreakEmit(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent()
+        )
+    }
+}
