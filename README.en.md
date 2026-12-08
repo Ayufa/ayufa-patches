@@ -1,201 +1,129 @@
-<p align="center">
-  <a href="https://morphe.software/add-source?github=Ayufa/ayufa-patches">
-    <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
-  </a>
-</p>
+<div align="center">
 
-# 🧩 Ayufa Patches
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
+  <img alt="Ayufa Patches" src=".github/assets/banner-dark.svg" width="100%">
+</picture>
 
-<p align="center">
+<br>
+<br>
 
-![GitHub Release](https://img.shields.io/github/v/release/Ayufa/ayufa-patches?include_prereleases&style=for-the-badge)
-![License](https://img.shields.io/github/license/Ayufa/ayufa-patches?style=for-the-badge)
-![GitHub Stars](https://img.shields.io/github/stars/Ayufa/ayufa-patches?style=for-the-badge)
-![GitHub Forks](https://img.shields.io/github/forks/Ayufa/ayufa-patches?style=for-the-badge)
-![GitHub Issues](https://img.shields.io/github/issues/Ayufa/ayufa-patches?style=for-the-badge)
+A personal Morphe patch collection for ad removal and quality-of-life tweaks across Android apps.
 
-</p>
+<br>
 
-[日本語](README.md) | English
+<a href="https://morphe.software/add-source?github=Ayufa/ayufa-patches">
+  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="44">
+</a>
+
+<br>
+<br>
+
+<a href="https://github.com/Ayufa/ayufa-patches/releases"><img src="https://img.shields.io/github/v/release/Ayufa/ayufa-patches?include_prereleases&style=flat&label=release&color=2D5BA8&labelColor=1F2328" alt="Release"></a>&nbsp;
+<a href="LICENSE"><img src="https://img.shields.io/github/license/Ayufa/ayufa-patches?style=flat&label=license&color=2E9E9B&labelColor=1F2328" alt="License"></a>&nbsp;
+<a href="https://github.com/Ayufa/ayufa-patches/issues"><img src="https://img.shields.io/github/issues/Ayufa/ayufa-patches?style=flat&label=issues&color=57606A&labelColor=1F2328" alt="Issues"></a>
+
+<br>
+
+[日本語](README.md) &nbsp;·&nbsp; **English** &nbsp;·&nbsp; [Releases](https://github.com/Ayufa/ayufa-patches/releases) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Sponsors](https://github.com/sponsors/Ayufa)
+
+</div>
+
+---
 
 > [!NOTE]
->
-> A personal collection of custom patches for Morphe. These are not official Morphe patches.
+> These are not official [Morphe patches](https://github.com/MorpheApp/morphe-patches). Patches are tested on personal devices only; use at your own risk.
 
-## Contents
+## Getting Started
 
-- [About](#-about)
-- [How to use](#how-to-use)
-- [Patch details](#patch-details)
-- [Patches list](#-patches-list)
-- [Reporting bugs](#reporting-bugs)
-- [FAQ](#faq)
-- [Relationship with upstream](#relationship-with-upstream)
-- [Building](#️-building)
-- [License](#-license)
+1. Tap **Add to Morphe** above to register this repository as a patch source.
+2. Prepare the **exact target APK version** listed below (other versions are not supported).
+3. Pick the patches you want and build — no upstream patches are required.
 
-## ❓ About
+## Supported Apps
 
-<details>
-<summary>Overview</summary>
+| App | Version | Patches |
+| :--- | :---: | :---: |
+| **Simeji** | `23.8` | 14 |
+| **Kakao Talk** | `26.10.1` | 79 |
+| **Yahoo! Transit** | `8.5.8` | 2 |
 
-This collection adds the small things the official patches ([MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches)) left unsatisfied, plus features I wanted myself.
+<sub>Also includes 1 universal patch (Disable Sentry telemetry).</sub>
 
-| App | Supported versions | Patches |
-|---|---|---|
-| Simeji | 23.8 | 14 |
-| Yahoo! Transit | 8.5.8 | 2 |
+### Simeji (`23.8`)
 
-</details>
+- **In-app toggles** — With 「アプリ内設定画面を追加」 applied, an "Ayufaパッチ設定" entry is added to the bottom of Simeji's **Settings** tab so every patch can be toggled without re-patching (everything enabled by default except VIP spoofing).
+- **Signature bypass required on 23.8** — Keep 「変換エンジンの署名検証を回避」 enabled; otherwise `libbaiduime.so` refuses to initialize conversion candidates in re-signed builds.
+- **No Google Sign-In** — Re-signed APKs cannot pass Google Sign-In's package + certificate check. Baidu account (ID/password) login is unaffected.
+- **Scope of VIP spoofing** — Only on-device features (toolbar customization, VIP parts in custom skins, etc.) are unlocked. Server-side perks such as cloud skins, backup, translation, and AI quotas remain unavailable.
 
-## ⚠️ Disclaimer
+### Kakao Talk (`26.10.1`)
 
-This is a personal hobby project. The patches are tested in my own environment, but there is no guarantee they work everywhere. Check carefully before using them on an important device.
+- Includes 79 patches covering chats, Open Chat, profile media, ads, and telemetry. See the full list in the [Japanese README](README.md#パッチ一覧).
 
-## How to use
+### Yahoo! Transit (`8.5.8`)
 
-Use the button above to add this repository as a patch source in Morphe, then select the patches you want and apply them (the patches in this repository are all you need).
+- Removes banner/native ads, full-screen overlay ads, and the LY linkage promotion modal.
+- Video ads are out of scope. The app is distributed as split APKs (XAPK, etc.).
 
-⚠️ **Match the target versions exactly** (each patch is verified per version, and cannot be applied to other versions).
+## Patches List
 
-- All Simeji patches → **23.8**
-
-## Patch details
-
-### ⌨️ Simeji
-
-<details>
-<summary>Simeji patch details</summary>
-
-All patches target Simeji **23.8**. Every patch can be toggled in the in-app "Ayufaパッチ設定" screen without re-patching.
-
-| Patch | What it does |
-|---|---|
-| 変換エンジンの署名検証を回避 | Works around the JNI signing certificate check added to `libbaiduime.so` in Simeji 22.6+, which otherwise prevents conversion candidates from appearing in re-signed builds. Keep this enabled when patching 23.8 |
-| 広告を非表示 | Removes ads in the suggestion bar, full-screen store-entry ads and web campaign popups. Rewarded ads are blocked too (features unlocked by watching ads stop working) |
-| プロモーションを非表示 | Prevents full-screen campaign / upsell activities from opening |
-| VIP案内画面をブロック | Prevents the VIP guide screen from opening. This screen doubles as the in-app subscription purchase screen, so while it is blocked you cannot subscribe from inside the app |
-| プッシュポップアップを無効化 | Stops dialog-style push campaign popups (normal notifications are not affected) |
-| 解約時の引き止め画面をスキップ | Skips the retention screen shown when cancelling VIP and goes straight to the cancellation flow |
-| 解析レポートを無効化 | Stops event sending to AppsFlyer and Simeji's own statistic reporting. Core features (keyboard, conversion, sync) are not touched |
-| ポイント入口を非表示 | Hides the entry points to the point store and campaigns |
-| レビュー依頼を無効化 | Stops the Google Play rating prompts (both Simeji's own dialog and the Play in-app review flow) |
-| AIアシスタントのアイコンを非表示 | Hides the robot (AI assistant) icon at the top right of the keyboard and its speech-bubble messages. The top strip the icon lived in is collapsed too, so no empty band remains. Input and conversion are not affected |
-| VIPを偽装 | Turns on only the on-device VIP checks. Features that complete entirely on the device, such as toolbar customization and VIP parts in custom skins, become usable (off by default) |
-| アプリ内設定画面を追加 | Adds an "Ayufaパッチ設定" entry at the bottom of Simeji's Settings tab. This patch is required to toggle the other Simeji patches |
-| コントロールパネルにカーソル移動を追加 | Adds a "カーソル移動" item to the control panel's toolbar customization, like the cursor key in Simeji for iPhone. Place it from the toolbar settings and reorder it like any other item; hold it and slide left or right to move the text cursor |
-| カーソル移動パッド用リソース | The string and icon the cursor-move patch needs to appear in the toolbar settings. Does nothing on its own |
-
-#### Simeji notes
-
-- **Where the settings are**: with 「アプリ内設定画面を追加」 applied, "Ayufaパッチ設定" appears at the very bottom of the **Settings** tab in the Simeji app. Defaults: everything on, except 「VIPを偽装」
-- **Google account sign-in does not work**: a re-signed app cannot pass Google Sign-In's signature check (package name + certificate), and this cannot be worked around with a patch. Signing in with a Baidu account ID/password is not affected
-- **Limits of VIP spoofing**: VIP perks managed on the server (cloud skins, backup, translation, AI quota, etc.) remain unavailable even with spoofing
-
-</details>
-
-### 🚃 Yahoo! Transit
-
-<details>
-<summary>Yahoo! Transit patch details</summary>
-
-All of these target Yahoo! Transit **8.5.8**.
-
-| Patch | What it does |
-|---|---|
-| 広告を非表示 | Removes the per-screen banner/native ads and the full-screen overlay ads |
-| プロモーションを非表示 | Stops the LY linkage promotion modal from appearing |
-
-#### Yahoo! Transit notes
-
-- **There is no premium system**: the app is fully free, so there is nothing to unlock
-- Video ads are not covered
-- The app is distributed as split APKs
-
-</details>
-
-## 🩹 Patches list
-
-See the patch list in the [Japanese README](README.md#-パッチ一覧) (auto-generated from the latest release).
-
-## Reporting bugs
-
-Please open an issue in this repository, with as much of the following as you can:
-
-- The app version
-- The patch source release you used (e.g. `stable v1.2.0` / `dev v1.3.0-dev.9`)
-- The APK source and format (e.g. a single APK from APKMirror, an XAPK)
-- Logs, if you can capture them
-
-Bugs in the official patches themselves cannot be fixed here.
+See the auto-generated full list in the [Japanese README](README.md#パッチ一覧).
 
 ## FAQ
 
 <details>
-<summary>Why can't I log in with my Google account?</summary>
+<summary>Can I apply these patches to other app versions?</summary>
+<br>
 
-A re-signed app cannot pass Google Sign-In's signature check (package name + certificate). This cannot be worked around with a patch. Signing in with a Baidu account ID/password is not affected.
-
-</details>
-
-<details>
-<summary>Can I apply the patches to other app versions?</summary>
-
-No. Each patch is verified per version, so please use the exact target version's APK.
+No. Each patch is verified against the exact target bytecode, so please match the supported version.
 
 </details>
 
 <details>
-<summary>Does turning on the VIP spoofing patch unlock all VIP perks?</summary>
+<summary>Why does Google Sign-In fail on Simeji?</summary>
+<br>
 
-No. Only features that complete entirely on the device (toolbar customization, VIP parts in custom skins, and the like). Perks managed on the server — cloud skins, backup, translation, AI quota — remain unavailable.
-
-</details>
-
-<details>
-<summary>Where are the Simeji settings?</summary>
-
-With 「アプリ内設定画面を追加」 applied, "Ayufaパッチ設定" appears at the very bottom of the **Settings** tab in the Simeji app. That is where each patch is toggled on and off.
+Re-signed APKs cannot pass Google Sign-In's signature verification (package name + certificate), which cannot be bypassed by a patch. Use a Baidu account (ID/password) instead.
 
 </details>
 
 <details>
-<summary>Do I use these together with the official patches?</summary>
+<summary>Does VIP spoofing unlock cloud skins or AI features?</summary>
+<br>
 
-The Simeji patches work on their own (upstream has no Simeji patches).
+No. Only checks evaluated on-device (toolbar customization, VIP parts in custom skins, etc.) are affected. Server-verified perks remain unavailable.
 
 </details>
 
-## Relationship with upstream
+<details>
+<summary>Do I need the official Morphe patches alongside these?</summary>
+<br>
 
-- No pull requests, issues or comments are ever sent to the upstream repository. It is used read-only
-- Licensing and credits follow upstream (GPL-3.0)
+No. These patches work standalone.
 
-### How upstream updates are tracked
+</details>
 
-- Dependabot periodically reports dependency updates (such as the patcher) from upstream
-- See [How upstream is tracked](docs/UPSTREAM.md) for details
-- Releases are unsigned (no signing key is configured)
+## Reporting Bugs
 
-## 🛠️ Building
+Please open an issue in [Issues](https://github.com/Ayufa/ayufa-patches/issues) and include:
 
-- Run `./gradlew buildAndroid` and the `.mpp` file is produced under `patches/build/libs/`
-- The resulting file can be used with Morphe Desktop, like any other patch bundle
-- Development happens on the `dev` branch; merging into `main` creates a stable release
+- App name and version
+- Patch release used (e.g. `v1.8.1`)
+- APK source and format (single APK / XAPK, etc.)
+- Logs, if available
 
-## ❤️ Donate
+## Building
 
-Donations are completely optional. Using the patches and reporting bugs is already the best support.
+```bash
+./gradlew :patches:buildAndroid
+```
 
-If you would like to support development, you can do so through GitHub Sponsors.
+The compiled `.mpp` bundle is written to `patches/build/libs/`. Development happens on `dev`, and merging into `main` cuts a stable release (see [docs/UPSTREAM.md](docs/UPSTREAM.md) for upstream tracking details).
 
-- [GitHub Sponsors](https://github.com/sponsors/Ayufa)
+## Credits & License
 
-## ❤️ Credits
-
-- [Morphe](https://github.com/MorpheApp/)
-- Based on the official [Morphe Patches template](https://github.com/MorpheApp/morphe-patches-template)
-
-## 📜 License
-
-GPL-3.0 ([LICENSE](LICENSE)). See also [NOTICE](NOTICE).
+- Built on [Morphe](https://github.com/MorpheApp/) and [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template)
+- Support (optional): [GitHub Sponsors](https://github.com/sponsors/Ayufa)
+- License: [GPL-3.0](LICENSE) (see also [NOTICE](NOTICE))

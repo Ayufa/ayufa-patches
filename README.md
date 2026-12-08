@@ -1,116 +1,73 @@
-<p align="center">
-  <a href="https://morphe.software/add-source?github=Ayufa/ayufa-patches">
-    <img src=".github/assets/add-to-morphe.svg" alt="Morphe に追加" height="48">
-  </a>
-</p>
+<div align="center">
 
-# 🧩 Ayufa パッチ
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
+  <img alt="Ayufa Patches" src=".github/assets/banner-dark.svg" width="100%">
+</picture>
 
-<p align="center">
+<br>
+<br>
 
-![GitHub Release](https://img.shields.io/github/v/release/Ayufa/ayufa-patches?include_prereleases&style=for-the-badge)
-![License](https://img.shields.io/github/license/Ayufa/ayufa-patches?style=for-the-badge)
-![GitHub Stars](https://img.shields.io/github/stars/Ayufa/ayufa-patches?style=for-the-badge)
-![GitHub Forks](https://img.shields.io/github/forks/Ayufa/ayufa-patches?style=for-the-badge)
-![GitHub Issues](https://img.shields.io/github/issues/Ayufa/ayufa-patches?style=for-the-badge)
+Morphe 向けの個人パッチ集です。広告の非表示や細かい使い勝手の改善をまとめています。
 
-</p>
+<br>
 
-日本語 | [English](README.en.md)
+<a href="https://morphe.software/add-source?github=Ayufa/ayufa-patches">
+  <img src=".github/assets/add-to-morphe.svg" alt="Morphe に追加" height="44">
+</a>
+
+<br>
+<br>
+
+<a href="https://github.com/Ayufa/ayufa-patches/releases"><img src="https://img.shields.io/github/v/release/Ayufa/ayufa-patches?include_prereleases&style=flat&label=release&color=2D5BA8&labelColor=1F2328" alt="Release"></a>&nbsp;
+<a href="LICENSE"><img src="https://img.shields.io/github/license/Ayufa/ayufa-patches?style=flat&label=license&color=2E9E9B&labelColor=1F2328" alt="License"></a>&nbsp;
+<a href="https://github.com/Ayufa/ayufa-patches/issues"><img src="https://img.shields.io/github/issues/Ayufa/ayufa-patches?style=flat&label=issues&color=57606A&labelColor=1F2328" alt="Issues"></a>
+
+<br>
+
+**日本語** &nbsp;·&nbsp; [English](README.en.md) &nbsp;·&nbsp; [Releases](https://github.com/Ayufa/ayufa-patches/releases) &nbsp;·&nbsp; [Changelog](CHANGELOG.md) &nbsp;·&nbsp; [Sponsors](https://github.com/sponsors/Ayufa)
+
+</div>
+
+---
 
 > [!NOTE]
->
-> 個人的に作っている、Morphe 用の独自パッチ集です。公式の Morphe パッチではありません。
-
-## Contents
-
-- [このリポジトリについて](#-このリポジトリについて)
-- [使い方](#使い方)
-- [パッチの詳細](#パッチの詳細)
-- [パッチ一覧](#-パッチ一覧)
-- [不具合の報告](#不具合の報告)
-- [FAQ](#faq)
-- [本家との関係](#本家との関係)
-- [自分でビルドする場合](#️-自分でビルドする場合)
-- [ライセンス](#-ライセンス)
-
-## ❓ このリポジトリについて
-
-<details>
-<summary>概要</summary>
-
-本家のパッチ（[MorpheApp/morphe-patches](https://github.com/MorpheApp/morphe-patches)）で満足できなかったところや、自分が欲しい機能だけを少し足す、という位置づけのパッチ集です。
-
-| 対象アプリ | 対象バージョン | パッチ数 |
-|---|---|---|
-| Simeji | 23.8 | 14 |
-| Yahoo!乗換案内 | 8.5.8 | 2 |
-
-</details>
-
-## ⚠️ 免責
-
-個人の趣味で作っているものです。動作は自分の環境で確認していますが、すべての環境での動作は保証できません。大事な端末で使う前に、よく確認してください。
+> 公式の [Morphe パッチ](https://github.com/MorpheApp/morphe-patches) ではありません。個人環境で動作確認したものを公開しているため、利用は自己責任でお願いします。
 
 ## 使い方
 
-上のボタンから、このリポジトリを Morphe のパッチソースに追加して、使いたいパッチを選んで適用します（このリポジトリのパッチだけで大丈夫です）。
+1. 上の **Add to Morphe** ボタンから、このリポジトリを Morphe のパッチソースに追加します。
+2. 下の表にある**対応バージョンの APK** を用意します（バージョン違いには適用できません）。
+3. 適用したいパッチを選んでビルドします（本家パッチとの併用は不要で、単体で動作します）。
 
-## パッチの詳細
+## 対応アプリ
 
-### ⌨️ Simeji
+| アプリ | 対応バージョン | パッチ数 |
+| :--- | :---: | :---: |
+| **Simeji** | `23.8` | 14 |
+| **Kakao Talk** | `26.10.1` | 79 |
+| **Yahoo!乗換案内** | `8.5.8` | 2 |
 
-<details>
-<summary>Simeji のパッチ詳細</summary>
+<sub>※ 上記のほか、汎用パッチ（Disable Sentry telemetry）を 1 件含みます。</sub>
 
-対象はすべて Simeji **23.8** です。各パッチの有効・無効は、アプリ内の「Ayufaパッチ設定」から再パッチなしで切り替えられます。
+### Simeji (`23.8`)
 
-| パッチ | 何をするか |
-|---|---|
-| 変換エンジンの署名検証を回避 | Simeji 22.6 以降のネイティブ変換エンジン（`libbaiduime.so`）が再署名ビルドで初期化を拒否し変換候補が出なくなる問題を回避します。23.8 をパッチして使う場合は有効にしてください |
-| 広告を非表示 | 候補欄に出る広告、ストア入場時の全面広告、Webキャンペーンのポップアップを消します。リワード広告もブロックします（広告を見ると解放される機能も止まります） |
-| プロモーションを非表示 | 全画面のキャンペーン／宣伝アクティビティが開かないようにします |
-| VIP案内画面をブロック | VIPの案内画面を開かないようにします。この画面はアプリ内課金の購入画面も兼ねているため、ブロック中はアプリ内からは契約できなくなります |
-| プッシュポップアップを無効化 | プッシュキャンペーンのダイアログ型ポップアップを表示しません（通常の通知は影響なし） |
-| 解約時の引き止め画面をスキップ | VIP解約時の引き止め画面を飛ばして、解約手続きに直行します |
-| 解析レポートを無効化 | AppsFlyer へのイベント送信と、Simeji 独自の統計レポート送信を止めます。キーボード・変換・同期などの本体機能には触りません |
-| ポイント入口を非表示 | ポイントストアやキャンペーンへの入口（ポイント導線）を表示しません |
-| レビュー依頼を無効化 | Google Play の星評価依頼（独自ダイアログと Play 内レビュー依頼の両方）を出さないようにします |
-| AIアシスタントのアイコンを非表示 | キーボード右上に表示されるロボット（AIアシスタント）のアイコンと、その吹き出しメッセージを表示しません。アイコンがあった一番上の帯も畳むので、空の帯は残りません。入力・変換には影響しません |
-| VIPを偽装 | 端末内のVIP判定だけを有効にします。ツールバーのカスタマイズや、自作きせかえのVIPパーツなど、端末内で完結する機能が使えるようになります（初期値はオフ） |
-| アプリ内設定画面を追加 | Simeji の設定タブの一番下に「Ayufaパッチ設定」の入口を追加します。各パッチの切り替えにはこのパッチが必要です |
-| コントロールパネルにカーソル移動を追加 | コントロールパネルのツールバーカスタマイズに「カーソル移動」の項目を追加します。ツールバー設定で配置すると他の項目と同じように並び替えられ、押したまま左右にスライドするとテキストのカーソルが左右に動きます |
-| カーソル移動パッド用リソース | 「コントロールパネルにカーソル移動を追加」がツールバー設定に項目を表示するための文字列とアイコンです。単体では何も変わりません |
+- **アプリ内設定で切り替え可能** — 「アプリ内設定画面を追加」を当てると、Simeji の **設定タブ一番下** に「Ayufaパッチ設定」が追加され、再パッチなしで各パッチをオン／オフできます（初期値は VIP 偽装のみオフ）。
+- **23.8 では署名検証回避が必須** — 「変換エンジンの署名検証を回避」をオフにすると、再署名ビルドで変換候補が表示されなくなります。
+- **Google ログイン不可** — 再署名により署名照合が通らなくなるため、Google アカウントではログインできません。Baidu アカウント（ID／パスワード）でのログインは利用できます。
+- **VIP 偽装の範囲** — ツールバーカスタマイズや自作きせかえの VIP パーツなど、端末内で完結する機能のみ対象です。クラウドきせかえ・バックアップ・翻訳・AI 枠などサーバー判定の特典は使えません。
 
-#### Simeji の注意点
+### Kakao Talk (`26.10.1`)
 
-- **設定の場所**：「アプリ内設定画面を追加」を当てると、Simeji アプリ下部の「設定」タブの一番下に「Ayufaパッチ設定」が追加されます。初期値は、VIP偽装以外すべてオンです
-- **Google アカウントでログインできません**：再署名されたアプリでは、Google ログインの署名照合（パッケージ名＋証明書）が通らないためです。パッチでは回避できません。Baidu アカウントの ID／パスワードでのログインは影響を受けません
-- **VIP偽装の限界**：VIP特典のうちサーバー側で管理されているもの（クラウドきせかえ・バックアップ・翻訳・AI枠など）は、偽装しても使えません
+- チャット・オープンチャット・プロフィール・広告／テレメトリ関連など 79 件のパッチを収録しています。各パッチの詳細は下の「パッチ一覧」を開いて確認してください。
 
-</details>
+### Yahoo!乗換案内 (`8.5.8`)
 
-### 🚃 Yahoo!乗換案内
+- バナー・ネイティブ広告、全画面オーバーレイ広告、LY 連携のプロモーションモーダルを非表示にします。
+- 動画広告は対象外です。配布形式は分割 APK（XAPK 等）になります。
 
-<details>
-<summary>Yahoo!乗換案内のパッチ詳細</summary>
-
-対象はすべて Yahoo!乗換案内 **8.5.8** です。
-
-| パッチ | 何をするか |
-|---|---|
-| 広告を非表示 | 各画面のバナー・ネイティブ広告と、全画面のオーバーレイ広告を消します |
-| プロモーションを非表示 | LY連携のプロモーションモーダルを表示しません |
-
-#### Yahoo!乗換案内の注意点
-
-- **有料会員（プレミアム）自体がありません**：完全無料のアプリのため、対象外です
-- 動画広告は対象外です
-- アプリは分割APK形式で配布されています
-
-</details>
-
-## 🩹 パッチ一覧
+## パッチ一覧
 
 <!-- PATCHES_START -->
 > **[v1.8.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v1.8.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;96 patches total
@@ -269,73 +226,59 @@
 
 <!-- PATCHES_END -->
 
+## よくある質問
+
+<details>
+<summary>対応バージョン以外の APK にも当てられますか？</summary>
+<br>
+
+当てられません。バージョンごとにバイトコードを検証しているため、必ず対応バージョンの APK を用意してください。
+
+</details>
+
+<details>
+<summary>Simeji で Google ログインが失敗します</summary>
+<br>
+
+再署名されたアプリは Google Sign-In の署名照合（パッケージ名＋証明書）を通らないため、パッチでは回避できません。Baidu アカウント（ID／パスワード）でのログインをご利用ください。
+
+</details>
+
+<details>
+<summary>「VIPを偽装」をオンにしてもクラウドきせかえが使えません</summary>
+<br>
+
+VIP 偽装が有効にするのは端末内で完結する判定（ツールバーカスタマイズ、自作きせかえの VIP パーツなど）のみです。クラウドきせかえ・バックアップ・翻訳・AI 枠などサーバー側で管理される特典は利用できません。
+
+</details>
+
+<details>
+<summary>本家の Morphe パッチと一緒に適用する必要はありますか？</summary>
+<br>
+
+不要です。このリポジトリのパッチは単体で動作します。
+
+</details>
+
 ## 不具合の報告
 
-このリポジトリの Issue に報告してください。その際、次の情報を添えてもらえると助かります。
+[Issues](https://github.com/Ayufa/ayufa-patches/issues) から報告してください。以下の情報を添えていただけると確認がスムーズです。
 
-- アプリのバージョン
-- 使ったパッチソースのリリース（例：`stable v1.2.0` / `dev v1.3.0-dev.9`）
-- APK の入手元と形式（例：APKMirror の単一APK、XAPK など）
-- 可能ならログ
+- アプリ名とバージョン
+- 使用したリリース（例: `v1.8.1`）
+- APK の入手元と形式（単一 APK / XAPK など）
+- エラーログ（取得できる場合）
 
-本家のパッチ自体の不具合は、ここでは直せません。
+## 自分でビルドする
 
-## FAQ
+```bash
+./gradlew :patches:buildAndroid
+```
 
-<details>
-<summary>Google アカウントでログインできないのはなぜ？</summary>
+ビルドが完了すると `patches/build/libs/` に `.mpp` バンドルが生成されます。開発は `dev` ブランチで行い、`main` へのマージで安定版リリースが作成されます（上流追従の詳細は [docs/UPSTREAM.md](docs/UPSTREAM.md)）。
 
-再署名されたアプリは、Google ログインの署名照合（パッケージ名＋証明書）を通らないためです。パッチでは回避できません。Baidu アカウントの ID／パスワードでのログインは影響を受けません。
+## クレジット・ライセンス
 
-</details>
-
-<details>
-<summary>対象バージョン以外には当てられますか？</summary>
-
-当てられません。バージョンごとに動作を確認しているため、対象バージョンの APK を用意してください。
-
-</details>
-
-<details>
-<summary>「VIPを偽装」をオンにすれば、VIP特典が全部使えますか？</summary>
-
-使えません。端末内で完結するもの（ツールバーのカスタマイズ、自作きせかえのVIPパーツなど）だけです。クラウドきせかえ・バックアップ・翻訳・AI枠など、サーバー側で管理されている特典は使えません。
-
-</details>
-
-<details>
-<summary>Simeji の設定はどこにありますか？</summary>
-
-「アプリ内設定画面を追加」を当てると、Simeji アプリ下部の「設定」タブの一番下に「Ayufaパッチ設定」が追加されます。そこで各パッチのオン／オフを切り替えます。
-
-</details>
-
-<details>
-<summary>本家のパッチと一緒に使うのですか？</summary>
-
-Simeji のパッチは単体で動作します（本家に Simeji 向けのパッチはありません）。
-
-</details>
-
-## 🛠️ 自分でビルドする場合
-
-- `./gradlew buildAndroid` を実行すると、`patches/build/libs/` に `.mpp` ファイルができます
-- できたファイルは Morphe Desktop などから、他のパッチバンドルと同じように使えます
-- 開発は `dev` ブランチで行い、`main` にマージすると安定版のリリースが作られます
-
-## ❤️ 寄付
-
-寄付は完全に任意です。使ってくれること、不具合を報告してくれることが一番の支援です。
-
-もし開発の支援をしたい場合は、GitHub Sponsors からお願いします。
-
-- [GitHub Sponsors](https://github.com/sponsors/Ayufa)
-
-## ❤️ クレジット
-
-- [Morphe](https://github.com/MorpheApp/)
-- 土台は本家の [Morphe Patches テンプレート](https://github.com/MorpheApp/morphe-patches-template)です
-
-## 📜 ライセンス
-
-GPL-3.0（[LICENSE](LICENSE)）。[NOTICE](NOTICE) もあわせてご覧ください。
+- ベース: [Morphe](https://github.com/MorpheApp/) / [morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template)
+- 支援（任意）: [GitHub Sponsors](https://github.com/sponsors/Ayufa)
+- ライセンス: [GPL-3.0](LICENSE)（[NOTICE](NOTICE) もあわせてご確認ください）
