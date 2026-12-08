@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.svg">
-  <img alt="Ayufa Patches" src=".github/assets/banner-dark.svg" width="640">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/assets/banner-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/banner-light.png">
+  <img alt="Ayufa Patches" src=".github/assets/banner-dark.png" width="540">
 </picture>
 
 <br>
@@ -13,11 +13,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 <br>
 
 <a href="https://morphe.software/add-source?github=Ayufa/ayufa-patches">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/cta-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/cta-light.svg">
-    <img alt="Add to Morphe" src=".github/assets/cta-dark.svg" height="50">
-  </picture>
+  <img src=".github/assets/add-to-morphe.svg" alt="Morphe に追加" height="48">
 </a>
 
 <br>
