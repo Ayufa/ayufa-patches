@@ -1,0 +1,20 @@
+package app.ayufa.patches.kakaotalk.ad
+
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.returnEarly
+import app.ayufa.patches.kakaotalk.ad.fingerprints.PayBannerLoadFingerprint
+import app.ayufa.patches.kakaotalk.ad.fingerprints.PayBannerRenderFingerprint
+import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
+
+@Suppress("unused")
+val disablePayBannerAdPatch = patch(
+    name = "Disable Pay banner ad",
+    description = "KakaoPayバナー広告の読み込みと表示を無効化します。",
+) {
+    compatibleWith(COMPATIBILITY_KAKAO)
+
+    execute {
+        PayBannerLoadFingerprint.method.returnEarly()
+        PayBannerRenderFingerprint.method.returnEarly()
+    }
+}

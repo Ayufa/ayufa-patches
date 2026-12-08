@@ -1,0 +1,20 @@
+package app.ayufa.patches.kakaotalk.misc.integrity
+
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.returnEarly
+import app.ayufa.patches.kakaotalk.misc.integrity.fingerprints.PlatformSignatureFingerprint
+import app.ayufa.patches.kakaotalk.misc.integrity.fingerprints.UtilityGetSignatureFingerprint
+import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
+
+@Suppress("unused")
+val spoofSignaturePatch = patch(
+    name = "Spoof signature",
+    description = "整合性チェックを通過するためにアプリの署名を偽装します。",
+) {
+    compatibleWith(COMPATIBILITY_KAKAO)
+
+    execute {
+        UtilityGetSignatureFingerprint.method.returnEarly("7MRbkCrB6DyL4XWKJX5nSS3jdFY=")
+        PlatformSignatureFingerprint.method.returnEarly("7MRbkCrB6DyL4XWKJX5nSS3jdFY=")
+    }
+}

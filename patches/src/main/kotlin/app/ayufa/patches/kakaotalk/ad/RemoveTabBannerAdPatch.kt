@@ -1,0 +1,20 @@
+package app.ayufa.patches.kakaotalk.ad
+
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.util.returnEarly
+import app.ayufa.patches.kakaotalk.ad.fingerprints.TailBannerRenderFingerprint
+import app.ayufa.patches.kakaotalk.ad.fingerprints.TalkBannerLoadFingerprint
+import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
+
+@Suppress("unused")
+val removeTabBannerAdPatch = patch(
+    name = "Remove tab banner ads",
+    description = "メインタブのバナーを除去し、AdFitのトークバナーを無効化します。",
+) {
+    compatibleWith(COMPATIBILITY_KAKAO)
+
+    execute {
+        TailBannerRenderFingerprint.method.returnEarly()
+        TalkBannerLoadFingerprint.method.returnEarly()
+    }
+}
