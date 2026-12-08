@@ -62,6 +62,19 @@ internal object ClaimAvailableModelInitFingerprint : Fingerprint(
     )
 )
 
+/**
+ * Community-points presenter channel-change callback (`Lgd9;.M`). Fires
+ * when the points UI for a channel is created, so the extension can claim
+ * through the presenter's own claim method (which also updates the UI).
+ * Verified against 32.3.0.
+ */
+internal object ClaimPresenterChannelFingerprint : Fingerprint(
+    definingClass = "Lgd9;",
+    name = "M",
+    returnType = "V",
+    parameters = listOf("Ltv/twitch/android/models/channel/ChannelInfo;")
+)
+
 /** Drops claim container getter. Verified against 32.3.0. */
 internal object DropsClaimContainerGetterFingerprint : Fingerprint(
     definingClass = "Ltv/twitch/android/shared/drops/model/DropsClaimPubSubResponse\$DropsClaimContainer;",
@@ -119,6 +132,14 @@ val autoClaimPatch = bytecodePatch(
                 invoke-static { $reg }, $TWITCH_AUTO_CLAIM_CLASS->onChannelPointsClaimAvailable(Ljava/lang/Object;)V
             """.trimIndent()
         }
+
+        // Instance method: p0 is the presenter, p1 the channel info.
+        ClaimPresenterChannelFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0, p1 }, $TWITCH_AUTO_CLAIM_CLASS->registerClaimPresenter(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent()
+        )
 
         ClaimAvailableModelInitFingerprint.method.apply {
             val insns = implementation?.instructions

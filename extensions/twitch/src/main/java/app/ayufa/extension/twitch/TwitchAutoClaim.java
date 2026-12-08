@@ -51,6 +51,61 @@ public final class TwitchAutoClaim {
         }
     }
 
+    // The community-points presenter (gd9) for the channel currently being
+    // watched, captured at its channel-change lifecycle callback. Claiming
+    // through the presenter's own claim method (gd9.G) makes the app run
+    // its complete stock claim flow, including the UI state update that a
+    // bare mutation dispatch cannot perform.
+    private static volatile Object claimPresenter;
+    private static volatile String claimPresenterChannelId;
+
+    /** Captures the community-points presenter and its channel id. */
+    public static void registerClaimPresenter(Object presenter, Object channelInfo) {
+        if (presenter == null || channelInfo == null) {
+            return;
+        }
+        try {
+            Object tuid = channelInfo.getClass().getMethod("getTuid").invoke(channelInfo);
+            if (tuid == null) {
+                return;
+            }
+            Object idVal = tuid.getClass().getMethod("getId").invoke(tuid);
+            if (idVal == null) {
+                return;
+            }
+            claimPresenter = presenter;
+            claimPresenterChannelId = idVal.toString();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Claims through the presenter's own claim method ({@code gd9.G}), which
+     * dispatches the mutation with the real response mapper and updates the
+     * points UI state (balance + chest) exactly like a manual tap.
+     * ChatModeMetadata is passed as null: it only feeds the post-claim
+     * tracking callback, and the claim itself is dispatched before that.
+     */
+    private static boolean claimViaPresenter(String channelId, String claimId) {
+        Object presenter = claimPresenter;
+        if (presenter == null || channelId == null
+                || !channelId.equals(claimPresenterChannelId)) {
+            return false;
+        }
+        try {
+            ClassLoader cl = presenter.getClass().getClassLoader();
+            Class<?> metaClass = Class.forName(
+                    "tv.twitch.android.shared.one.chat.pub.ChatModeMetadata", false, cl);
+            Method g = presenter.getClass().getMethod("G", String.class, metaClass);
+            g.invoke(presenter, claimId, null);
+            stage("presenter-claim");
+            return true;
+        } catch (Throwable t) {
+            error("presenter", t);
+            return false;
+        }
+    }
+
     /** Returns a compact summary of claimed rewards for the in-app status row. */
     public static String getStatusSummary() {
         return "自動受け取り: ポイント " + pointsClaimed
@@ -108,6 +163,11 @@ public final class TwitchAutoClaim {
             }
 
             stage("ids-ok");
+            // Preferred path: the app's own claim flow (updates the UI too).
+            if (claimViaPresenter(channelId, claimId)) {
+                pointsClaimed++;
+                return;
+            }
             ClassLoader cl = claimAvailableModel.getClass().getClassLoader();
             Class<?> inputClass = Class.forName("z67", false, cl);
             Object input = inputClass.getConstructor(String.class, String.class).newInstance(channelId, claimId);
