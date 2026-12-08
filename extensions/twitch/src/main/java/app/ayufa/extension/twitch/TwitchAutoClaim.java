@@ -29,6 +29,8 @@ public final class TwitchAutoClaim {
     // last swallowed error, so a failure can be pinpointed from the status row.
     private static volatile int pointsHookFired = 0;
     private static volatile int pointsCtorFired = 0;
+    private static volatile int claimSetFired = 0;
+    private static volatile int presenterFired = 0;
     private static volatile String lastStage = "-";
     private static volatile String lastError = "";
 
@@ -61,6 +63,7 @@ public final class TwitchAutoClaim {
 
     /** Captures the community-points presenter and its channel id. */
     public static void registerClaimPresenter(Object presenter, Object channelInfo) {
+        presenterFired++;
         if (presenter == null || channelInfo == null) {
             return;
         }
@@ -112,6 +115,7 @@ public final class TwitchAutoClaim {
                 + " / Drops " + dropsClaimed
                 + " / 連続視聴 " + streaksClaimed
                 + "\n診断: フック " + pointsHookFired + " / 生成 " + pointsCtorFired
+                + " / 状態 " + claimSetFired + " / プレゼンター " + presenterFired
                 + " / クライアント " + (graphQlClient != null ? "有" : "無")
                 + " / 段階 " + lastStage
                 + (lastError.isEmpty() ? "" : " / " + lastError);
@@ -135,8 +139,7 @@ public final class TwitchAutoClaim {
 
     private static void claimPoints(Object claimAvailableModel) {
         stage("hook");
-        if (claimAvailableModel == null || !TwitchSettings.autoClaimPoints()) {
-            stage("hook-gate");
+        if (claimAvailableModel == null) {
             return;
         }
         try {
@@ -158,17 +161,73 @@ public final class TwitchAutoClaim {
             if (channelId == null) {
                 channelId = chObj.toString();
             }
-            if (claimId.isEmpty() || channelId.isEmpty() || !markClaimed("cp:" + claimId)) {
+            claimByIds(channelId, claimId, cls.getClassLoader());
+        } catch (Throwable t) {
+            error("points", t);
+        }
+    }
+
+    /**
+     * Entry point hooked at {@code CommunityPointsModel.setClaim}: the point
+     * where an available chest enters the UI state. The ActiveClaimModel
+     * argument carries the claim id (field {@code a}) and the channel info
+     * (field {@code e}). This is downstream of the event handler, so it
+     * fires whenever the chest state is populated.
+     */
+    public static void onClaimSet(Object stateModel, Object activeClaim) {
+        claimSetFired++;
+        if (stateModel == null || activeClaim == null) {
+            return;
+        }
+        try {
+            // Skip the post-claim state write (response already succeeded).
+            try {
+                Object status = stateModel.getClass().getMethod("getClaimStatus").invoke(stateModel);
+                if (status != null && "SUCCESS".equals(status.toString())) {
+                    return;
+                }
+            } catch (Throwable ignored) {
+            }
+            Field idField = activeClaim.getClass().getField("a");
+            Field chField = activeClaim.getClass().getField("e");
+            Object idObj = idField.get(activeClaim);
+            Object channelInfo = chField.get(activeClaim);
+            if (!(idObj instanceof String) || channelInfo == null) {
                 return;
             }
+            Object tuid = channelInfo.getClass().getMethod("getTuid").invoke(channelInfo);
+            if (tuid == null) {
+                return;
+            }
+            Object idVal = tuid.getClass().getMethod("getId").invoke(tuid);
+            if (idVal == null) {
+                return;
+            }
+            claimByIds(idVal.toString(), (String) idObj,
+                    activeClaim.getClass().getClassLoader());
+        } catch (Throwable t) {
+            error("claimset", t);
+        }
+    }
 
-            stage("ids-ok");
+    /** Claims a bonus chest by its ids, via the presenter when possible. */
+    private static void claimByIds(String channelId, String claimId, ClassLoader cl) {
+        if (!TwitchSettings.autoClaimPoints()) {
+            stage("hook-gate");
+            return;
+        }
+        if (channelId == null || claimId == null
+                || channelId.isEmpty() || claimId.isEmpty()
+                || !markClaimed("cp:" + claimId)) {
+            return;
+        }
+        stage("ids-ok");
+        try {
             // Preferred path: the app's own claim flow (updates the UI too).
             if (claimViaPresenter(channelId, claimId)) {
                 pointsClaimed++;
                 return;
             }
-            ClassLoader cl = claimAvailableModel.getClass().getClassLoader();
             Class<?> inputClass = Class.forName("z67", false, cl);
             Object input = inputClass.getConstructor(String.class, String.class).newInstance(channelId, claimId);
             Class<?> mutClass = Class.forName("f77", false, cl);
@@ -178,7 +237,7 @@ public final class TwitchAutoClaim {
                 pointsClaimed++;
             }
         } catch (Throwable t) {
-            error("points", t);
+            error("claim", t);
         }
     }
 

@@ -75,6 +75,19 @@ internal object ClaimPresenterChannelFingerprint : Fingerprint(
     parameters = listOf("Ltv/twitch/android/models/channel/ChannelInfo;")
 )
 
+/**
+ * Community-points UI state claim setter (`CommunityPointsModel.setClaim`).
+ * The event handler converts an available chest into an ActiveClaimModel
+ * and stores it here, so this is the funnel where the chest enters the UI
+ * state. Verified against 32.3.0.
+ */
+internal object CommunityPointsModelSetClaimFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/models/communitypoints/CommunityPointsModel;",
+    name = "setClaim",
+    returnType = "V",
+    parameters = listOf("Ljd;")
+)
+
 /** Drops claim container getter. Verified against 32.3.0. */
 internal object DropsClaimContainerGetterFingerprint : Fingerprint(
     definingClass = "Ltv/twitch/android/shared/drops/model/DropsClaimPubSubResponse\$DropsClaimContainer;",
@@ -138,6 +151,14 @@ val autoClaimPatch = bytecodePatch(
             0,
             """
                 invoke-static { p0, p1 }, $TWITCH_AUTO_CLAIM_CLASS->registerClaimPresenter(Ljava/lang/Object;Ljava/lang/Object;)V
+            """.trimIndent()
+        )
+
+        // Instance method: p0 is the state model, p1 the ActiveClaimModel.
+        CommunityPointsModelSetClaimFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p0, p1 }, $TWITCH_AUTO_CLAIM_CLASS->onClaimSet(Ljava/lang/Object;Ljava/lang/Object;)V
             """.trimIndent()
         )
 
