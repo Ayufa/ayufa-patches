@@ -21,7 +21,7 @@ public final class AdaptiveMorpheSettingsItem {
     }
 
     public int getTitleResId() {
-        return ResourceHelper.getResourceId("string", "morphe_label_for_ample_settings");
+        return ResourceHelper.getResourceId("string", "morphe_label_for_settings");
     }
 
     public int getIconResId() {

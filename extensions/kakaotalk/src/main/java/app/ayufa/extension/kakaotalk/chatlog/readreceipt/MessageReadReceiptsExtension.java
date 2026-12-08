@@ -22,19 +22,19 @@ import app.ayufa.extension.kakaotalk.settings.Settings;
 
 public final class MessageReadReceiptsExtension {
     private static final String TAG = "MorpheReadReceipts";
-    private static final String OWNER_ID_METHOD = "revanced_read_receipt_owner_id";
+    private static final String OWNER_ID_METHOD = "ayufa_read_receipt_owner_id";
     private static final String MEMBER_SET_BY_CHAT_ID_METHOD =
-            "revanced_read_receipt_member_set_by_chat_id";
+            "ayufa_read_receipt_member_set_by_chat_id";
     private static final String READ_LOG_ID_BY_CHAT_ID_METHOD =
-            "revanced_read_receipt_read_log_id_by_chat_id";
-    private static final String WATERMARKS_METHOD = "revanced_read_receipt_watermarks";
-    private static final String ACTIVE_COUNT_METHOD = "revanced_read_receipt_active_count";
-    private static final String CURRENT_USER_ID_METHOD = "revanced_read_receipt_current_user_id";
-    private static final String PROFILE_METHOD = "revanced_read_receipt_profile";
-    private static final String PROFILE_NAME_METHOD = "revanced_read_receipt_name";
-    private static final String PROFILE_IMAGE_URL_METHOD = "revanced_read_receipt_image_url";
-    private static final String PROFILE_IMAGE_TYPE_METHOD = "revanced_read_receipt_image_type";
-    private static final String PROFILE_COMPLETE_METHOD = "revanced_read_receipt_profile_complete";
+            "ayufa_read_receipt_read_log_id_by_chat_id";
+    private static final String WATERMARKS_METHOD = "ayufa_read_receipt_watermarks";
+    private static final String ACTIVE_COUNT_METHOD = "ayufa_read_receipt_active_count";
+    private static final String CURRENT_USER_ID_METHOD = "ayufa_read_receipt_current_user_id";
+    private static final String PROFILE_METHOD = "ayufa_read_receipt_profile";
+    private static final String PROFILE_NAME_METHOD = "ayufa_read_receipt_name";
+    private static final String PROFILE_IMAGE_URL_METHOD = "ayufa_read_receipt_image_url";
+    private static final String PROFILE_IMAGE_TYPE_METHOD = "ayufa_read_receipt_image_type";
+    private static final String PROFILE_COMPLETE_METHOD = "ayufa_read_receipt_profile_complete";
 
     /**
      * The image type KakaoTalk passes for members that do not use an open chat profile.

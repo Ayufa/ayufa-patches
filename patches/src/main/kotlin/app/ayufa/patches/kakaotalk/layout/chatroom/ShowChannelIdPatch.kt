@@ -28,7 +28,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val CHANNEL_ID_EXTENSION = "Lapp/ayufa/extension/kakaotalk/chatroom/ChannelIdInfoExtension;"
-private const val BIND_CHANNEL_ID_METHOD = "revanced_bindChannelId"
+private const val BIND_CHANNEL_ID_METHOD = "ayufa_bindChannelId"
 
 @Suppress("unused")
 val showChannelIdPatch = patch(

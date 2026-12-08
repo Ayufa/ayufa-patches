@@ -58,20 +58,20 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import org.w3c.dom.Element
 
-private const val OWNER_ID_METHOD = "revanced_read_receipt_owner_id"
-private const val MEMBER_SET_BY_CHAT_ID_METHOD = "revanced_read_receipt_member_set_by_chat_id"
-private const val CHAT_ROOM_BY_CHAT_ID_METHOD = "revanced_read_receipt_chat_room_by_chat_id"
-private const val READ_LOG_ID_BY_CHAT_ID_METHOD = "revanced_read_receipt_read_log_id_by_chat_id"
-private const val WATERMARKS_METHOD = "revanced_read_receipt_watermarks"
-private const val ACTIVE_COUNT_METHOD = "revanced_read_receipt_active_count"
-private const val CURRENT_USER_ID_METHOD = "revanced_read_receipt_current_user_id"
-private const val IS_OPEN_CHAT_METHOD = "revanced_read_receipt_is_open_chat"
-private const val PROFILE_METHOD = "revanced_read_receipt_profile"
-private const val PROFILE_NAME_METHOD = "revanced_read_receipt_name"
-private const val PROFILE_IMAGE_URL_METHOD = "revanced_read_receipt_image_url"
-private const val PROFILE_IMAGE_TYPE_METHOD = "revanced_read_receipt_image_type"
-private const val PROFILE_COMPLETE_METHOD = "revanced_read_receipt_profile_complete"
-private const val BIND_CHAT_INFO_VIEW_METHOD = "revanced_read_receipt_bind_chat_info_view"
+private const val OWNER_ID_METHOD = "ayufa_read_receipt_owner_id"
+private const val MEMBER_SET_BY_CHAT_ID_METHOD = "ayufa_read_receipt_member_set_by_chat_id"
+private const val CHAT_ROOM_BY_CHAT_ID_METHOD = "ayufa_read_receipt_chat_room_by_chat_id"
+private const val READ_LOG_ID_BY_CHAT_ID_METHOD = "ayufa_read_receipt_read_log_id_by_chat_id"
+private const val WATERMARKS_METHOD = "ayufa_read_receipt_watermarks"
+private const val ACTIVE_COUNT_METHOD = "ayufa_read_receipt_active_count"
+private const val CURRENT_USER_ID_METHOD = "ayufa_read_receipt_current_user_id"
+private const val IS_OPEN_CHAT_METHOD = "ayufa_read_receipt_is_open_chat"
+private const val PROFILE_METHOD = "ayufa_read_receipt_profile"
+private const val PROFILE_NAME_METHOD = "ayufa_read_receipt_name"
+private const val PROFILE_IMAGE_URL_METHOD = "ayufa_read_receipt_image_url"
+private const val PROFILE_IMAGE_TYPE_METHOD = "ayufa_read_receipt_image_type"
+private const val PROFILE_COMPLETE_METHOD = "ayufa_read_receipt_profile_complete"
+private const val BIND_CHAT_INFO_VIEW_METHOD = "ayufa_read_receipt_bind_chat_info_view"
 private const val PROFILE_VIEW_CLASS = "Lcom/kakao/talk/widget/ProfileView;"
 private const val CHAT_INFO_VIEW_CLASS = "Lcom/kakao/talk/widget/chatlog/ChatInfoView;"
 private const val EXTENSION_CLASS =
@@ -279,12 +279,12 @@ val showMessageReadReceiptsPatch = patch(
                     invoke-virtual {p0}, ${getChatLogItemMethod.smaliReference}
                     move-result-object v0
                     instance-of v1, v0, $chatLogType
-                    if-eqz v1, :revanced_read_receipt_not_chat_log
+                    if-eqz v1, :ayufa_read_receipt_not_chat_log
                     check-cast v0, $chatLogType
-                    goto :revanced_read_receipt_bind
-                    :revanced_read_receipt_not_chat_log
+                    goto :ayufa_read_receipt_bind
+                    :ayufa_read_receipt_not_chat_log
                     const/4 v0, 0x0
-                    :revanced_read_receipt_bind
+                    :ayufa_read_receipt_bind
                     invoke-static {p1, v0}, $EXTENSION_CLASS->bind(Landroid/view/View;Ljava/lang/Object;)V
                     return-void
                 """.trimIndent(),
@@ -338,10 +338,10 @@ private fun friendBridgeMethods(
             invoke-virtual {p0}, ${profileStateGetter.smaliReference}
             move-result-object v0
             sget-object v1, ${openProfileStateField.smaliReference}
-            if-ne v0, v1, :revanced_default_profile_image
+            if-ne v0, v1, :ayufa_default_profile_image
             const/4 v0, -0x1
             return v0
-            :revanced_default_profile_image
+            :ayufa_default_profile_image
             const/4 v0, 0x0
             return v0
         """.trimIndent(),
@@ -415,10 +415,10 @@ private fun memberSetBridgeMethods(
             move-result-wide v0
             const-wide/16 v2, 0x0
             cmp-long v0, v0, v2
-            if-lez v0, :revanced_normal_chat
+            if-lez v0, :ayufa_normal_chat
             const/4 v0, 0x1
             return v0
-            :revanced_normal_chat
+            :ayufa_normal_chat
             const/4 v0, 0x0
             return v0
         """.trimIndent(),
@@ -432,7 +432,7 @@ private fun memberSetBridgeMethods(
         instructions = """
             invoke-virtual {p0}, $memberSetType->$IS_OPEN_CHAT_METHOD()Z
             move-result v0
-            if-eqz v0, :revanced_normal_profile
+            if-eqz v0, :ayufa_normal_profile
             move-object v0, p0
             move-wide v1, p1
             invoke-virtual {p0}, ${openLinkIdGetter.smaliReference}
@@ -441,7 +441,7 @@ private fun memberSetBridgeMethods(
             invoke-virtual/range {v0 .. v5}, ${openProfileGetter.smaliReference}
             move-result-object v0
             return-object v0
-            :revanced_normal_profile
+            :ayufa_normal_profile
             move-object v0, p0
             move-wide v1, p1
             const/4 v5, 0x0
@@ -485,13 +485,13 @@ private fun chatLogBridgeMethods(
                 invoke-virtual {v0}, ${CurrentOwnerIdFingerprint.originalMethod}
                 move-result-wide v1
                 cmp-long v1, v1, p2
-                if-nez v1, :revanced_missing_chat_room
+                if-nez v1, :ayufa_missing_chat_room
                 invoke-virtual {v0, p2, p3}, ${AccountChatRoomManagerFingerprint.originalMethod}
                 move-result-object v0
                 invoke-virtual {v0, p0, p1}, ${getChatRoom.smaliReference}
                 move-result-object v0
                 return-object v0
-                :revanced_missing_chat_room
+                :ayufa_missing_chat_room
                 const/4 v0, 0x0
                 return-object v0
             """.trimIndent(),
@@ -506,10 +506,10 @@ private fun chatLogBridgeMethods(
             instructions = """
                 invoke-static {p0, p1, p2, p3}, $chatRoom
                 move-result-object v0
-                if-eqz v0, :revanced_missing_chat_room
+                if-eqz v0, :ayufa_missing_chat_room
                 invoke-virtual {v0}, ${memberSetGetter.smaliReference}
                 move-result-object v0
-                :revanced_missing_chat_room
+                :ayufa_missing_chat_room
                 return-object v0
             """.trimIndent(),
         ),
@@ -523,10 +523,10 @@ private fun chatLogBridgeMethods(
             instructions = """
                 invoke-static {p0, p1, p2, p3}, $chatRoom
                 move-result-object v0
-                if-eqz v0, :revanced_missing_chat_room
+                if-eqz v0, :ayufa_missing_chat_room
                 iget-wide v0, v0, ${readLogIdField.smaliReference}
                 return-wide v0
-                :revanced_missing_chat_room
+                :ayufa_missing_chat_room
                 const-wide v0, 0x7fffffffffffffffL
                 return-wide v0
             """.trimIndent(),

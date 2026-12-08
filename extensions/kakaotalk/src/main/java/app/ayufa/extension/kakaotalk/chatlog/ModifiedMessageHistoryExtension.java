@@ -17,10 +17,10 @@ import java.lang.reflect.Field;
 import app.ayufa.extension.kakaotalk.settings.Settings;
 
 public final class ModifiedMessageHistoryExtension {
-    private static final String PROFILE_NICKNAME_METHOD = "revanced_modified_profile_nickname";
-    private static final String PROFILE_USER_ID_METHOD = "revanced_modified_profile_user_id";
-    private static final String PROFILE_IMAGE_URL_METHOD = "revanced_modified_profile_image_url";
-    private static final String PROFILE_IMAGE_TYPE_METHOD = "revanced_modified_profile_image_type";
+    private static final String PROFILE_NICKNAME_METHOD = "ayufa_modified_profile_nickname";
+    private static final String PROFILE_USER_ID_METHOD = "ayufa_modified_profile_user_id";
+    private static final String PROFILE_IMAGE_URL_METHOD = "ayufa_modified_profile_image_url";
+    private static final String PROFILE_IMAGE_TYPE_METHOD = "ayufa_modified_profile_image_type";
 
     private static int modifiedLabelId;
     private static int bubbleId;

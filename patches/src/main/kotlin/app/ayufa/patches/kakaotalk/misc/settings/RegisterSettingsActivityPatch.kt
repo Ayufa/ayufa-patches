@@ -30,7 +30,7 @@ val registerSettingsActivityPatch = patch(
             activity.setAttribute("android:name", "app.ayufa.extension.kakaotalk.settings.SettingsActivity")
             activity.setAttribute("android:excludeFromRecents", "true")
             activity.setAttribute("android:exported", "false")
-            activity.setAttribute("android:label", "@string/morphe_label_for_ample_settings")
+            activity.setAttribute("android:label", "@string/morphe_label_for_settings")
             activity.setAttribute("android:launchMode", "singleTop")
             activity.setAttribute("android:theme", "@android:style/Theme.DeviceDefault.NoActionBar")
             application.appendChild(activity)

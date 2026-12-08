@@ -31,7 +31,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 private const val EXTENSION_CLASS =
     "Lapp/ayufa/extension/kakaotalk/patches/RemoveShortFormTabPatch;"
 private const val SETTINGS_CLASS = "Lapp/ayufa/extension/kakaotalk/settings/Settings;"
-private const val NORMALIZE_TAB_METHOD = "revanced_normalizeNowChildTab"
+private const val NORMALIZE_TAB_METHOD = "ayufa_normalizeNowChildTab"
 
 @Suppress("unused")
 val removeShortFormTabPatch = patch(

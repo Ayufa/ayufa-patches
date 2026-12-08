@@ -56,7 +56,7 @@ Second \"item\" text"</string>
     <string name="morphe_kakaotalk_chatlog_read_receipts_user">ユーザー</string>
     <string name="morphe_kakaotalk_channel_id_label">チャンネルID</string>
     <string name="morphe_kakaotalk_channel_id_copied">チャンネルIDをコピーしました</string>
-    <string name="morphe_label_for_ample_settings">Morphe設定</string>
+    <string name="morphe_label_for_settings">Morphe設定</string>
     <string name="morphe_settings_section_chat">チャット</string>
     <string name="morphe_settings_section_navigation">外観とナビゲーション</string>
     <string name="morphe_settings_section_features">機能</string>
@@ -150,8 +150,6 @@ Second \"item\" text"</string>
     <string name="morphe_settings_reset_all_summary">この画面のMorphe設定を既定値に戻します。</string>
     <string name="morphe_settings_link_github">GitHub</string>
     <string name="morphe_settings_link_github_summary">GitHubでソースコードを見る。</string>
-    <string name="morphe_settings_link_telegram">Telegram</string>
-    <string name="morphe_settings_link_telegram_summary">Telegramでお知らせと更新を確認する。</string>
     <string name="morphe_settings_restart_required_title">再起動が必要です</string>
     <string name="morphe_settings_restart_required">この設定を適用するにはアプリを再起動してください。</string>
     <string name="morphe_settings_restart_required_restart">再起動</string>

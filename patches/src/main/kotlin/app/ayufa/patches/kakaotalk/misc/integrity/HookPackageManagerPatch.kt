@@ -24,16 +24,16 @@ val hookPackageManagerPatch = patch(
 
             applicationNode.setAttribute(
                 "android:appComponentFactory",
-                "app.ayufa.extension.kakaotalk.spoofer.RevancedAppComponentFactory"
+                "app.ayufa.extension.kakaotalk.spoofer.AyufaAppComponentFactory"
             )
         }
 
         val sig =
-            ::javaClass.javaClass.classLoader.getResourceAsStream("kakaotalk/app.revanced.sig.orig")?.readAllBytes()
+            ::javaClass.javaClass.classLoader.getResourceAsStream("kakaotalk/app.ayufa.sig.orig")?.readAllBytes()
                 ?: throw PatchException("Failed to load original signature resource.")
 
         val rootDir = resourceFile(".")
-        val sigFile = File(rootDir, "app.revanced.sig.orig")
+        val sigFile = File(rootDir, "app.ayufa.sig.orig")
         sigFile.writeBytes(sig)
     }
 }

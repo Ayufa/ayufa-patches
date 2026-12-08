@@ -11,7 +11,7 @@ import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 
-public class RevancedAppComponentFactory extends AppComponentFactory {
+public class AyufaAppComponentFactory extends AppComponentFactory {
     static {
         HiddenApiBypass.addHiddenApiExemptions("");
 
@@ -23,7 +23,7 @@ public class RevancedAppComponentFactory extends AppComponentFactory {
     public ClassLoader instantiateClassLoader(ClassLoader cl, ApplicationInfo aInfo) {
         Spoofer.setCurrentPackageName(aInfo.packageName);
 
-        try (InputStream s = cl.getResource("app.revanced.sig.orig").openStream()) {
+        try (InputStream s = cl.getResource("app.ayufa.sig.orig").openStream()) {
             try (BufferedReader b = new BufferedReader(new InputStreamReader(s))) {
                 Spoofer.SIGNATURE_HEX = b.readLine();
             }

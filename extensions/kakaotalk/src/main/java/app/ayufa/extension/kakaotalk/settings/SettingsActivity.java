@@ -118,7 +118,7 @@ public final class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         int containerId = SettingsActivityLayout.setContentView(
                 this,
-                resString("morphe_label_for_ample_settings", "Morphe Settings")
+                resString("morphe_label_for_settings", "Morphe Settings")
         );
 
         if (savedInstanceState == null) {
