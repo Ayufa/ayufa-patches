@@ -218,18 +218,20 @@ public final class TwitchSettings {
     }
 
     public static String getStartupTab() {
+        // There is no "stock default" choice anymore: the app always starts
+        // on one of the three tabs, falling back to Following when unset.
         try {
             SharedPreferences sp = prefs();
             if (sp == null) {
-                return TAB_DEFAULT;
+                return TAB_FOLLOWING;
             }
-            String val = sp.getString(KEY_STARTUP_TAB, TAB_DEFAULT);
+            String val = sp.getString(KEY_STARTUP_TAB, TAB_FOLLOWING);
             if (TAB_FOLLOWING.equals(val) || TAB_LIVE.equals(val) || TAB_CLIPS.equals(val)) {
                 return val;
             }
-            return TAB_DEFAULT;
+            return TAB_FOLLOWING;
         } catch (Throwable ignored) {
-            return TAB_DEFAULT;
+            return TAB_FOLLOWING;
         }
     }
 

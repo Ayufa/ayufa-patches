@@ -224,9 +224,8 @@ public final class TwitchSettingsUi {
         // Section: 起動時のホームタブ
         addSectionHeader(activity, list, density, textSecondary, "起動時のホームタブ");
 
-        final RadioButton[] tabRadios = new RadioButton[4];
+        final RadioButton[] tabRadios = new RadioButton[3];
         final String[] tabValues = {
-                TwitchSettings.TAB_DEFAULT,
                 TwitchSettings.TAB_FOLLOWING,
                 TwitchSettings.TAB_LIVE,
                 TwitchSettings.TAB_CLIPS
@@ -251,16 +250,13 @@ public final class TwitchSettingsUi {
         };
 
         tabRadios[0] = addRadioRow(activity, list, density, textPrimary, textSecondary, dividerColor,
-                0, "デフォルト（純正のまま）", null,
-                TwitchSettings.TAB_DEFAULT.equals(currentTab), tabSelectListener);
-        tabRadios[1] = addRadioRow(activity, list, density, textPrimary, textSecondary, dividerColor,
-                1, "フォロー中", null,
+                0, "フォロー中", null,
                 TwitchSettings.TAB_FOLLOWING.equals(currentTab), tabSelectListener);
-        tabRadios[2] = addRadioRow(activity, list, density, textPrimary, textSecondary, dividerColor,
-                2, "ライブ", null,
+        tabRadios[1] = addRadioRow(activity, list, density, textPrimary, textSecondary, dividerColor,
+                1, "ライブ", null,
                 TwitchSettings.TAB_LIVE.equals(currentTab), tabSelectListener);
-        tabRadios[3] = addRadioRow(activity, list, density, textPrimary, textSecondary, dividerColor,
-                3, "クリップ", null,
+        tabRadios[2] = addRadioRow(activity, list, density, textPrimary, textSecondary, dividerColor,
+                2, "クリップ", null,
                 TwitchSettings.TAB_CLIPS.equals(currentTab), tabSelectListener);
 
         // Section: 広告ブロックプロキシ
