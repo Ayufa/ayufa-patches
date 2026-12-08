@@ -6,6 +6,7 @@ import app.morphe.patches.all.misc.resources.setAddResourceLocale
 
 internal val localesKakaoTalk = listOf(
     AppLocale("", ""),
+    AppLocale("ja-rJP", "ja"),
     AppLocale("ko-rKR", "ko"),
 )
 
