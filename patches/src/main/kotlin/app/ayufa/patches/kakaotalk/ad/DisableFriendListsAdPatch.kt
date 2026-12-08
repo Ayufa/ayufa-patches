@@ -10,7 +10,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val disableFriendListsAdPatch = patch(
     name = "Disable Friend Lists ad",
-    description = "KakaoTalkの友だちタブのBizBoard広告とグローバル地域広告を無効化します。",
+    description = "Disables the friend tab BizBoard and global-region ads in KakaoTalk.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

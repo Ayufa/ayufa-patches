@@ -144,7 +144,7 @@ private val registerModifiedMessageHistoryActivityPatch = patch {
 @Suppress("unused")
 val showDeletedHiddenOrEditedMessagePatch = patch(
     name = "Show deleted, hidden, or edited messages",
-    description = "チャットログで、削除・非表示にされたメッセージと編集履歴を見られるようにします。",
+    description = "Allows you to see deleted, hidden, and edited message history in chat logs.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch, addExtensionPatch, addResourcesPatch, sharedExtensionPatch, registerModifiedMessageHistoryActivityPatch)

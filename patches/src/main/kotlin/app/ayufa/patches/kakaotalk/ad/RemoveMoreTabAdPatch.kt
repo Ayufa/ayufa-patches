@@ -15,7 +15,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 @Suppress("unused")
 val removeMoreTabAdPatch = patch(
     name = "Remove More tab ad",
-    description = "その他タブから広告を除去します。",
+    description = "Removes the ad from the More tab.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

@@ -22,7 +22,8 @@ private const val SANITIZE =
 @Suppress("unused")
 val stripImageMetadataPatch = patch(
     name = "Strip image metadata",
-    description = "オリジナル画質で送信される画像から、GPSの撮影位置を含むEXIFメタデータを除去します。画像とその向きはそのまま保持されます。",
+    description = "Removes EXIF metadata, including the GPS capture location, from images sent in " +
+            "original quality, while keeping the picture and its orientation intact.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

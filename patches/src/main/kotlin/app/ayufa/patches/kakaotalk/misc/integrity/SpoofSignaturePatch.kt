@@ -9,7 +9,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val spoofSignaturePatch = patch(
     name = "Spoof signature",
-    description = "整合性チェックを通過するためにアプリの署名を偽装します。",
+    description = "Spoofs the app signature to pass integrity checks.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

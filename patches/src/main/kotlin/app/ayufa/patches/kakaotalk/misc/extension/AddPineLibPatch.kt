@@ -13,7 +13,7 @@ private val PINE_LIB_ABIS = listOf("armeabi-v7a", "arm64-v8a")
 @Suppress("unused")
 val addPineLibPatch = patch(
     name = "Add Pine Lib",
-    description = "アプリのネイティブライブラリにlibpine.soを追加します",
+    description = "add libpine.so to the app's native libraries",
     default = false
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)

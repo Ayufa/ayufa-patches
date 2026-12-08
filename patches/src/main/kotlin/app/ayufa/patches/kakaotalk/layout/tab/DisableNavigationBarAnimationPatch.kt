@@ -22,7 +22,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val disableNavigationBarAnimationPatch = patch(
     name = "Disable navigation bar animation",
-    description = "遷移の遅延なしにチャットへ入れるようにし、戻ったときに下部バーを即座に表示するオプションを追加します。",
+    description = "Adds an option to enter chats without transition delays and show the bottom bar immediately on return.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

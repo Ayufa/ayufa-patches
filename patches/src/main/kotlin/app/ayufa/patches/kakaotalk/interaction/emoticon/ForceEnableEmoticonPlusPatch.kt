@@ -8,7 +8,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val forceEnableEmoticonPlusPatch = patch(
     name = "Force enable emoticon plus feature",
-    description = "スタンププラス機能を強制的に有効化します（未購入のスタンプも1日1回送信できます）",
+    description = "Force enable emoticon plus feature (Unpurchased emoticon can be sent once per day)",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

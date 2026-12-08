@@ -17,7 +17,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 @Suppress("unused")
 val remove300PlusLimitChatRoomPatch = patch(
     name = "Disable 300+ unread limit",
-    description = "チャットルーム一覧で「300+」と表示せず、実際の未読数を常に表示します"
+    description = "Always show the real unread count instead of '300+' in chatroom list"
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

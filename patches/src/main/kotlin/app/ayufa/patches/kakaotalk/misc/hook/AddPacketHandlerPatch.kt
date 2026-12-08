@@ -21,7 +21,8 @@ private const val REMOTE_PACKET_HANDLER_CLASS = "Lapp/ayufa/extension/kakaotalk/
 @Suppress("unused")
 val addPacketHandlerPatch = patch(
     name = "Add Packet Handler",
-    description = "Locoパケットハンドラーを追加すると、外部アプリがこのアプリのパケットを処理できるようになりますが、セキュリティが損なわれる可能性があります。\n一部の環境では競合が発生することがあります。",
+    description = "Adding the Loco Packet Handler allows external applications to handle the app's packets, which may compromise security.\n" +
+            "Conflicts may occur on some systems.",
     default = false
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)

@@ -21,7 +21,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val disableFriendFeedTabPatch = patch(
     name = "Disable Friend Feed tab",
-    description = "友だちフィードタブを従来の友だちタブに置き換えるオプションを追加します。",
+    description = "Adds an option to replace the Friend Feed tab with the classic Friends tab.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

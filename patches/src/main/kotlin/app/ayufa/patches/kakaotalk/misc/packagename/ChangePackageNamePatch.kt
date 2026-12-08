@@ -72,7 +72,8 @@ private val ignoreCheckPackageNamePatch = patch(
 @Suppress("unused")
 val changePackageNamePatch = patch(
     name = "Change package name",
-    description = "既定でパッケージ名に「.revanced」を追加します。KakaoTalk専用です",
+    description = "Appends \".revanced\" to the package name by default. " +
+            "For KakaoTalk only",
     default = false,
 ) {
     packageNameOption = stringOption(

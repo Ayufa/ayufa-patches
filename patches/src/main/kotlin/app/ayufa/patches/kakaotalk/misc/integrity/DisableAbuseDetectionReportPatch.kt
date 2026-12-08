@@ -9,7 +9,10 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val disableAbuseDetectionReportPatch = patch(
     name = "Disable abuse detection report",
-    description = "起動時とログイン時の整合性チャレンジに、再署名された証明書を露呈させるGoogle署名付きトークンではなく、空のトークンと無害なPlay Integrityの失敗コードで応答します。レポート自体は送信されるため、完全に抑制した場合のようにサーバーのnonceに対して不自然に沈黙することにはなりません。",
+    description = "Answers the startup and login integrity challenge with an empty token and a benign " +
+            "Play Integrity failure code instead of a Google-signed token that would expose the " +
+            "re-signed certificate. The report itself is still sent, so the client does not go " +
+            "conspicuously silent on the server's nonce the way suppressing it entirely would.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

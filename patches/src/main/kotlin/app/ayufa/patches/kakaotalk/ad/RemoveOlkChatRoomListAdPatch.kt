@@ -19,7 +19,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val removeOlkChatRoomListAdPatch = patch(
     name = "Remove OpenLink chat room list ad",
-    description = "OpenLinkのチャットルーム一覧の広告を除去します。",
+    description = "Removes the OpenLink chat room list ad.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(sharedExtensionPatch)

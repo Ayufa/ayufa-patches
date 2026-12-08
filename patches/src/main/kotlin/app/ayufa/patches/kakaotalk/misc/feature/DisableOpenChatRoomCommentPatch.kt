@@ -32,7 +32,7 @@ private object OpenChatCommentSettingFingerprint : Fingerprint(
 @Suppress("unused")
 val disableOpenChatRoomCommentPatch = patch(
     name = "Disable open chat room comments",
-    description = "オープンチャットルームのコメントを無効化する設定を追加します。",
+    description = "Adds a setting to disable comments in open chat rooms.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

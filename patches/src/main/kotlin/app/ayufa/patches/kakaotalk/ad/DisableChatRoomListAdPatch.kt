@@ -22,7 +22,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val disableChatRoomListAdPatch = patch(
     name = "Disable chat room list ad",
-    description = "予約済みの広告行を含む、チャットルーム一覧と通話フィルターの広告を無効化します。",
+    description = "Disables chat room list and Call filter ads, including reserved ad rows.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(sharedExtensionPatch)

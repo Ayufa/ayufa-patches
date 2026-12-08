@@ -10,7 +10,7 @@ import app.ayufa.util.parameterRegister
 @Suppress("unused")
 val removeBizBoardPatch = patch(
     name = "Remove BizBoard ads",
-    description = "onMeasureでBizBoard広告の寸法を0x0にして表示をGONEにし、広告を除去します。",
+    description = "Removes the BizBoard ad by forcing its dimensions to 0x0 and visibility to GONE in onMeasure.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

@@ -8,7 +8,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val bypassInputMentionPatch = patch(
     name = "Bypass input mention limit in non-multichat",
-    description = "複数人チャット以外のルームでのメンション入力数制限を回避します",
+    description = "Bypass the limit of input mentions in non-multichat rooms",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

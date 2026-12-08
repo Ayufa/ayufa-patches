@@ -23,7 +23,7 @@ internal const val SSL_DEBUG_EXTENSION_CLASS = "Lapp/ayufa/extension/kakaotalk/p
 @Suppress("unused")
 val disableSslPinningPatch = patch(
     name = "Disable SSL pinning",
-    description = "インストールしたプロキシCA証明書を使ってOkHttpとWebViewのHTTPS通信を検査できるデバッグオプションを追加します。",
+    description = "Adds a debug option to inspect OkHttp and WebView HTTPS traffic using an installed proxy CA certificate.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

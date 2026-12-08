@@ -8,7 +8,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val removeFocusAdPatch = patch(
     name = "Remove focus ad",
-    description = "アプリからフォーカス広告を除去します。",
+    description = "Removes the focus ad from the app.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

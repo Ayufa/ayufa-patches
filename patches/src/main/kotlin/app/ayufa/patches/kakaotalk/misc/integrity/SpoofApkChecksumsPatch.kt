@@ -15,7 +15,7 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 @Suppress("unused")
 val spoofApkChecksumsPatch = patch(
     name = "Spoof apk checksums",
-    description = "整合性チェックを通過するためにAPKのチェックサムを偽装します。",
+    description = "Spoofs the apk checksums to pass integrity checks.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

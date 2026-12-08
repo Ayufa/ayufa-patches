@@ -14,7 +14,7 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 @Suppress("unused")
 val disableCollapseButtonPatch = patch(
     name = "Disable Collapse Button",
-    description = "OpenChatListの折りたたみボタンを無効化します",
+    description = "Disable collapse button on OpenChatList",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

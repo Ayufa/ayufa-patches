@@ -8,7 +8,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 @Suppress("unused")
 val allowOpenChatManagersToBlockMembersPatch = patch(
     name = "Allow Open Chat Managers To Block Members",
-    description = "オープンチャットのホスト向け操作と並べて、対象メンバーの個人ブロックボタンを表示します。",
+    description = "Shows the personal block button for eligible members alongside Open Chat host actions.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

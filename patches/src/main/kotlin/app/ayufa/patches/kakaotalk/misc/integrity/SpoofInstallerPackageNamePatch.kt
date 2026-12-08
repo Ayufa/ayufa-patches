@@ -10,7 +10,8 @@ private const val PLAY_STORE_PACKAGE_NAME = "com.android.vending"
 @Suppress("unused")
 val spoofInstallerPackageNamePatch = patch(
     name = "Spoof installer package name",
-    description = "サイドロードしたインストールであることが露呈するのを防ぐため、整合性レポートではインストール元をGoogle Playとして報告します。",
+    description = "Reports Google Play as the install source in the integrity report, which " +
+            "otherwise reveals a sideloaded install.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

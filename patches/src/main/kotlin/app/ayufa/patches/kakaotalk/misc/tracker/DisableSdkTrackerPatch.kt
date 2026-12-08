@@ -11,7 +11,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val disableSdkTrackerPatch = patch(
     name = "Disable SDK Tracker",
-    description = "KakaoTalkのSDKトラッカーを無効化します。"
+    description = "Disables the SDK Tracker in KakaoTalk."
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

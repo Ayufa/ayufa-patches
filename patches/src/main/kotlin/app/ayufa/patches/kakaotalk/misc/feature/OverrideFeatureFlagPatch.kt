@@ -22,7 +22,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val overrideFeatureFlagPatch = patch(
     name = "Override feature flag",
-    description = "フィーチャーフラグを上書きして機能を有効化します。",
+    description = "Overrides the feature flag to enable the feature.",
 //    default = false
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)

@@ -77,7 +77,7 @@ private data class OpenChatFeedProfileReferences(
 @Suppress("unused")
 val openChatFeedProfilePatch = patch(
     name = "Open profile from open chat feed",
-    description = "参加・退出のフィードメッセージからオープンチャットメンバーのプロフィールを開きます。",
+    description = "Opens open chat member profiles from join and leave feed messages.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addExtensionPatch)

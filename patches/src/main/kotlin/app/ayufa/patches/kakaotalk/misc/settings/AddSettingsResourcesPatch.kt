@@ -11,7 +11,7 @@ import app.ayufa.patches.kakaotalk.shared.addKakaoTalkResources
 @Suppress("unused")
 val addSettingsResourcesPatch = patch(
     name = "Add settings resources",
-    description = "Morphe設定のレイアウトリソースをアプリに追加します。",
+    description = "Adds Morphe settings layout resources to the app.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addResourcesPatch)

@@ -26,7 +26,7 @@ private const val USE_EXTERNAL_BROWSER =
 @Suppress("unused")
 val defaultExternalBrowserPatch = patch(
     name = "Default external browser",
-    description = "KakaoTalkの既定の外部ブラウザをシステムの既定ブラウザに設定します。",
+    description = "Sets the default external browser for KakaoTalk to the system's default browser.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

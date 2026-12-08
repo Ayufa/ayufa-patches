@@ -10,7 +10,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val removeShopTabPatch = patch(
     name = "Remove shop tab",
-    description = "下部ナビゲーションバーからショッピングタブを除去するオプションを追加します。",
+    description = "Adds an option to remove the shop tab from the bottom navigation bar.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

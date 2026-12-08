@@ -9,7 +9,7 @@ import org.w3c.dom.Element
 @Suppress("unused")
 val disableSentryTelemetryPatch = patch(
     name = "Disable Sentry telemetry",
-    description = "Sentryテレメトリーを無効化します。詳しくは https://sentry.io/for/android/ を参照してください。",
+    description = "Disables Sentry telemetry. See https://sentry.io/for/android/ for more information.",
     default = false,
 ) {
     execute {

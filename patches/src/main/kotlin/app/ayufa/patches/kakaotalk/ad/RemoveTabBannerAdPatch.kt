@@ -9,7 +9,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val removeTabBannerAdPatch = patch(
     name = "Remove tab banner ads",
-    description = "メインタブのバナーを除去し、AdFitのトークバナーを無効化します。",
+    description = "Removes main tab banners and disables AdFit talk banners.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

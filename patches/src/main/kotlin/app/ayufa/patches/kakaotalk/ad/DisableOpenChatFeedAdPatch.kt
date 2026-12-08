@@ -18,7 +18,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val disableOpenChatFeedAdPatch = patch(
     name = "Disable OpenChat feed ad",
-    description = "オープンチャットタブのフィード広告の読み込みと表示を無効化します。",
+    description = "Disables the OpenChat tab feed ad load and render paths.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(sharedExtensionPatch)

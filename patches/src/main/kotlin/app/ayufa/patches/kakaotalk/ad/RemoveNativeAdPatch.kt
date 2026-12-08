@@ -8,7 +8,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val removeNativeAdPatch = patch(
     name = "Remove native ad",
-    description = "アプリからネイティブ広告を除去します。",
+    description = "Removes the native ad from the app.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

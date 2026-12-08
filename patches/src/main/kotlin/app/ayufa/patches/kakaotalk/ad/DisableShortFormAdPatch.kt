@@ -9,7 +9,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val disableShortFormAdPatch = patch(
     name = "Disable ShortForm ad",
-    description = "ショートフォーム広告の読み込みと表示を無効化します。",
+    description = "Disables the shortform ad load and render paths.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

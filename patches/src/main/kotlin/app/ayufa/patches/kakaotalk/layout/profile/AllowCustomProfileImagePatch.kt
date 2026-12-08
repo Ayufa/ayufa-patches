@@ -19,7 +19,7 @@ private const val EXTENSION_CLASS = "Lapp/ayufa/extension/kakaotalk/patches/Cust
 @Suppress("unused")
 val allowCustomProfileImagePatch = patch(
     name = "Allow custom profile images",
-    description = "カスタムプロフィール編集に写真ピッカーと調整可能な画像を追加します。",
+    description = "Adds a photo picker and adjustable images to the custom profile editor.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addExtensionPatch, addResourcesPatch)

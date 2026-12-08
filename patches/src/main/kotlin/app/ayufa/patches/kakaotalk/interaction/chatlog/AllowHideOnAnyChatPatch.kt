@@ -12,7 +12,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstructio
 @Suppress("unused")
 val allowHideOnAnyChatPatch = patch(
     name = "Allow Hide on Any Chat",
-    description = "非表示権限を持つユーザーは、自分のメッセージを含むあらゆるチャットを非表示にできます。",
+    description = "Users with hiding privileges can hide any chat, including their own messages.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

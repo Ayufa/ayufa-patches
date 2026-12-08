@@ -23,7 +23,7 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 @Suppress("unused")
 val disableCommunityTabPatch = patch(
     name = "Disable Community Tab",
-    description = "コミュニティタブを無効化します",
+    description = "Disables Community Tab",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

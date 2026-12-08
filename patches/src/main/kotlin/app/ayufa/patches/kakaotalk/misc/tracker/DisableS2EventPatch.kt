@@ -13,7 +13,7 @@ import app.ayufa.util.smaliReference
 @Suppress("unused")
 val disableS2EventPatch = patch(
     name = "Disable S2Event",
-    description = "トラッカーを無効化します",
+    description = "Disables Tracker",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

@@ -9,7 +9,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val changeModelPatch = patch(
     name = "Change model",
-    description = "サブデバイス機能に対応できるようデバイスモデルを変更します",
+    description = "Changes the device model to supporting subdevice features",
     default = false, // Starting with version 26.9.0, it's no longer necessary to enable subdevice feature
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)

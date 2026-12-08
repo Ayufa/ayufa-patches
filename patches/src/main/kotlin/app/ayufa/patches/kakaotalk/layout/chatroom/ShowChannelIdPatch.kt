@@ -33,7 +33,7 @@ private const val BIND_CHANNEL_ID_METHOD = "revanced_bindChannelId"
 @Suppress("unused")
 val showChannelIdPatch = patch(
     name = "Show chatroom channel ID",
-    description = "チャットルーム設定にチャンネルIDを表示し、チャットのサイドタイトルをタップするとコピーします。",
+    description = "Shows the channel ID in chatroom settings and copies it when tapping the chat side title.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addExtensionPatch, addResourcesPatch, sharedExtensionPatch)

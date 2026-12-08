@@ -25,7 +25,7 @@ private const val BIND_NICKNAME_METHOD = "morphe_bindMemberMemo"
 @Suppress("unused")
 val memberMemoPatch = patch(
     name = "Open chat member memo",
-    description = "オープンチャットのメンバーに非公開のメモを追加します。メモはプロフィールとニックネームの横に表示されます。",
+    description = "Adds a private memo to open chat members, shown on their profile and next to their nickname.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addExtensionPatch, addResourcesPatch, addSettingsTabPatch, sharedExtensionPatch)

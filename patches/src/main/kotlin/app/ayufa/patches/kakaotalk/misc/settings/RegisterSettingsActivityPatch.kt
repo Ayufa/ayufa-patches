@@ -9,7 +9,7 @@ import org.w3c.dom.Element
 @Suppress("unused")
 val registerSettingsActivityPatch = patch(
     name = "Register settings activity",
-    description = "Morphe設定アクティビティをアプリのマニフェストに登録します。",
+    description = "Registers the Morphe settings activity in the app manifest.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addExtensionPatch, addSettingsResourcesPatch)

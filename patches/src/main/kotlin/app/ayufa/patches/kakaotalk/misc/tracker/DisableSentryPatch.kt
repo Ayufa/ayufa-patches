@@ -9,7 +9,7 @@ import app.ayufa.patches.shared.misc.privacy.disableSentryTelemetryPatch
 @Suppress("unused")
 val disableSentryPatch = patch(
     name = "Disable Sentry",
-    description = "KakaoTalkのSentryエラーレポートを無効化します。"
+    description = "Disables Sentry error reporting in KakaoTalk."
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(disableSentryTelemetryPatch)

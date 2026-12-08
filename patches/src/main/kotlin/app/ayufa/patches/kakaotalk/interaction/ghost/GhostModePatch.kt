@@ -50,7 +50,7 @@ private fun MethodReference.forEachCallIn(sourceFiles: Set<String>, block: Mutab
 @Suppress("unused")
 val ghostMode = patch(
     name = "Ghost Mode",
-    description = "入力中ステータスを隠したり、既読を付けないようにしたりするオプションを追加します。",
+    description = "Adds options to hide your typing status and to keep chats from being marked as read.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

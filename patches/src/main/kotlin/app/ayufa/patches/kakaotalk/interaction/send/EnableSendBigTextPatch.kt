@@ -33,7 +33,7 @@ private const val SEND_BIG_TEXT_METHOD = "revanced_sendBigText"
 @Suppress("unused")
 val enableSendBigTextPatch = patch(
     name = "Enable send big text",
-    description = "KakaoTalkで大きなテキストメッセージを送信できるようにします。",
+    description = "Allows sending big text messages in KakaoTalk.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

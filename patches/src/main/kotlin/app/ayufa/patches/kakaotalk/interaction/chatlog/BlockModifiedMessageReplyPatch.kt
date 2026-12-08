@@ -31,7 +31,9 @@ private const val BLOCK_MODIFIED_MESSAGE_REPLY =
 @Suppress("unused")
 val blockModifiedMessageReplyPatch = patch(
     name = "Block replies on deleted or hidden messages",
-    description = "サーバー側では削除・非表示とされ、パッチによって保持されているため表示され続けているメッセージを、スワイプジェスチャーや返信・コメント送信の対象にできないようにします。",
+    description = "Stops the swipe gesture, and any reply or comment send, from targeting messages " +
+            "that the server considers deleted or hidden and that are only still visible because " +
+            "they are kept by a patch.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch, showDeletedHiddenOrEditedMessagePatch)

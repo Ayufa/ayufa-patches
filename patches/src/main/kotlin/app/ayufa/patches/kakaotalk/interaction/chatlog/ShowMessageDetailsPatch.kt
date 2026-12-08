@@ -54,7 +54,7 @@ private val registerMessageDetailsActivityPatch = patch {
 @Suppress("unused")
 val showMessageDetailsPatch = patch(
     name = "Show message details",
-    description = "継承されたフィールドやメッセージ固有のフィールドを含む完全なChatLogオブジェクトをJSONで確認できる長押しアクションを追加します。",
+    description = "Adds a long-press action to inspect the complete ChatLog object, including inherited and message-specific fields, as JSON.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(

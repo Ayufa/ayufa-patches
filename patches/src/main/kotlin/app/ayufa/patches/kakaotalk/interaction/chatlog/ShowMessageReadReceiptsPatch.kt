@@ -115,7 +115,7 @@ private val registerMessageReadReceiptsActivityPatch = patch {
 @Suppress("unused")
 val showMessageReadReceiptsPatch = patch(
     name = "Show message read receipts",
-    description = "各チャットメッセージを既読したメンバーと未読のメンバーを表示します。",
+    description = "Shows the members who have or have not read each chat message.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(

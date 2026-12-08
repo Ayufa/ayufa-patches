@@ -8,7 +8,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val allowDirectThreadReplyEditingPatch = patch(
     name = "Allow direct thread reply editing",
-    description = "メインチャットで自分のスレッド返信を長押ししたときに編集アクションを表示します。",
+    description = "Shows the edit action when long-pressing your own thread replies in the main chat.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

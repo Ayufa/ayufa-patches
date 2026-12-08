@@ -29,7 +29,8 @@ private const val ALLOW_REPLY_TO_FEED =
 @Suppress("unused")
 val allowReplyToFeedPatch = patch(
     name = "Allow reply to feed",
-    description = "フィードメッセージをスワイプして返信できるようにする設定、またはチャットルームのコメントが有効な場所ではコメントできるようにする設定を追加します。",
+    description = "Adds a setting to allow swiping feed messages to reply, or to comment where chat " +
+            "room comments are enabled.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

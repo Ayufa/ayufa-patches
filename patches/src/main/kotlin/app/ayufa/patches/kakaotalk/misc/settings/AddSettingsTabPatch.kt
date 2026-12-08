@@ -35,7 +35,7 @@ private const val DEFAULT_CONSTRUCTOR_MARKER = "Lkotlin/jvm/internal/DefaultCons
 @Suppress("unused")
 val addSettingsTabPatch = patch(
     name = "Add settings tab",
-    description = "アプリに設定タブを追加します。",
+    description = "Adds a settings tab to the app.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(registerSettingsActivityPatch)

@@ -23,7 +23,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val enableMarkdownPatch = patch(
     name = "Enable Markdown",
-    description = "プレーンテキストのメッセージをMarkdown風の書式で表示します。",
+    description = "Render plain text messages with markdown-style formatting.",
     default = false, // Markdown feature is no longer supported by server
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)

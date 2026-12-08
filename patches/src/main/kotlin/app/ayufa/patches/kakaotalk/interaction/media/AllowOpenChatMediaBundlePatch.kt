@@ -27,7 +27,8 @@ private const val ALLOW_OPEN_CHAT_MEDIA_BUNDLE =
 @Suppress("unused")
 val allowOpenChatMediaBundlePatch = patch(
     name = "Allow open chat media bundle",
-    description = "webpやgifなどのメディアを複数写真の1メッセージにまとめられなくなるオープンチャットの制限を解除します。",
+    description = "Removes the open chat restriction that stops webp, gif and other media from " +
+            "being bundled into a single multi-photo message.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

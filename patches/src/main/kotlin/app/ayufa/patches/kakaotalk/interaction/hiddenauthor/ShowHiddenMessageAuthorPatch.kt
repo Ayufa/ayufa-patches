@@ -39,7 +39,7 @@ private const val FEED_MESSAGE_METHOD = "morphe_hiddenMessageAuthorFeedMessage"
 @Suppress("unused")
 val showHiddenMessageAuthorPatch = patch(
     name = "Show who hid messages or removed members",
-    description = "オープンチャットでメッセージを非表示にしたりメンバーを削除したりしたホストやスタッフのニックネームを表示します。",
+    description = "Shows the nickname of the host or staff member who hid messages or removed members in open chats.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addExtensionPatch, addSettingsTabPatch, sharedExtensionPatch)

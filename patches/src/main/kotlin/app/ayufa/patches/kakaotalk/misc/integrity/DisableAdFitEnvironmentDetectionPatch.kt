@@ -12,7 +12,8 @@ import com.android.tools.smali.dexlib2.AccessFlags
 @Suppress("unused")
 val disableAdFitEnvironmentDetectionPatch = patch(
     name = "Disable AdFit environment detection",
-    description = "AdFit広告SDKが、root化やエミュレーターの判定結果をテレメトリーや広告リクエストのエンドポイントへ報告しないようにします。",
+    description = "Stops the AdFit ad SDK from reporting a root or emulator verdict to its " +
+            "telemetry and ad request endpoints.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

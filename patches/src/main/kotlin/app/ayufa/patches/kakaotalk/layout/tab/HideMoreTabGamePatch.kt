@@ -28,7 +28,7 @@ private const val HIDE_GAME = "Lapp/ayufa/extension/kakaotalk/settings/Settings;
 @Suppress("unused")
 val hideMoreTabGamePatch = patch(
     name = "Hide More tab Game tab",
-    description = "その他タブからゲームタブを非表示にします。",
+    description = "Hides the Game tab from the More tab.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

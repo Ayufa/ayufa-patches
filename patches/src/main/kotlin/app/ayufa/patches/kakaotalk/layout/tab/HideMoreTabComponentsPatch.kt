@@ -25,7 +25,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val hideMoreTabComponentsPatch = patch(
     name = "Hide More tab components",
-    description = "その他タブのコンポーネントを非表示にするオプションを追加します。",
+    description = "Adds options to hide components from the More tab.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

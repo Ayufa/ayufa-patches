@@ -10,7 +10,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 @Suppress("unused")
 val alwaysShowKickButtonPatch = patch(
     name = "Always Show Kick Button",
-    description = "グループメンバー管理でキックボタンを常に表示します。",
+    description = "Always shows the kick button in group member management.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

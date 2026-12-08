@@ -8,7 +8,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val disableChatRoomAdControllerPatch = patch(
     name = "Disable ChatRoomAdController",
-    description = "オープンリンクチャットルームのBizBoard広告コントローラーを無効化します。",
+    description = "Disables the open-link chat room BizBoard ad controller.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

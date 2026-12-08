@@ -9,7 +9,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val spoofAppIdPatch = patch(
     name = "Spoof App ID",
-    description = "整合性チェックを回避するためにアプリIDを偽装します。（生体認証の回避など）",
+    description = "Spoofs the App ID to bypass integrity checks. (to bypass biometric auth etc.)",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

@@ -18,7 +18,7 @@ import java.time.format.DateTimeFormatter
 @Suppress("unused")
 val versionInfoPatch = patch(
     name = "Version info patch",
-    description = "バージョン文字列に「(ReVanced)」が含まれるようバージョン情報にパッチを適用します。",
+    description = "Patches the version info to include '(ReVanced)' in the version string.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

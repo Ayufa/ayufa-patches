@@ -36,7 +36,7 @@ private const val NORMALIZE_TAB_METHOD = "revanced_normalizeNowChildTab"
 @Suppress("unused")
 val removeShortFormTabPatch = patch(
     name = "Remove Short-form Tab",
-    description = "ナウ画面からショートフォームタブを除去します。",
+    description = "Removes the Short-form tab from the now screen.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

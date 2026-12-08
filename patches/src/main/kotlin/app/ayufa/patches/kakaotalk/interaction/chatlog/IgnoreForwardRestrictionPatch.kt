@@ -17,7 +17,8 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 @Suppress("unused")
 val ignoreForwardRestrictionPatch = patch(
     name = "Ignore forward restriction",
-    description = "KakaoLinkなどのメッセージを別のチャットルームへ転送できなくなる制限を無視します。",
+    description = "Ignores the restrictions that stop messages such as KakaoLink from being forwarded " +
+        "to another chatroom.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

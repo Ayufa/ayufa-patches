@@ -25,7 +25,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val remove99ClampPatch = patch(
     name = "Disable 99 unread limit",
-    description = "99件の上限をなくし、未読数をそのまま表示します"
+    description = "Skip the 99-cap so unread count shows full value"
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

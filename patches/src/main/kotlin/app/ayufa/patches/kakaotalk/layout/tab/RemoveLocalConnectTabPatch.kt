@@ -10,7 +10,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val removeLocalConnectTabPatch = patch(
     name = "Remove local connect tab",
-    description = "下部ナビゲーションバーからローカルタブを除去するオプションを追加します。",
+    description = "Adds an option to remove the local connect tab from the bottom navigation bar.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

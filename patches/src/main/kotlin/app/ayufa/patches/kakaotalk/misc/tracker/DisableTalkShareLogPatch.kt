@@ -11,7 +11,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val disableTalkShareLogPatch = patch(
     name = "Disable Talk Share Log",
-    description = "トーク共有ログを無効化します"
+    description = "Disable talk share log"
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

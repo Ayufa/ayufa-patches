@@ -11,7 +11,7 @@ import java.util.logging.Logger
 @Suppress("unused")
 val customBrandingPatch = patch(
     name = "Custom branding",
-    description = "アプリのブランディング（名前）をカスタマイズします",
+    description = "Customize app branding (name)",
     default = false
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)

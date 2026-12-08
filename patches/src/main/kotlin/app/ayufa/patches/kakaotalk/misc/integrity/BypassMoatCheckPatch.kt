@@ -68,7 +68,9 @@ private class MoatNativeGate(
 @Suppress("unused")
 val bypassMoatCheckPatch = patch(
     name = "Bypass Moat check",
-    description = "KakaoPayのMoatの初期化、ネットワークリクエスト、スキャン、セキュリティ情報の共有、テレメトリー、強制終了レポートを防ぎ、正常な整合性結果を返す設定を追加します。改変したビルドでの決済は引き続き危険です。",
+    description = "Adds a setting to prevent KakaoPay Moat initialization, network requests, " +
+            "scans, security information sharing, telemetry, and force-off reports while returning benign " +
+            "integrity results. Payments on a modified build are still risky.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

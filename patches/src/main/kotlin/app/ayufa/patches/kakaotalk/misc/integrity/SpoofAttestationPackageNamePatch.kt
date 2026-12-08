@@ -16,7 +16,9 @@ private const val ORIGINAL_PACKAGE_NAME = "com.kakao.talk"
 @Suppress("unused")
 val spoofAttestationPackageNamePatch = patch(
     name = "Spoof attestation package name",
-    description = "改名したインストールであることが露呈するのを防ぐため、認証レポートでは元のパッケージ名を報告します。影響を受けるのはレポートだけで、アプリは他のすべての場所で実際のパッケージ名を使い続けます。",
+    description = "Reports the original package name in the attestation report, which otherwise " +
+            "reveals a renamed install. Only the report is affected, so the app keeps using its " +
+            "real package name everywhere else.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

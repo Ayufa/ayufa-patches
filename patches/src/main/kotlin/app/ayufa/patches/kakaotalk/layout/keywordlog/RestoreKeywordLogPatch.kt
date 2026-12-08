@@ -94,7 +94,8 @@ private val registerKeywordLogActivityPatch = patch {
 @Suppress("unused")
 val restoreKeywordLogPatch = patch(
     name = "Restore keyword notification log",
-    description = "削除されたキーワード通知のコレクションビューを、チャット一覧の入口とともに復元します。",
+    description = "Restores the removed keyword notification collection view "
+        + "along with its chat list entry.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(

@@ -9,7 +9,7 @@ import app.ayufa.patches.kakaotalk.shared.Constants.COMPATIBILITY_KAKAO
 @Suppress("unused")
 val verifyingSignaturePatch = patch(
     name = "Disable verifying signature",
-    description = "アプリの実行を妨げる署名検証チェックを無効化します。",
+    description = "Disables the signature verification check that prevents the app from running.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

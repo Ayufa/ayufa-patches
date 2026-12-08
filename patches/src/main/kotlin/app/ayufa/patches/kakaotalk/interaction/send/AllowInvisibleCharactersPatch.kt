@@ -21,7 +21,8 @@ private const val ALLOW_INVISIBLE_CHARACTERS =
 @Suppress("unused")
 val allowInvisibleCharactersPatch = patch(
     name = "Allow invisible characters",
-    description = "ゼロ幅文字などの不可視文字が、チャット入力やチャットルームに表示されるメッセージから取り除かれないようにします。",
+    description = "Stops zero width and other invisible characters from being stripped out of the " +
+            "chat input and out of the messages shown in a chat room.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

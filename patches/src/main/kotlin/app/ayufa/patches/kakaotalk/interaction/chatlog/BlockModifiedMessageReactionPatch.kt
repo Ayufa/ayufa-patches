@@ -19,7 +19,9 @@ private const val BLOCK_MODIFIED_MESSAGE_REACTION =
 @Suppress("unused")
 val blockModifiedMessageReactionPatch = patch(
     name = "Block reactions on deleted or hidden messages",
-    description = "サーバー側では削除・非表示とされ、パッチによって保持されているため表示され続けているメッセージに対して、ダブルタップジェスチャーを含むリアクションが送信されないようにします。",
+    description = "Stops reactions, including the double tap gesture, from being sent on messages " +
+            "that the server considers deleted or hidden and that are only still visible because " +
+            "they are kept by a patch.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch, showDeletedHiddenOrEditedMessagePatch)

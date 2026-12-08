@@ -13,7 +13,8 @@ import com.android.tools.smali.dexlib2.iface.Field
 @Suppress("unused")
 val showSubDeviceRestrictedMessagesPatch = patch(
     name = "Show messages restricted to mobile",
-    description = "サブデバイスでログイン中にモバイルで開くよう求めるプレースホルダーに置き換えられる、AlimTalk、Leverage、Universalメッセージの内容を表示します。",
+    description = "Shows the content of AlimTalk, Leverage and Universal messages that are replaced " +
+        "with a placeholder asking to open them on mobile while signed in on a sub device.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 

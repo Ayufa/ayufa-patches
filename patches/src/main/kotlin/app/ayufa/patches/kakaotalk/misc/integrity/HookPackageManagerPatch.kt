@@ -11,7 +11,7 @@ import java.io.File
 @Suppress("unused")
 val hookPackageManagerPatch = patch(
     name = "Hook Package Manager",
-    description = "Package Managerをフックして整合性チェックを回避します。",
+    description = "Hooks the Package Manager to bypass integrity checks.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addExtensionPatch)

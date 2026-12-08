@@ -23,7 +23,7 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val forceEnableDebugModePatch = patch(
     name = "Force enable debug mode",
-    description = "アプリのデバッグモードを有効化します。",
+    description = "Enables debug mode in the app.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

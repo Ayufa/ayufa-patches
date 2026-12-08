@@ -28,7 +28,8 @@ private const val EXTENSION_CLASS =
 @Suppress("unused")
 val allowProfileMediaDownloadPatch = patch(
     name = "Allow profile media download",
-    description = "プロフィールメディアビューアの保存オプションを、他の人のプロフィール写真と背景画像にも追加します。",
+    description = "Adds the save option of the profile media viewer to the profile pictures and " +
+            "background images of other people.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
     dependsOn(addSettingsTabPatch)

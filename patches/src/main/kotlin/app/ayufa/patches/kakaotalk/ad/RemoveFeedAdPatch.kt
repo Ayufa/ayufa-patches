@@ -18,7 +18,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 @Suppress("unused")
 val removeFeedAdPatch = patch(
     name = "Remove feed ad",
-    description = "アプリからフィード広告を除去します。",
+    description = "Removes the feed ad from the app.",
 ) {
     compatibleWith(COMPATIBILITY_KAKAO)
 
