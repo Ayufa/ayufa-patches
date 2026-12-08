@@ -44,6 +44,9 @@ public final class TwitchAdProxy {
     }
 
     private static volatile int rewriteCount = 0;
+    private static volatile int loadCount = 0;
+    private static volatile int preloadCount = 0;
+    private static volatile int loadSourceCount = 0;
     private static volatile String lastChannel = "";
     private static volatile String lastStatus = "未通信";
     private static volatile String lastSeenHost = "";
@@ -63,6 +66,9 @@ public final class TwitchAdProxy {
             return "プロキシ状態: 未通信（配信を開くとここに記録されます）";
         }
         StringBuilder sb = new StringBuilder("プロキシ状態: " + lastStatus + "（計 " + rewriteCount + " 回）");
+        sb.append(" [load:").append(loadCount)
+                .append(" pre:").append(preloadCount)
+                .append(" src:").append(loadSourceCount).append(']');
         if (!lastSeenHost.isEmpty()) {
             sb.append(" / 直近ロード: ").append(lastSeenHost);
         }
@@ -78,6 +84,7 @@ public final class TwitchAdProxy {
      * for automatic fallback if the proxy fails during playback.
      */
     public static Object prepareLoadOptions(Object player, Object loadOptionsObj) {
+        loadCount++;
         if (loadOptionsObj == null) {
             return null;
         }
@@ -285,11 +292,13 @@ public final class TwitchAdProxy {
 
     /** Rewrites preloaded {@code Source} Usher URIs so preloaded live streams also use the proxy. */
     public static Uri rewritePreloadUri(Uri uri) {
+        preloadCount++;
         return rewriteUri(uri);
     }
 
     /** Records when playback enters via {@code loadSource(Source)} for diagnostics. */
     public static void noteLoadSource(Object source) {
+        loadSourceCount++;
         if (rewriteCount == 0 && "未通信".equals(lastStatus)) {
             lastStatus = "loadSource経由で再生";
         }

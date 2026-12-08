@@ -6,6 +6,7 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.patch.stringOption
 import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
 import app.ayufa.patches.twitch.shared.TWITCH_AD_PROXY_CLASS
+import app.ayufa.patches.twitch.shared.rewriteAllReturnObjects
 
 private const val LOAD_OPTIONS_CLASS = "Lcom/amazonaws/ivs/player/MediaPlayer\$LoadOptions;"
 
@@ -85,5 +86,19 @@ val streamAdProxyPatch = bytecodePatch(
                 invoke-static { p1 }, $TWITCH_AD_PROXY_CLASS->noteLoadSource(Ljava/lang/Object;)V
             """.trimIndent()
         )
+
+        CorePlayerLoadSourceWithConfigFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static { p1 }, $TWITCH_AD_PROXY_CLASS->noteLoadSource(Ljava/lang/Object;)V
+            """.trimIndent()
+        )
+
+        UsherPreloadUrlBuildFingerprint.method.rewriteAllReturnObjects { reg ->
+            """
+                invoke-static { $reg }, $TWITCH_AD_PROXY_CLASS->rewriteUrl(Ljava/lang/String;)Ljava/lang/String;
+                move-result-object $reg
+            """.trimIndent()
+        }
     }
 }

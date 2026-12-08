@@ -120,3 +120,60 @@ internal object CorePlayerLoadSourceFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("Lcom/amazonaws/ivs/player/Source;")
 )
+
+/** Amazon IVS preloaded source playback `loadSource(Source, SessionConfig)`. Verified against 32.3.0. */
+internal object CorePlayerLoadSourceWithConfigFingerprint : Fingerprint(
+    definingClass = "Lcom/amazonaws/ivs/player/CorePlayerImpl;",
+    name = "loadSource",
+    returnType = "V",
+    parameters = listOf(
+        "Lcom/amazonaws/ivs/player/Source;",
+        "Lcom/amazonaws/ivs/player/SessionConfig;"
+    )
+)
+
+/** React Native feed/theatre Usher preload URL builder (`regs=9, ins=5, ret=v4`). Verified against 32.3.0. */
+internal object UsherPreloadUrlBuildFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/feature/discovery/feed/rn/preload/UsherPreloadUrl;",
+    name = "build",
+    returnType = "Ljava/lang/String;",
+    parameters = listOf(
+        "Ljava/lang/String;",
+        "Ljava/lang/String;",
+        "Ljava/lang/String;",
+        "Ltv/twitch/android/feature/discovery/feed/rn/preload/UsherPreloadRequest;"
+    )
+)
+
+/** GraphQL AdProperties primary constructor (`regs=10, ins=10, p0=v0`). Verified against 32.3.0. */
+internal object AdPropertiesInitFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/models/graphql/AdProperties;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf(
+        "Z",
+        "Z",
+        "Z",
+        "Ltv/twitch/android/models/videos/VodMidrollType;",
+        "I",
+        "J",
+        "Z",
+        "Ljava/lang/Integer;"
+    )
+)
+
+/** UserAdProperties prerolls-disabled getter (`regs=1, ins=1, ret=v0`). Verified against 32.3.0. */
+internal object UserAdPropertiesGetPrerollsDisabledFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/models/ads/UserAdProperties;",
+    name = "getPrerollsDisabled",
+    returnType = "Z",
+    parameters = listOf()
+)
+
+/** Bundle `shouldShowAds` reader (`La2x;.F(Bundle)Z`, `regs=3, ins=1, p0=v2`). Verified against 32.3.0. */
+internal object ShouldShowAdsBundleFingerprint : Fingerprint(
+    definingClass = "La2x;",
+    name = "F",
+    returnType = "Z",
+    parameters = listOf("Landroid/os/Bundle;")
+)

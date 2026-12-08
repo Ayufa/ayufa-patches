@@ -104,6 +104,36 @@ internal object WatchStreakPubSubEmitFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/Object;", "Lcea;")
 )
 
+/** ActiveClaimModel constructor (`Ljd;.<init>`, `regs=6, ins=6, p0=v0`). Verified against 32.3.0. */
+internal object ActiveClaimModelInitFingerprint : Fingerprint(
+    definingClass = "Ljd;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf(
+        "Ljava/lang/String;",
+        "I",
+        "I",
+        "Ljava/util/List;",
+        "Ltv/twitch/android/models/channel/ChannelInfo;"
+    )
+)
+
+/** WatchStreak milestone model constructor (`Ldc90;.<init>`, `regs=8, ins=8, p0=v0`). Verified against 32.3.0. */
+internal object WatchStreakModelInitFingerprint : Fingerprint(
+    definingClass = "Ldc90;",
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf(
+        "Ljava/lang/String;",
+        "Ljava/lang/String;",
+        "Laup;",
+        "Ljava/lang/String;",
+        "Ljava/lang/Long;",
+        "Ldup;",
+        "Z"
+    )
+)
+
 @Suppress("unused")
 val autoClaimPatch = bytecodePatch(
     name = "ポイント・Drops・連続視聴を自動受け取り",
@@ -189,5 +219,37 @@ val autoClaimPatch = bytecodePatch(
                 invoke-static { p0, p1 }, $TWITCH_AUTO_CLAIM_CLASS->onWatchStreakEmit(Ljava/lang/Object;Ljava/lang/Object;)V
             """.trimIndent()
         )
+
+        // ActiveClaimModel.<init>: fires for both PubSub (bd9) and GraphQL initial load (o08).
+        ActiveClaimModelInitFingerprint.method.apply {
+            val insns = implementation?.instructions
+                ?: throw PatchException("Ljd.<init> has no implementation")
+            val returnIndex = insns.indexOfFirst { it.opcode == Opcode.RETURN_VOID }
+            if (returnIndex < 0) {
+                throw PatchException("No return-void found in Ljd.<init>")
+            }
+            addInstructions(
+                returnIndex,
+                """
+                    invoke-static { p0 }, $TWITCH_AUTO_CLAIM_CLASS->onActiveClaimCreated(Ljava/lang/Object;)V
+                """.trimIndent()
+            )
+        }
+
+        // WatchStreak milestone model.<init>: fires for both GraphQL initial load and PubSub.
+        WatchStreakModelInitFingerprint.method.apply {
+            val insns = implementation?.instructions
+                ?: throw PatchException("Ldc90.<init> has no implementation")
+            val returnIndex = insns.indexOfFirst { it.opcode == Opcode.RETURN_VOID }
+            if (returnIndex < 0) {
+                throw PatchException("No return-void found in Ldc90.<init>")
+            }
+            addInstructions(
+                returnIndex,
+                """
+                    invoke-static { p0 }, $TWITCH_AUTO_CLAIM_CLASS->onWatchStreakModelCreated(Ljava/lang/Object;)V
+                """.trimIndent()
+            )
+        }
     }
 }

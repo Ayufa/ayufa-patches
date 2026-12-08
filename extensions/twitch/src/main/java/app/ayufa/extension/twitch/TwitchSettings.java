@@ -3,6 +3,7 @@ package app.ayufa.extension.twitch;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Collections;
 import java.util.List;
@@ -341,6 +342,8 @@ public final class TwitchSettings {
     private static final AtomicInteger VIDEO_AD_PARSE_COUNT = new AtomicInteger(0);
     private static final AtomicInteger VIDEO_AD_BUILD_COUNT = new AtomicInteger(0);
     private static final AtomicInteger VIDEO_AD_ACTIVE_COUNT = new AtomicInteger(0);
+    private static final AtomicInteger AD_PROPS_SANITIZED_COUNT = new AtomicInteger(0);
+    private static final AtomicInteger SHOULD_SHOW_ADS_BLOCKED_COUNT = new AtomicInteger(0);
 
     /** Called when the feed video ad player's parse step is blocked. */
     public static void countVideoAdParse() {
@@ -357,9 +360,51 @@ public final class TwitchSettings {
         VIDEO_AD_ACTIVE_COUNT.incrementAndGet();
     }
 
+    /** Called when the Bundle shouldShowAds helper is forced to false. */
+    public static void countShouldShowAdsBlocked() {
+        SHOULD_SHOW_ADS_BLOCKED_COUNT.incrementAndGet();
+    }
+
+    /**
+     * Forces client-side {@code AdProperties} fields so pre-rolls are disabled
+     * and VOD ads are off whenever {@link #hideAds()} is enabled.
+     */
+    public static void sanitizeAdProperties(Object adProperties) {
+        if (adProperties == null || !hideAds()) {
+            return;
+        }
+        try {
+            Class<?> cls = adProperties.getClass();
+            Field prerollsDisabled = cls.getDeclaredField("hasPrerollsDisabled");
+            prerollsDisabled.setAccessible(true);
+            prerollsDisabled.setBoolean(adProperties, true);
+
+            Field vodAdsEnabled = cls.getDeclaredField("hasVodAdsEnabled");
+            vodAdsEnabled.setAccessible(true);
+            vodAdsEnabled.setBoolean(adProperties, false);
+
+            Field turboDisabled = cls.getDeclaredField("hasTurboDisabled");
+            turboDisabled.setAccessible(true);
+            turboDisabled.setBoolean(adProperties, false);
+
+            AD_PROPS_SANITIZED_COUNT.incrementAndGet();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Forces {@code UserAdProperties.getPrerollsDisabled()} to true when {@link #hideAds()} is enabled. */
+    public static boolean filterPrerollsDisabled(boolean original) {
+        if (hideAds()) {
+            return true;
+        }
+        return original;
+    }
+
     public static String getAdBlockStatusSummary() {
         return "広告ブロック: 動画 parse " + VIDEO_AD_PARSE_COUNT.get()
                 + " / build " + VIDEO_AD_BUILD_COUNT.get()
-                + " / active " + VIDEO_AD_ACTIVE_COUNT.get();
+                + " / active " + VIDEO_AD_ACTIVE_COUNT.get()
+                + " / props " + AD_PROPS_SANITIZED_COUNT.get()
+                + " / bundle " + SHOULD_SHOW_ADS_BLOCKED_COUNT.get();
     }
 }

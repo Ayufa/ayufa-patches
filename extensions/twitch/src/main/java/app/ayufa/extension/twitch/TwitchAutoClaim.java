@@ -32,6 +32,8 @@ public final class TwitchAutoClaim {
     private static volatile int pointsHookFired = 0;
     private static volatile int pointsCtorFired = 0;
     private static volatile int claimSetFired = 0;
+    private static volatile int activeClaimCtorFired = 0;
+    private static volatile int streakCtorFired = 0;
     private static volatile int presenterFired = 0;
     private static volatile String lastStage = "-";
     private static volatile String lastError = "";
@@ -133,7 +135,8 @@ public final class TwitchAutoClaim {
                 + " / Drops " + dropsClaimed
                 + " / 連続視聴 " + streaksClaimed
                 + "\n診断: フック " + pointsHookFired + " / 生成 " + pointsCtorFired
-                + " / 状態 " + claimSetFired + " / プレゼンター " + presenterFired
+                + " / 状態 " + claimSetFired + " / Active " + activeClaimCtorFired
+                + " / 連続 " + streakCtorFired + " / プレゼンター " + presenterFired
                 + " / クライアント " + (graphQlClient != null ? "有" : "無")
                 + " / 段階 " + lastStage
                 + (lastError.isEmpty() ? "" : " / " + lastError);
@@ -225,6 +228,40 @@ public final class TwitchAutoClaim {
                     activeClaim.getClass().getClassLoader());
         } catch (Throwable t) {
             error("claimset", t);
+        }
+    }
+
+    /**
+     * Entry point hooked at {@code ActiveClaimModel.<init>} ({@code Ljd;.<init>}):
+     * catches bonus chests constructed from both PubSub ({@code Lbd9;}) and initial
+     * GraphQL load ({@code Lo08;}), even when {@code setClaim} or {@code gd9.M}
+     * is never called.
+     */
+    public static void onActiveClaimCreated(Object activeClaim) {
+        activeClaimCtorFired++;
+        if (activeClaim == null) {
+            return;
+        }
+        try {
+            Field idField = activeClaim.getClass().getField("a");
+            Field chField = activeClaim.getClass().getField("e");
+            Object idObj = idField.get(activeClaim);
+            Object channelInfo = chField.get(activeClaim);
+            if (!(idObj instanceof String) || channelInfo == null) {
+                return;
+            }
+            Object tuid = channelInfo.getClass().getMethod("getTuid").invoke(channelInfo);
+            if (tuid == null) {
+                return;
+            }
+            Object idVal = tuid.getClass().getMethod("getId").invoke(tuid);
+            if (idVal == null) {
+                return;
+            }
+            claimByIds(idVal.toString(), (String) idObj,
+                    activeClaim.getClass().getClassLoader());
+        } catch (Throwable t) {
+            error("activeclaim", t);
         }
     }
 
@@ -371,6 +408,73 @@ public final class TwitchAutoClaim {
             }
         } catch (Throwable t) {
             error("streak", t);
+        }
+    }
+
+    /**
+     * Entry point hooked at {@code Ldc90;.<init>} (WatchStreak milestone model):
+     * fires for both initial GraphQL load and PubSub updates.
+     */
+    public static void onWatchStreakModelCreated(Object model) {
+        streakCtorFired++;
+        if (model == null || !TwitchSettings.autoClaimWatchStreak()) {
+            return;
+        }
+        try {
+            Class<?> cls = model.getClass();
+            Object typeObj = cls.getField("c").get(model);
+            if (typeObj == null || !"WATCH_STREAK".equals(typeObj.toString())) {
+                return;
+            }
+            boolean wasReset = cls.getField("g").getBoolean(model);
+            if (wasReset) {
+                return;
+            }
+            Object shareStatus = cls.getField("f").get(model);
+            if (shareStatus != null && "SHARED".equalsIgnoreCase(shareStatus.toString())) {
+                return;
+            }
+            Object idObj = cls.getField("a").get(model);
+            Object chObj = cls.getField("b").get(model);
+            if (!(idObj instanceof String) || !(chObj instanceof String)) {
+                return;
+            }
+            String milestoneId = (String) idObj;
+            String channelId = (String) chObj;
+            if (milestoneId.isEmpty() || channelId.isEmpty()) {
+                return;
+            }
+            String claimKey = "streak:" + milestoneId;
+            if (!markClaimed(claimKey)) {
+                return;
+            }
+
+            boolean claimed = false;
+            try {
+                ClassLoader cl = cls.getClassLoader();
+                Class<?> jlsClass = Class.forName("jls", false, cl);
+                Object jlsObj;
+                try {
+                    jlsObj = jlsClass.getConstructor(Object.class).newInstance("");
+                } catch (Throwable ignored) {
+                    jlsObj = jlsClass.getConstructor(Object.class).newInstance((Object) null);
+                }
+                Class<?> eqzClass = Class.forName("eqz", false, cl);
+                Object eqzObj = eqzClass.getConstructor(jlsClass, String.class, String.class)
+                        .newInstance(jlsObj, channelId, milestoneId);
+                Class<?> jqzClass = Class.forName("jqz", false, cl);
+                Object mutation = jqzClass.getConstructor(eqzClass).newInstance(eqzObj);
+                if (executeMutation(mutation)) {
+                    streaksClaimed++;
+                    claimed = true;
+                }
+            } finally {
+                if (!claimed) {
+                    unmarkClaimed(claimKey);
+                }
+            }
+        } catch (Throwable t) {
+            error("streak-ctor", t);
         }
     }
 
