@@ -80,7 +80,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v1.8.2](https://github.com/Ayufa/ayufa-patches/releases/tag/v1.8.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;96 patches total
+> **[v2.0.0](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;107 patches total
 <details>
 <summary>📦 Simeji&nbsp;&nbsp;•&nbsp;&nbsp;14 patches</summary>
 <br>
@@ -203,6 +203,33 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Spoof signature](#spoof-signature) | Spoofs the app signature to pass integrity checks. |  |
 | [Strip image metadata](#strip-image-metadata) | Removes EXIF metadata, including the GPS capture location, from images sent in original quality, while keeping the picture and its orientation intact. |  |
 | [Version info patch](#version-info-patch) | Patches the version info to include '(ReVanced)' in the version string. |  |
+
+</details>
+
+<details>
+<summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;11 patches</summary>
+<br>
+
+**Package name:** `tv.twitch.android.app`
+
+**🎯 Supported versions:**
+
+| 32.4.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Auto-claim Drops](#auto-claim-drops) | Automatically claims eligible Drops from channel notifications. |  |
+| [Auto-claim channel points](#auto-claim-channel-points) | Automatically claims bonus channel point chests when they appear in chat. |  |
+| [Ayufa Twitch settings](#ayufa-twitch-settings) | Adds a custom-designed Ayufa Settings screen to Twitch Settings with automatic multi-language support (10 languages), live Turbo playlist proxy health checks, server URL configuration, and runtime toggles for all Twitch features. |  |
+| [Background audio](#background-audio) | Changes the default background audio playback mode when leaving a stream (Always, Headphones/Speaker, or Never). |  |
+| [Block display & client ads](#block-display-client-ads) | Blocks display, feed, audio, and tracker ad requests and declines native client-side ad eligibility requests. |  |
+| [Block update prompts](#block-update-prompts) | Hides optional and forced in-app update dialogs. |  |
+| [Chat timestamps](#chat-timestamps) | Displays the send time in front of each live chat message. |  |
+| [Show deleted messages](#show-deleted-messages) | Keeps moderated chat messages struck through instead of hiding them, and optionally ignores whole-chat CLEARCHAT clears. |  |
+| [Show exact counts](#show-exact-counts) | Displays full viewer and follower counts (e.g. 24,213) instead of abbreviated numbers (e.g. 24.2K). |  |
+| [Startup tab](#startup-tab) | Lets you choose which screen opens when launching Twitch (Home, Browse, Following, or Activity) via patch options and in-app settings. | • Startup Tab |
+| [Turbo playlist proxy](#turbo-playlist-proxy) | Fetches ad-free live HLS playlists via a VideoAdBlockForTwitch-compatible proxy server instead of blocking ads in-app. Video segments stream directly from Twitch CDN. Includes /health monitoring and automatic fallback on server errors. | • Turbo Proxy Server URL |
 
 </details>
 
