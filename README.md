@@ -219,17 +219,17 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
-| [Auto-claim Drops](#auto-claim-drops) | Automatically claims eligible Drops from channel notifications. |  |
-| [Auto-claim channel points](#auto-claim-channel-points) | Automatically claims bonus channel point chests when they appear in chat. |  |
-| [Ayufa Twitch settings](#ayufa-twitch-settings) | Adds a custom-designed Ayufa Settings screen to Twitch Settings with automatic multi-language support (10 languages), live Turbo playlist proxy health checks, server URL configuration, and runtime toggles for all Twitch features. |  |
-| [Background audio](#background-audio) | Changes the default background audio playback mode when leaving a stream (Always, Headphones/Speaker, or Never). |  |
-| [Block display & client ads](#block-display-client-ads) | Blocks display, feed, audio, and tracker ad requests and declines native client-side ad eligibility requests. |  |
-| [Block update prompts](#block-update-prompts) | Hides optional and forced in-app update dialogs. |  |
-| [Chat timestamps](#chat-timestamps) | Displays the send time in front of each live chat message. |  |
-| [Show deleted messages](#show-deleted-messages) | Keeps moderated chat messages struck through instead of hiding them, and optionally ignores whole-chat CLEARCHAT clears. |  |
-| [Show exact counts](#show-exact-counts) | Displays full viewer and follower counts (e.g. 24,213) instead of abbreviated numbers (e.g. 24.2K). |  |
-| [Startup tab](#startup-tab) | Lets you choose which screen opens when launching Twitch (Home, Browse, Following, or Activity) via patch options and in-app settings. | • Startup Tab |
-| [Turbo playlist proxy](#turbo-playlist-proxy) | Fetches ad-free live HLS playlists via a VideoAdBlockForTwitch-compatible proxy server instead of blocking ads in-app. Video segments stream directly from Twitch CDN. Includes /health monitoring and automatic fallback on server errors. | • Turbo Proxy Server URL |
+| [Auto-claim Drops](#auto-claim-drops) | チャンネル通知に受け取り可能な Drops が表示されたら自動で受け取ります。 |  |
+| [Auto-claim channel points](#auto-claim-channel-points) | チャット欄にボーナス宝箱が表示された際、チャンネルポイントを自動で受け取ります。 |  |
+| [Ayufa Twitch settings](#ayufa-twitch-settings) | Twitch の設定画面に独自デザインの「Ayufa設定」を追加します。端末のシステム言語に自動で対応（10言語）し、Turbo プレイリストプロキシの接続状態確認・サーバーURL変更・各種機能のオン/オフをアプリ内からリアルタイムで切り替えられます。 |  |
+| [Background audio](#background-audio) | 配信を離れた際のバックグラウンド音声再生の既定値（常に再生／ヘッドホン・スピーカー接続時／オフ）を変更します。 |  |
+| [Block display & client ads](#block-display-client-ads) | ディスプレイ広告・フィード広告・音声広告・トラッカーおよびネイティブプレイヤーのクライアント広告要求をブロックします。 |  |
+| [Block update prompts](#block-update-prompts) | 任意および必須のアプリ更新通知ダイアログを非表示にします。 |  |
+| [Chat timestamps](#chat-timestamps) | ライブチャットの各メッセージの前に送信時刻を表示します。 |  |
+| [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残し、チャット一括消去（CLEARCHAT）後も履歴を保持します。 |  |
+| [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |
+| [Startup tab](#startup-tab) | Twitch 起動時に最初に開く画面（ホーム／ブラウズ／フォロー中／アクティビティ）をパッチオプションおよびアプリ内設定から選択できます。 | • Startup Tab |
+| [Turbo playlist proxy](#turbo-playlist-proxy) | アプリ内で広告を遮断するのではなく、VideoAdBlockForTwitch 方式のプロキシサーバー経由で広告なしのライブ HLS プレイリストを取得します。映像本体は Twitch CDN から直接配信され、/health 監視と障害時の自動フォールバックを備えています。 | • Turbo Proxy Server URL |
 
 </details>
 
