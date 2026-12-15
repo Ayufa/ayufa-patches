@@ -1,3 +1,9 @@
+## [2.1.0-dev.5](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.4...v2.1.0-dev.5) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **twitch:** dismiss chat-mode settings tooltip, collapse empty chat header band, and reset room-state banner per stream ([14249e4](https://github.com/Ayufa/ayufa-patches/commit/14249e4835deca2010a5c4481d1a4e835800a92a))
+
 ## [2.1.0-dev.4](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.3...v2.1.0-dev.4) (2026-12-15)
 
 ### 🐛 Bug Fixes
