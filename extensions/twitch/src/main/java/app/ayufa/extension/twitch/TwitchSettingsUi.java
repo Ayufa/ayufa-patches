@@ -355,6 +355,14 @@ public final class TwitchSettingsUi {
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS_DESC), TwitchSettings.isHidePromotionsEnabled(),
                 prefToggle(TwitchSettings.KEY_HIDE_PROMOTIONS)));
+        btnCard.addView(cardDivider(ctx));
+        btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_BITS),
+                TwitchI18n.t(TwitchI18n.OPT_HIDE_BITS_DESC), TwitchSettings.isHideBitsEnabled(),
+                prefToggle(TwitchSettings.KEY_HIDE_BITS)));
+        btnCard.addView(cardDivider(ctx));
+        btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_LEADERBOARDS),
+                TwitchI18n.t(TwitchI18n.OPT_HIDE_LEADERBOARDS_DESC), TwitchSettings.isHideLeaderboardsEnabled(),
+                prefToggle(TwitchSettings.KEY_HIDE_LEADERBOARDS)));
         body.addView(btnCard);
 
         // 7. Interface & Theme

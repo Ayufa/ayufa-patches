@@ -112,6 +112,10 @@ public final class TwitchI18n {
     public static final String OPT_HIDE_CONTENT_LABEL_DESC = "opt_hide_content_label_desc";
     public static final String OPT_HIDE_PROMOTIONS = "opt_hide_promotions";
     public static final String OPT_HIDE_PROMOTIONS_DESC = "opt_hide_promotions_desc";
+    public static final String OPT_HIDE_BITS = "opt_hide_bits";
+    public static final String OPT_HIDE_BITS_DESC = "opt_hide_bits_desc";
+    public static final String OPT_HIDE_LEADERBOARDS = "opt_hide_leaderboards";
+    public static final String OPT_HIDE_LEADERBOARDS_DESC = "opt_hide_leaderboards_desc";
     public static final String OPT_EXACT_COUNTS = "opt_exact_counts";
     public static final String OPT_EXACT_COUNTS_DESC = "opt_exact_counts_desc";
     public static final String OPT_BLOCK_UPDATES = "opt_block_updates";
@@ -287,6 +291,10 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_CONTENT_LABEL_DESC, "Hide the 'Intended for certain audiences' banner and mature content prompt.");
         m.put(OPT_HIDE_PROMOTIONS, "Hide Stream Promotions");
         m.put(OPT_HIDE_PROMOTIONS_DESC, "Hide Subscribe, Gift a Sub, Upgrade, and Turbo promotions on stream screens.");
+        m.put(OPT_HIDE_BITS, "Hide Get Bits Buttons");
+        m.put(OPT_HIDE_BITS_DESC, "Hide 'Get Bits' buttons in the chat header and input bar.");
+        m.put(OPT_HIDE_LEADERBOARDS, "Hide Gift & Cheer Leaderboards");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "Hide the gift sub, Bits cheer, and clip leaderboard bar above chat.");
         m.put(OPT_EXACT_COUNTS, "Show Exact Counts");
         m.put(OPT_EXACT_COUNTS_DESC, "Show full viewer and follower numbers (e.g. 24,213 instead of 24.2K).");
         m.put(OPT_BLOCK_UPDATES, "Block Update Prompts");
@@ -376,6 +384,10 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_CONTENT_LABEL_DESC, "配信開始時の「特定のオーディエンス向けになっています」ラベルと成人向け警告を非表示にします。");
         m.put(OPT_HIDE_PROMOTIONS, "配信のプロモーション表示を非表示");
         m.put(OPT_HIDE_PROMOTIONS_DESC, "配信画面のサブスク・ギフト・アップグレード・Turbo 案内などのプロモーションを非表示にします。");
+        m.put(OPT_HIDE_BITS, "「ビッツを購入」ボタンを非表示");
+        m.put(OPT_HIDE_BITS_DESC, "チャット上部や入力欄の「ビッツを購入」ボタンを非表示にし、余分な帯を消します。");
+        m.put(OPT_HIDE_LEADERBOARDS, "ギフト・チアーランキングを非表示");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "チャット上部のギフトサブ・ビッツ・クリップのランキング欄を非表示にします。");
         m.put(OPT_EXACT_COUNTS, "正確な視聴者数・フォロワー数");
         m.put(OPT_EXACT_COUNTS_DESC, "24.2K のような省略ではなく 24,213 のように正確に数値表示します。");
         m.put(OPT_BLOCK_UPDATES, "アプリ更新ポップアップをブロック");

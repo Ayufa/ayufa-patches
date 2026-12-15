@@ -103,4 +103,20 @@ public final class TwitchStreamUi {
     private static Object turboIngressHidden() {
         return null;
     }
+
+    // -------------------------------------------------------------------------
+    // Bits ("Get Bits" / ビッツを購入), Leaderboards (ギフトランキング), Tooltips
+    // -------------------------------------------------------------------------
+
+    public static boolean bitsVisible(boolean original) {
+        return original && !TwitchSettings.isHideBitsEnabled();
+    }
+
+    public static boolean leaderboardEnabled(boolean original) {
+        return original && !TwitchSettings.isHideLeaderboardsEnabled();
+    }
+
+    public static boolean playerTooltipVisible(boolean original) {
+        return false;
+    }
 }

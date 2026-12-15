@@ -265,11 +265,13 @@ public final class TwitchChatRoomState {
         private int originalLayoutHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
         private boolean tucked = false;
         private boolean animating = false;
+        private boolean timerScheduled = false;
         private ValueAnimator currentAnimator;
 
         private final Runnable tuckRunnable = new Runnable() {
             @Override
             public void run() {
+                timerScheduled = false;
                 tuckIntoChatInput();
             }
         };
@@ -283,7 +285,6 @@ public final class TwitchChatRoomState {
             if (animating) return;
 
             if (tucked && text.equals(lastText)) {
-                // Keep collapsed if Twitch re-renders the same room state.
                 ViewGroup.LayoutParams lp = banner.getLayoutParams();
                 if (lp != null && lp.height != 0) {
                     lp.height = 0;
@@ -293,11 +294,20 @@ public final class TwitchChatRoomState {
                 return;
             }
 
-            if (!text.equals(lastText)) {
+            boolean textChanged = !text.equals(lastText);
+            if (textChanged) {
                 lastText = text;
                 tucked = false;
-                restoreBanner();
+                timerScheduled = false;
                 MAIN.removeCallbacks(tuckRunnable);
+                restoreBanner();
+            }
+
+            // Only start the 4-second display countdown once the banner is actually visible on screen.
+            if (!tucked && !timerScheduled && banner.isAttachedToWindow()
+                    && banner.isShown() && banner.hasWindowFocus()
+                    && banner.getHeight() > 0 && banner.getWidth() > 0) {
+                timerScheduled = true;
                 MAIN.postDelayed(tuckRunnable, SHOW_DURATION_MS);
             }
         }
@@ -309,7 +319,9 @@ public final class TwitchChatRoomState {
                 banner.setAlpha(1f);
                 ViewGroup.LayoutParams lp = banner.getLayoutParams();
                 if (lp != null && lp.height == 0) {
-                    lp.height = originalLayoutHeight;
+                    lp.height = originalLayoutHeight > 0
+                            ? originalLayoutHeight
+                            : ViewGroup.LayoutParams.WRAP_CONTENT;
                     banner.setLayoutParams(lp);
                 }
             } catch (Throwable ignored) {
@@ -326,12 +338,13 @@ public final class TwitchChatRoomState {
 
         private void tuckIntoChatInput() {
             if (!banner.isAttachedToWindow() || tucked || animating) return;
-            final int startHeight = banner.getHeight();
-            if (startHeight <= 0) {
-                // Retry briefly if not measured yet.
-                MAIN.postDelayed(tuckRunnable, 300L);
+            if (!banner.isShown() || !banner.hasWindowFocus() || banner.getHeight() <= 0) {
+                // Not visible to the user yet; wait until it is actually seen before hiding.
+                timerScheduled = true;
+                MAIN.postDelayed(tuckRunnable, SHOW_DURATION_MS);
                 return;
             }
+            final int startHeight = banner.getHeight();
 
             try {
                 ViewGroup.LayoutParams existing = banner.getLayoutParams();
@@ -390,16 +403,18 @@ public final class TwitchChatRoomState {
 
         @Override
         public void onViewAttachedToWindow(View v) {
-            // New stream opened: reset so the room state shows briefly again.
+            // New stream opened: always restore to fully visible first.
             MAIN.removeCallbacks(tuckRunnable);
-            restoreBanner();
+            timerScheduled = false;
             tucked = false;
             lastText = "";
+            restoreBanner();
         }
 
         @Override
         public void onViewDetachedFromWindow(View v) {
             MAIN.removeCallbacks(tuckRunnable);
+            timerScheduled = false;
             cancelAnimation();
         }
     }

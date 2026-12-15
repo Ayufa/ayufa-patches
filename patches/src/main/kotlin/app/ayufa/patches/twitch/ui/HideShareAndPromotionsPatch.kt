@@ -111,6 +111,66 @@ internal object VerticalShareActionFingerprint : Fingerprint(
     ),
 )
 
+// --- Bits ("Get Bits"), Leaderboards (Gift/Cheer ranking), and Player Tooltips ---
+
+internal object ChatToolbarStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(
+        string("State(channelInfo="),
+        string(", isBitsButtonVisible="),
+        string(", isBitsSpendingTrayVisibleBasedOnInput="),
+    ),
+)
+
+internal object OneChatStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(
+        string("State(isVisible="),
+        string(", isBitsButtonVisible="),
+        string(", isOneTapEnabled="),
+    ),
+)
+
+internal object MessageInputConfigFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    strings = listOf("ConfigureMessageInput(isMessageInputEnabled=", ", isBitsPickerVisible="),
+)
+
+internal object LeaderboardSettingsFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    strings = listOf(
+        "ChannelLeaderboardSettings(defaultLeaderboard=",
+        ", isCheerEnabled=",
+        ", isGiftSubEnabled=",
+        ", isClipEnabled=",
+    ),
+)
+
+internal object BottomControlsViewStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    strings = listOf(
+        ", nextLandscapeChatMode=",
+        ", isChatVisibilityToggleVisible=",
+        ", isTooltipVisible=",
+    ),
+)
+
+internal object ChatModeSnackbarFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("L"),
+    filters = listOf(resourceLiteral(ResourceType.STRING, "one_chat_next_mode")),
+)
+
 // --- Promotion / upsell fingerprints ---
 
 internal object SubscribeStateFingerprint : Fingerprint(
@@ -237,7 +297,48 @@ val hideShareAndPromotionsPatch = bytecodePatch(
             "$TWITCH_STREAM_UI->isHidePromotionsEnabled()Z",
         )
         hideTurboStartDialog()
+
+        // 6. Bits purchase buttons ("ビッツを購入") in chat header & input
+        filterUiFlag(ChatHeaderButtonsStateFingerprint, ", isBitsButtonEnabled=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
+        filterUiFlag(ChatToolbarStateFingerprint, ", isBitsButtonVisible=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
+        filterUiFlag(ChatToolbarStateFingerprint, ", isBitsSpendingTrayVisibleBasedOnInput=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
+        filterUiFlag(OneChatStateFingerprint, ", isBitsButtonVisible=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
+        filterUiFlag(OneChatStateFingerprint, ", isOneTapEnabled=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
+        filterUiFlag(MessageInputConfigFingerprint, ", isBitsPickerVisible=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
+
+        // 7. Gift / Cheer / Clip leaderboards above chat
+        listOf(", isCheerEnabled=", ", isGiftSubEnabled=", ", isClipEnabled=").forEach { flag ->
+            filterUiFlag(LeaderboardSettingsFingerprint, flag, "$TWITCH_STREAM_UI->leaderboardEnabled(Z)Z")
+        }
+
+        // 8. Suppress annoying player tap tooltip ("設定で変えられます" / chat mode tooltip & snackbar)
+        filterUiFlag(BottomControlsViewStateFingerprint, ", isTooltipVisible=", "$TWITCH_STREAM_UI->playerTooltipVisible(Z)Z")
+        hideChatModeSnackbar()
     }
+}
+
+private fun BytecodePatchContext.hideChatModeSnackbar() {
+    val method = ChatModeSnackbarFingerprint.method
+    val instructions = method.implementation!!.instructions.toList()
+    val created = instructions.filter { it.opcode == Opcode.NEW_INSTANCE }
+        .map { ((it as ReferenceInstruction).reference as TypeReference).type }
+        .toSet()
+    val show = instructions.indices.singleOrNull { index ->
+        val call = (instructions[index] as? ReferenceInstruction)?.reference as? MethodReference
+        instructions[index].opcode == Opcode.INVOKE_VIRTUAL &&
+            call != null &&
+            call.definingClass in created &&
+            call.parameterTypes.isEmpty() &&
+            call.returnType == "V" &&
+            instructions.getOrNull(index + 1)?.opcode == Opcode.RETURN_VOID
+    } ?: throw PatchException("Twitch: unexpected chat mode snackbar")
+    method.addInstructionsWithLabels(
+        show,
+        """
+            goto :ayufa_skip_snackbar
+        """,
+        ExternalLabel("ayufa_skip_snackbar", method.getInstruction(show + 1)),
+    )
 }
 
 private fun MutableMethod.addReturnTrueIfEnabled(predicateMethod: String) {

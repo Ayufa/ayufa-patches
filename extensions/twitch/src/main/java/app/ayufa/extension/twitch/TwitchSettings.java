@@ -50,6 +50,8 @@ public final class TwitchSettings {
     public static final String KEY_HIDE_CAST_BUTTON = "hide_cast_button";
     public static final String KEY_HIDE_CONTENT_LABEL = "hide_content_label";
     public static final String KEY_HIDE_PROMOTIONS = "hide_promotions";
+    public static final String KEY_HIDE_BITS = "hide_bits";
+    public static final String KEY_HIDE_LEADERBOARDS = "hide_leaderboards";
 
     // Language
     public static final String KEY_LANGUAGE = "ui_language";
@@ -180,6 +182,8 @@ public final class TwitchSettings {
     public static boolean isHideCastButtonEnabled() { return isEnabled(KEY_HIDE_CAST_BUTTON, true); }
     public static boolean isHideContentLabelEnabled() { return isEnabled(KEY_HIDE_CONTENT_LABEL, true); }
     public static boolean isHidePromotionsEnabled() { return isEnabled(KEY_HIDE_PROMOTIONS, true); }
+    public static boolean isHideBitsEnabled() { return isEnabled(KEY_HIDE_BITS, true); }
+    public static boolean isHideLeaderboardsEnabled() { return isEnabled(KEY_HIDE_LEADERBOARDS, true); }
 
     public static String getLanguageCode() {
         return getString(KEY_LANGUAGE, TwitchI18n.LANG_SYSTEM);
