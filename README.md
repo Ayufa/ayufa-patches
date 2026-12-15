@@ -64,7 +64,8 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 **Twitch (`32.4.0`)**
 - `Ayufa Twitch settings` を当てると、Twitch の設定画面に独自デザインの「Ayufa設定」が追加され、端末のシステム言語に応じて 10 言語へ自動切替されます（アプリ内からの手動切替にも対応）。
 - `Turbo playlist proxy` は、アプリ内で広告を遮断するのではなく `VideoAdBlockForTwitch` 方式のプロキシサーバー経由で広告なしのライブプレイリストを取得する仕組みです（映像本体は Twitch CDN から直接配信）。`/health` 監視による自動フォールバックを備えており、サーバー URL はパッチオプションまたはアプリ内設定からいつでも変更できます（自前サーバーにも対応）。
-- チャンネルポイント自動受け取り、Drops 自動受け取り、削除済みメッセージ表示、チャットタイムスタンプ、バックグラウンド音声再生、起動時の初期タブ選択、AMOLED ブラックテーマ、正確な視聴者数表示、更新ポップアップ抑止、ディスプレイ／クライアント広告ブロックなど全 11 件を収録しています（配布形式は APKM）。
+- チャンネルポイント自動受け取り、Drops 自動受け取り、削除済みメッセージ表示、チャットタイムスタンプ、バックグラウンド音声再生、アーカイブ長押し 2 倍速再生、配信リロードボタン表示、共有・プロモーション非表示、起動時の初期タブ選択、AMOLED ブラックテーマ、正確な視聴者数表示、更新ポップアップ抑止、ディスプレイ／クライアント広告ブロックなど全 14 件を収録しています（配布形式は APKM）。
+- デフォルト機能として、チャット下部の状態表示（重複不可・スローモード・フォロワー限定など）は配信を開いた直後だけ表示され、数秒後にチャット入力欄へ滑らかに潜り込んで非表示になります。
 
 **Yahoo!乗換案内 (`8.5.8`)**
 - バナー・ネイティブ広告、全画面オーバーレイ広告、LY 連携モーダルを消します。動画広告は対象外です（配布形式は分割 APK）。
@@ -207,7 +208,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 </details>
 
 <details>
-<summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;11 patches</summary>
+<summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;14 patches</summary>
 <br>
 
 **Package name:** `tv.twitch.android.app`
@@ -229,6 +230,9 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残し、チャット一括消去（CLEARCHAT）後も履歴を保持します。 |  |
 | [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |
 | [Startup tab](#startup-tab) | Twitch 起動時に最初に開く画面（ホーム／ブラウズ／フォロー中／アクティビティ）をパッチオプションおよびアプリ内設定から選択できます。 | • Startup Tab |
+| [Hide share and promotions](#hide-share-and-promotions) | 配信画面の共有ボタンおよびプロモーション表示（サブスク・ギフト・アップグレード・Turbo 案内など）を非表示にします。Ayufa設定から個別にオン／オフできます。 | |
+| [Hold for 2x speed](#hold-for-2x-speed) | アーカイブ動画（VOD）やクリップを長押ししている間だけ 2 倍速で再生し、指を離すと元の再生速度に戻します（ライブ配信はそのまま）。 | |
+| [Show reload stream button](#show-reload-stream-button) | プレイヤーの設定アイコンの横にリロードボタンを表示し、ワンタップで配信・VOD を再読み込みできるようにします。 | |
 | [Turbo playlist proxy](#turbo-playlist-proxy) | アプリ内で広告を遮断するのではなく、VideoAdBlockForTwitch 方式のプロキシサーバー経由で広告なしのライブ HLS プレイリストを取得します。映像本体は Twitch CDN から直接配信され、/health 監視と障害時の自動フォールバックを備えています。 | • Turbo Proxy Server URL |
 
 </details>

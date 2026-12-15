@@ -89,10 +89,20 @@ public final class TwitchI18n {
     public static final String TAB_BROWSE = "tab_browse";
     public static final String TAB_FOLLOWING = "tab_following";
     public static final String TAB_ACTIVITY = "tab_activity";
+    public static final String OPT_HOLD_2X_SPEED = "opt_hold_2x_speed";
+    public static final String OPT_HOLD_2X_SPEED_DESC = "opt_hold_2x_speed_desc";
+    public static final String OPT_RELOAD_BUTTON = "opt_reload_button";
+    public static final String OPT_RELOAD_BUTTON_DESC = "opt_reload_button_desc";
+    public static final String ACTION_RELOAD_STREAM = "action_reload_stream";
+    public static final String TOAST_RELOADING_STREAM = "toast_reloading_stream";
 
     // Interface & Theme
     public static final String OPT_AMOLED = "opt_amoled";
     public static final String OPT_AMOLED_DESC = "opt_amoled_desc";
+    public static final String OPT_HIDE_SHARE = "opt_hide_share";
+    public static final String OPT_HIDE_SHARE_DESC = "opt_hide_share_desc";
+    public static final String OPT_HIDE_PROMOTIONS = "opt_hide_promotions";
+    public static final String OPT_HIDE_PROMOTIONS_DESC = "opt_hide_promotions_desc";
     public static final String OPT_EXACT_COUNTS = "opt_exact_counts";
     public static final String OPT_EXACT_COUNTS_DESC = "opt_exact_counts_desc";
     public static final String OPT_BLOCK_UPDATES = "opt_block_updates";
@@ -247,8 +257,18 @@ public final class TwitchI18n {
         m.put(TAB_BROWSE, "Browse");
         m.put(TAB_FOLLOWING, "Following");
         m.put(TAB_ACTIVITY, "Activity");
+        m.put(OPT_HOLD_2X_SPEED, "Hold for 2x Speed (VODs)");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "Hold a finger on an archived video or clip to play at 2x speed until you let go.");
+        m.put(OPT_RELOAD_BUTTON, "Show Reload Stream Button");
+        m.put(OPT_RELOAD_BUTTON_DESC, "Show a reload button beside the player's settings gear to quickly refresh the stream.");
+        m.put(ACTION_RELOAD_STREAM, "Reload stream");
+        m.put(TOAST_RELOADING_STREAM, "Reloading stream...");
         m.put(OPT_AMOLED, "AMOLED Black Theme");
         m.put(OPT_AMOLED_DESC, "Use pure black (#000000) backgrounds in dark mode. Restart recommended.");
+        m.put(OPT_HIDE_SHARE, "Hide Share Button");
+        m.put(OPT_HIDE_SHARE_DESC, "Hide the Share button on live, VOD, and vertical stream screens.");
+        m.put(OPT_HIDE_PROMOTIONS, "Hide Stream Promotions");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "Hide Subscribe, Gift a Sub, Upgrade, and Turbo promotions on stream screens.");
         m.put(OPT_EXACT_COUNTS, "Show Exact Counts");
         m.put(OPT_EXACT_COUNTS_DESC, "Show full viewer and follower numbers (e.g. 24,213 instead of 24.2K).");
         m.put(OPT_BLOCK_UPDATES, "Block Update Prompts");
@@ -317,8 +337,18 @@ public final class TwitchI18n {
         m.put(TAB_BROWSE, "ブラウズ");
         m.put(TAB_FOLLOWING, "フォロー中");
         m.put(TAB_ACTIVITY, "アクティビティ");
+        m.put(OPT_HOLD_2X_SPEED, "アーカイブ長押しで 2 倍速再生");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "アーカイブ動画やクリップを長押ししている間だけ 2 倍速で再生します（離すと元の速度に戻ります）。");
+        m.put(OPT_RELOAD_BUTTON, "配信リロードボタンを表示");
+        m.put(OPT_RELOAD_BUTTON_DESC, "プレイヤーの設定アイコンの横にリロードボタンを表示し、ワンタップで配信を再読み込みします。");
+        m.put(ACTION_RELOAD_STREAM, "配信をリロード");
+        m.put(TOAST_RELOADING_STREAM, "配信を再読み込み中...");
         m.put(OPT_AMOLED, "AMOLED 完全ブラックテーマ");
         m.put(OPT_AMOLED_DESC, "ダークモード時の背景を純黒（#000000）にします（再起動推奨）。");
+        m.put(OPT_HIDE_SHARE, "共有ボタンを非表示");
+        m.put(OPT_HIDE_SHARE_DESC, "ライブ配信・アーカイブ・縦画面の共有ボタンを非表示にします。");
+        m.put(OPT_HIDE_PROMOTIONS, "配信のプロモーション表示を非表示");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "配信画面のサブスク・ギフト・アップグレード・Turbo 案内などのプロモーションを非表示にします。");
         m.put(OPT_EXACT_COUNTS, "正確な視聴者数・フォロワー数");
         m.put(OPT_EXACT_COUNTS_DESC, "24.2K のような省略ではなく 24,213 のように正確に数値表示します。");
         m.put(OPT_BLOCK_UPDATES, "アプリ更新ポップアップをブロック");

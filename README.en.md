@@ -64,7 +64,8 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 **Twitch (`32.4.0`)**
 - With `Ayufa Twitch settings` applied, a custom-designed "Ayufa Settings" screen is added to Twitch Settings with automatic 10-language detection (plus in-app language picker), live `/health` status & latency checks, and runtime toggles for all features.
 - `Turbo playlist proxy` fetches ad-free live HLS playlists via a `VideoAdBlockForTwitch`-compatible proxy server rather than blocking ads in-app (video segments stream directly from Twitch CDN). Includes automatic fallback if the server is unreachable or loses Turbo, and supports custom self-hosted servers via patch option or in-app settings.
-- Includes 11 patches covering Turbo playlist proxy, display & client ad blocking, auto-claim channel points & Drops, deleted chat messages, chat timestamps, background audio, startup tab selection, AMOLED black theme, exact counts, and update prompt blocking (distributed as APKM).
+- Includes 14 patches covering Turbo playlist proxy, display & client ad blocking, auto-claim channel points & Drops, deleted chat messages, chat timestamps, background audio, hold-for-2x VOD playback speed, visible reload stream button, hiding share & stream promotions, startup tab selection, AMOLED black theme, exact counts, and update prompt blocking (distributed as APKM).
+- By default, the chat room-state notice (unique chat, slow mode, followers-only, etc.) is shown briefly when opening a stream and then smoothly slides down into the chat input bar.
 
 **Yahoo! Transit (`8.5.8`)**
 - Removes banner/native ads, full-screen overlay ads, and the LY linkage modal. Video ads are out of scope (distributed as split APKs).

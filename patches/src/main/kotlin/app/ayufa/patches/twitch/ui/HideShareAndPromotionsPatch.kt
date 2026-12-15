@@ -1,0 +1,559 @@
+package app.ayufa.patches.twitch.ui
+
+import app.ayufa.patches.twitch.settings.twitchSettingsPatch
+import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
+import app.ayufa.patches.twitch.shared.TWITCH_LANDING_ACTIVITY
+import app.ayufa.patches.twitch.shared.TWITCH_STREAM_UI
+import app.ayufa.util.localRegisterCount
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.BytecodePatchContext
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.bytecodePatch
+import app.morphe.patcher.resource.ResourceType
+import app.morphe.patcher.resource.resourceId
+import app.morphe.patcher.resourceLiteral
+import app.morphe.patcher.string
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+
+// --- Share button fingerprints ---
+
+internal object PlayerOverlayOptionsFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    strings = listOf(
+        "PlayerOverlayOptions(isInfoOptionVisible=false, infoOptionContentDescription=null, isShareOptionVisible=",
+        ", isClipOptionVisible=",
+    ),
+)
+
+internal object SeekableOverlayShareFingerprint : Fingerprint(
+    name = "<init>",
+    returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Landroid/view/View;", "L", "L", "L", "L"),
+    filters = listOf(
+        resourceLiteral(ResourceType.ID, "create_clip_button_compose_view"),
+        resourceLiteral(ResourceType.ID, "share_button"),
+        resourceLiteral(ResourceType.ID, "media_route_button"),
+    ),
+)
+
+internal object VerticalShareActionFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("L", "L", "I"),
+    filters = listOf(
+        resourceLiteral(ResourceType.STRING, "share"),
+        resourceLiteral(ResourceType.DRAWABLE, "share_android"),
+    ),
+)
+
+// --- Promotion / upsell fingerprints ---
+
+internal object SubscribeStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(string("Subscribe(buttonStyle=")),
+)
+
+internal object GiftStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(string("GiftASub(isEnabled="), string(", buttonStyle=")),
+)
+
+internal object ChatHeaderButtonsStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    strings = listOf("ButtonsEligibilityState(followState=", ", isBitsButtonEnabled="),
+)
+
+internal object StreamInfoButtonsStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(string("Visible(buttons="), string(", onNotificationSettingSelected=")),
+)
+
+internal object ChannelPageStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(string("UserProfile(model="), string(", canSubscribe=")),
+)
+
+internal object TurboIngressVisibleFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(string("Visible(ingressType=")),
+)
+
+internal object TurboSignupFingerprint : Fingerprint(
+    definingClass = TWITCH_LANDING_ACTIVITY,
+    returnType = "V",
+    parameters = emptyList(),
+    filters = listOf(string("afterSignup"), string("turboSignupUpsellExperiment")),
+)
+
+internal object TurboAppStartActionFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(string("TurboAppStartUpsell")),
+)
+
+@Suppress("unused")
+val hideShareAndPromotionsPatch = bytecodePatch(
+    name = "Hide share and promotions",
+    description = "Hides the Share button and promotional upsells (Subscribe, Gift a Sub, Upgrade, and Turbo offers) on stream screens, with independent toggles in Ayufa Settings.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
+        // 1. Share button (live overlay, VOD/clip overlay, vertical theatre)
+        filterUiFlag(
+            PlayerOverlayOptionsFingerprint,
+            "PlayerOverlayOptions(isInfoOptionVisible=false, infoOptionContentDescription=null, isShareOptionVisible=",
+            "$TWITCH_STREAM_UI->shareButtonVisible(Z)Z",
+        )
+        hideSeekableOverlayShare()
+        VerticalShareActionFingerprint.method.addEarlyReturnIfEnabled(
+            "$TWITCH_STREAM_UI->isHideShareEnabled()Z",
+        )
+
+        // 2. Stream promotions (Subscribe, Gift a Sub, Upgrade, Turbo / Try Ad-Free)
+        hideNativeSubscribeButtons()
+        hideChatHeaderPromotions()
+        hideStreamInfoPromotions()
+        filterUiFlag(
+            ChannelPageStateFingerprint,
+            ", canSubscribe=",
+            "$TWITCH_STREAM_UI->promotionVisible(Z)Z",
+        )
+        hideTurboIngress()
+        TurboSignupFingerprint.method.addEarlyReturnIfEnabled(
+            "$TWITCH_STREAM_UI->isHidePromotionsEnabled()Z",
+        )
+        hideTurboStartDialog()
+    }
+}
+
+private fun MutableMethod.addEarlyReturnIfEnabled(predicateMethod: String) {
+    if (localRegisterCount < 1) {
+        throw PatchException("Twitch: method ${definingClass}->$name has no local register")
+    }
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static {}, $predicateMethod
+            move-result v0
+            if-eqz v0, :ayufa_continue
+            return-void
+        """,
+        ExternalLabel("ayufa_continue", getInstruction(0)),
+    )
+}
+
+private fun BytecodePatchContext.hideSeekableOverlayShare() {
+    val method = SeekableOverlayShareFingerprint.method
+    val instructions = method.implementation!!.instructions.toList()
+    val id = resourceId(ResourceType.ID, "share_button")
+    val lookup = instructions.indices.single {
+        (instructions[it] as? WideLiteralInstruction)?.wideLiteral == id
+    }
+    val cast = (lookup + 1 until instructions.size).first { instructions[it].opcode == Opcode.CHECK_CAST }
+    val store = cast + 1
+    if (((instructions[cast] as ReferenceInstruction).reference as TypeReference).type != "Landroid/widget/ImageView;" ||
+        instructions[store].opcode != Opcode.IPUT_OBJECT ||
+        (instructions[store] as TwoRegisterInstruction).registerA != (instructions[cast] as OneRegisterInstruction).registerA
+    ) {
+        throw PatchException("Twitch: unexpected VOD overlay share button setup")
+    }
+    val reg = (instructions[store] as TwoRegisterInstruction).registerA
+    method.addInstructions(
+        store + 1,
+        """
+            invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->hideShareButton(Landroid/view/View;)V
+        """,
+    )
+}
+
+private fun BytecodePatchContext.hideNativeSubscribeButtons() {
+    val subscribe = SubscribeStateFingerprint.method.definingClass
+    val gift = GiftStateFingerprint.method.definingClass
+    val state = classDefBy(subscribe).superclass
+        ?: throw PatchException("Twitch: Subscribe state has no parent")
+    if (classDefBy(gift).superclass != state) {
+        throw PatchException("Twitch: Subscribe and Gift state parents differ")
+    }
+    val renderers = mutableListOf<Pair<String, String>>()
+    classDefForEach { type ->
+        type.methods.filter {
+            it.parameterTypes.map { p -> p.toString() } == listOf(state) &&
+                it.returnType == "V" &&
+                !AccessFlags.STATIC.isSet(it.accessFlags)
+        }.forEach { renderers += type.type to it.name }
+    }
+    val (type, name) = renderers.singleOrNull()
+        ?: throw PatchException("Twitch: expected one native Subscribe renderer, found ${renderers.size}")
+    val method = mutableClassDefBy(type).methods.single {
+        it.name == name && it.parameterTypes.map { p -> p.toString() } == listOf(state)
+    }
+    val viewField = method.implementation!!.instructions.mapNotNull {
+        ((it as? ReferenceInstruction)?.reference as? FieldReference)
+            ?.takeIf { f -> f.definingClass == type && f.type == "Landroid/view/ViewGroup;" }
+    }.distinctBy { it.toString() }.singleOrNull()
+        ?: throw PatchException("Twitch: Subscribe renderer has no unique button ViewGroup")
+
+    val p0 = method.localRegisterCount
+    val p1 = p0 + 1
+    if (p0 < 1) {
+        throw PatchException("Twitch: Subscribe renderer has no local registers")
+    }
+    val thisReg = if (p0 < 16) "p0" else "v1"
+    val stateReg = if (p1 < 16) "p1" else "v2"
+    val prologue = buildString {
+        if (p0 >= 16) appendLine("move-object/from16 v1, p0")
+        if (p1 >= 16) appendLine("move-object/from16 v2, p1")
+    }
+    val visReg = if (p1 < 16) "p1" else "v2"
+    method.addInstructionsWithLabels(
+        0,
+        """
+            invoke-static {}, $TWITCH_STREAM_UI->isHidePromotionsEnabled()Z
+            move-result v0
+            if-eqz v0, :ayufa_keep_sub
+            $prologue
+            instance-of v0, $stateReg, $subscribe
+            if-nez v0, :ayufa_hide_sub
+            instance-of v0, $stateReg, $gift
+            if-eqz v0, :ayufa_keep_sub
+            :ayufa_hide_sub
+            iget-object v0, $thisReg, $viewField
+            const/16 $visReg, 0x8
+            invoke-virtual { v0, $visReg }, Landroid/view/View;->setVisibility(I)V
+            return-void
+        """,
+        ExternalLabel("ayufa_keep_sub", method.getInstruction(0)),
+    )
+}
+
+private fun BytecodePatchContext.hideChatHeaderPromotions() {
+    filterUiFlag(
+        ChatHeaderButtonsStateFingerprint,
+        ", canShowUpgradeButton=",
+        "$TWITCH_STREAM_UI->promotionVisible(Z)Z",
+    )
+    val printer = ChatHeaderButtonsStateFingerprint.method
+    val instructions = printer.implementation!!.instructions.toList()
+    val label = instructions.indices.singleOrNull {
+        ((instructions[it] as? ReferenceInstruction)?.reference as? StringReference)?.string == ", subscriptionState="
+    } ?: throw PatchException("Twitch: chat header buttons state missing subscriptionState")
+    val field = instructions.drop(label + 1).firstOrNull { it.opcode == Opcode.IGET_OBJECT }
+        ?.let { (it as ReferenceInstruction).reference as FieldReference }
+        ?.takeIf { it.definingClass == printer.definingClass }
+        ?: throw PatchException("Twitch: chat header subscriptionState is not a field")
+
+    val writes = mutableClassDefBy(field.definingClass).methods
+        .filter { it.name == "<init>" }
+        .flatMap { method ->
+            method.implementation!!.instructions.withIndex().filter {
+                it.value.opcode == Opcode.IPUT_OBJECT &&
+                    (it.value as ReferenceInstruction).reference.toString() == field.toString()
+            }.map { method to it }
+        }
+    val (constructor, write) = writes.singleOrNull()
+        ?: throw PatchException("Twitch: expected one chat header subscriptionState write, found ${writes.size}")
+    val reg = (write.value as TwoRegisterInstruction).registerA
+    constructor.addInstructions(
+        write.index,
+        """
+            invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->subscriptionButtons(Ljava/lang/Enum;)Ljava/lang/Enum;
+            move-result-object v$reg
+            check-cast v$reg, ${field.type}
+        """,
+    )
+}
+
+private fun BytecodePatchContext.hideStreamInfoPromotions() {
+    val state = StreamInfoButtonsStateFingerprint.method.definingClass
+    val method = singleMethod("stream info buttons builder") { instruction ->
+        instruction.opcode == Opcode.INVOKE_DIRECT && (instruction as ReferenceInstruction).reference.let {
+            it is MethodReference && it.definingClass == state && it.name == "<init>"
+        }
+    }
+    val instructions = method.implementation!!.instructions.toList()
+    val flags = listOf("isSubscriptionEnabled", "isGiftingEnabled").map { name ->
+        val call = instructions.indices.singleOrNull { index ->
+            val ref = (instructions[index] as? ReferenceInstruction)?.reference as? MethodReference
+            instructions[index].opcode == Opcode.INVOKE_VIRTUAL &&
+                ref?.name == name &&
+                ref.returnType == "Z" &&
+                ref.parameterTypes.isEmpty()
+        } ?: throw PatchException("Twitch: stream info buttons missing $name")
+        if (instructions[call + 1].opcode != Opcode.MOVE_RESULT) {
+            throw PatchException("Twitch: $name result not captured")
+        }
+        call + 1
+    }.toMutableList()
+
+    val upgrade = instructions.indices.singleOrNull { index ->
+        instructions[index].opcode == Opcode.SGET_OBJECT &&
+            namedClass(((instructions[index] as ReferenceInstruction).reference as FieldReference).type, "UpgradeSubButton")
+    } ?: throw PatchException("Twitch: stream info buttons missing UpgradeSubButton")
+    flags += listOf(upgrade - 2, upgrade + 2).singleOrNull { index ->
+        val result = instructions.getOrNull(index)
+        val test = instructions.getOrNull(index + 1)
+        result?.opcode == Opcode.MOVE_RESULT &&
+            test?.opcode == Opcode.IF_EQZ &&
+            (test as OneRegisterInstruction).registerA == (result as OneRegisterInstruction).registerA
+    } ?: throw PatchException("Twitch: unexpected stream info Upgrade flag")
+
+    flags.sortedDescending().forEach { at ->
+        val reg = (instructions[at] as OneRegisterInstruction).registerA
+        method.addInstructions(
+            at + 1,
+            """
+                invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->promotionVisible(Z)Z
+                move-result v$reg
+            """,
+        )
+    }
+}
+
+private fun BytecodePatchContext.hideTurboIngress() {
+    val visible = TurboIngressVisibleFingerprint.method.definingClass
+    val family = classDefBy(visible).superclass
+        ?: throw PatchException("Twitch: Turbo offer state has no parent")
+    val method = singleMethod("Turbo offer") { instruction ->
+        instruction.opcode == Opcode.NEW_INSTANCE &&
+            (instruction as ReferenceInstruction).reference.toString() == visible
+    }
+    val instructions = method.implementation!!.instructions.toList()
+    fun inFamily(type: String): Boolean {
+        var current = classDefByOrNull(type)
+        while (current != null) {
+            if (current.superclass == family) return true
+            current = current.superclass?.let { classDefByOrNull(it) }
+        }
+        return false
+    }
+    val hidden = instructions.filter { it.opcode == Opcode.SGET_OBJECT }
+        .map { (it as ReferenceInstruction).reference as FieldReference }
+        .filter { it.type != visible && it.type == it.definingClass && inFamily(it.type) }
+        .distinctBy { it.toString() }
+        .singleOrNull()
+        ?: throw PatchException("Twitch: Turbo offer has no single hidden state")
+    val init = instructions.indices.singleOrNull { index ->
+        val ref = (instructions[index] as? ReferenceInstruction)?.reference as? MethodReference
+        instructions[index].opcode in setOf(Opcode.INVOKE_DIRECT, Opcode.INVOKE_DIRECT_RANGE) &&
+            ref?.definingClass == visible &&
+            ref.name == "<init>"
+    } ?: throw PatchException("Twitch: Turbo offer constructor not found")
+    val reg = when (val call = instructions[init]) {
+        is FiveRegisterInstruction -> call.registerC
+        is RegisterRangeInstruction -> call.startRegister
+        else -> throw PatchException("Twitch: unexpected Turbo offer constructor call")
+    }
+
+    // Fill TwitchStreamUi.turboIngressHidden() bridge stub.
+    val stub = mutableClassDefBy(TWITCH_STREAM_UI).methods.singleOrNull { it.name == "turboIngressHidden" }
+        ?: throw PatchException("Twitch: missing TwitchStreamUi.turboIngressHidden stub")
+    stub.addInstructions(
+        0,
+        """
+            sget-object v0, $hidden
+            return-object v0
+        """,
+    )
+
+    method.addInstructions(
+        init + 1,
+        """
+            invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->turboIngress(Ljava/lang/Object;)Ljava/lang/Object;
+            move-result-object v$reg
+            check-cast v$reg, $family
+        """,
+    )
+}
+
+private fun BytecodePatchContext.hideTurboStartDialog() {
+    val action = TurboAppStartActionFingerprint.method.definingClass
+    val singleton = classDefBy(action).fields.single {
+        AccessFlags.STATIC.isSet(it.accessFlags) && it.type == action
+    }
+    val reference = "$action->${singleton.name}:$action"
+    val callers = mutableListOf<Pair<String, String>>()
+    classDefForEach { type ->
+        type.methods.filter { method ->
+            method.implementation?.instructions?.any {
+                it.opcode == Opcode.SGET_OBJECT && (it as ReferenceInstruction).reference.toString() == reference
+            } == true
+        }.forEach { callers += type.type to it.name }
+    }
+    val (type, name) = callers.singleOrNull()
+        ?: throw PatchException("Twitch: expected one Turbo start dialog caller, found ${callers.size}")
+    val method = mutableClassDefBy(type).methods.single { it.name == name }
+    val instructions = method.implementation!!.instructions.toList()
+    val start = instructions.indices.single {
+        instructions[it].opcode == Opcode.SGET_OBJECT &&
+            (instructions[it] as ReferenceInstruction).reference.toString() == reference
+    }
+    if (instructions[start + 1].opcode != Opcode.IGET_OBJECT ||
+        instructions[start + 2].opcode != Opcode.INVOKE_VIRTUAL
+    ) {
+        throw PatchException("Twitch: unexpected Turbo dialog routing code")
+    }
+    val reg = (instructions[start] as OneRegisterInstruction).registerA
+    method.addInstructionsWithLabels(
+        start,
+        """
+            invoke-static {}, $TWITCH_STREAM_UI->isHidePromotionsEnabled()Z
+            move-result v$reg
+            if-nez v$reg, :ayufa_skip_turbo_dialog
+        """,
+        ExternalLabel("ayufa_skip_turbo_dialog", method.getInstruction(start + 3)),
+    )
+}
+
+private fun BytecodePatchContext.filterUiFlag(fingerprint: Fingerprint, marker: String, filter: String) {
+    val state = fingerprint.method
+    val field = printedBooleanField(state, marker)
+    if (field.definingClass != state.definingClass) {
+        throw PatchException("Twitch: UI flag $marker belongs to another class")
+    }
+    val constructors = mutableClassDefBy(state.definingClass).methods.filter { it.name == "<init>" }
+    var writes = 0
+    constructors.forEach { method ->
+        val points = method.implementation!!.instructions.withIndex().filter {
+            it.value.opcode == Opcode.IPUT_BOOLEAN &&
+                (it.value as ReferenceInstruction).reference.toString() == field.toString()
+        }
+        points.reversed().forEach { (index, instruction) ->
+            val reg = (instruction as TwoRegisterInstruction).registerA
+            method.addInstructions(
+                index,
+                """
+                    invoke-static/range { v$reg .. v$reg }, $filter
+                    move-result v$reg
+                """,
+            )
+            writes++
+        }
+    }
+    if (writes != 1) {
+        throw PatchException("Twitch: expected one constructor write for $marker, found $writes")
+    }
+}
+
+private fun printedBooleanField(state: Method, marker: String): FieldReference {
+    val instructions = state.implementation!!.instructions.toList()
+    val label = instructions.indices.singleOrNull { index ->
+        ((instructions[index] as? ReferenceInstruction)?.reference as? StringReference)?.string == marker
+    } ?: throw PatchException("Twitch: no unique $marker label")
+    val labelReg = (instructions[label] as OneRegisterInstruction).registerA
+    val call = (label + 1 until instructions.size).firstOrNull { labelReg in callArguments(instructions[it]) }
+        ?: throw PatchException("Twitch: $marker is never printed")
+    val (callArgs, types) = typedCallArguments(instructions[call])
+    val position = callArgs.indexOf(labelReg)
+    val (valueCall, valueReg) = if (position + 1 < types.size) {
+        if (types[position + 1] != "Z") throw PatchException("Twitch: $marker is not followed by boolean")
+        call to callArgs[position + 1]
+    } else {
+        val next = instructions.getOrNull(call + 1)
+        val builder = if (next?.opcode == Opcode.MOVE_RESULT_OBJECT) {
+            (next as OneRegisterInstruction).registerA
+        } else {
+            callArguments(instructions[call]).first()
+        }
+        val following = (call + 1 until instructions.size).firstOrNull {
+            callArguments(instructions[it]).firstOrNull() == builder
+        } ?: throw PatchException("Twitch: nothing printed after $marker")
+        val (followingArgs, followingTypes) = typedCallArguments(instructions[following])
+        val first = followingTypes.indexOfFirst { it == "Z" }
+        if (first < 0) throw PatchException("Twitch: $marker is not followed by boolean")
+        following to followingArgs[first]
+    }
+    val read = (valueCall - 1 downTo label + 1).firstOrNull { index ->
+        val inst = instructions[index]
+        inst !is FiveRegisterInstruction &&
+            inst !is RegisterRangeInstruction &&
+            (inst as? OneRegisterInstruction)?.registerA == valueReg
+    }?.let { instructions[it] }
+    if (read == null) {
+        return instructions.drop(label + 1).firstOrNull { it.opcode == Opcode.IGET_BOOLEAN }
+            ?.let { (it as ReferenceInstruction).reference as FieldReference }
+            ?: throw PatchException("Twitch: no boolean field after $marker")
+    }
+    if (read.opcode != Opcode.IGET_BOOLEAN) {
+        throw PatchException("Twitch: value printed after $marker is not a boolean field")
+    }
+    return (read as ReferenceInstruction).reference as FieldReference
+}
+
+private fun callArguments(instruction: Instruction): List<Int> = when (instruction) {
+    is FiveRegisterInstruction -> listOf(
+        instruction.registerC,
+        instruction.registerD,
+        instruction.registerE,
+        instruction.registerF,
+        instruction.registerG,
+    ).take(instruction.registerCount)
+    is RegisterRangeInstruction -> (instruction.startRegister until instruction.startRegister + instruction.registerCount).toList()
+    else -> emptyList()
+}
+
+private fun typedCallArguments(instruction: Instruction): Pair<List<Int>, List<String>> {
+    val ref = (instruction as ReferenceInstruction).reference as? MethodReference
+        ?: throw PatchException("Twitch: unexpected toString call instruction")
+    val regs = callArguments(instruction)
+    val isStatic = instruction.opcode == Opcode.INVOKE_STATIC || instruction.opcode == Opcode.INVOKE_STATIC_RANGE
+    val types = ref.parameterTypes.map { it.toString() }
+    val values = if (isStatic) regs else regs.drop(1)
+    if (values.size != types.size) throw PatchException("Twitch: unexpected toString call shape")
+    return values to types
+}
+
+private fun BytecodePatchContext.singleMethod(what: String, matches: (Instruction) -> Boolean): MutableMethod {
+    val found = mutableListOf<Pair<String, Method>>()
+    classDefForEach { type ->
+        type.methods.filter { method -> method.implementation?.instructions?.any(matches) == true }
+            .forEach { found += type.type to it }
+    }
+    val (type, method) = found.singleOrNull()
+        ?: throw PatchException("Twitch: expected one $what, found ${found.size}")
+    return mutableClassDefBy(type).methods.single {
+        it.name == method.name && it.parameterTypes == method.parameterTypes && it.returnType == method.returnType
+    }
+}
+
+private fun BytecodePatchContext.namedClass(type: String, name: String): Boolean =
+    classDefByOrNull(type)?.methods?.singleOrNull {
+        it.name == "toString" && it.parameterTypes.isEmpty()
+    }?.implementation?.instructions?.any {
+        ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == name
+    } == true

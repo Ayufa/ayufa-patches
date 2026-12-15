@@ -37,11 +37,15 @@ public final class TwitchSettings {
     // Playback & Navigation
     public static final String KEY_BACKGROUND_AUDIO = "background_audio";
     public static final String KEY_STARTUP_TAB = "startup_tab";
+    public static final String KEY_HOLD_2X_SPEED = "hold_2x_speed";
+    public static final String KEY_RELOAD_BUTTON = "reload_stream_button";
 
     // Interface & Theme
     public static final String KEY_AMOLED_BLACK = "amoled_black";
     public static final String KEY_EXACT_COUNTS = "exact_counts";
     public static final String KEY_BLOCK_UPDATES = "block_updates";
+    public static final String KEY_HIDE_SHARE_BUTTON = "hide_share_button";
+    public static final String KEY_HIDE_PROMOTIONS = "hide_promotions";
 
     // Language
     public static final String KEY_LANGUAGE = "ui_language";
@@ -161,9 +165,13 @@ public final class TwitchSettings {
         return null;
     }
 
+    public static boolean isHold2xSpeedEnabled() { return isEnabled(KEY_HOLD_2X_SPEED, true); }
+    public static boolean isReloadButtonEnabled() { return isEnabled(KEY_RELOAD_BUTTON, true); }
     public static boolean isAmoledBlackEnabled() { return isEnabled(KEY_AMOLED_BLACK, false); }
     public static boolean isExactCountsEnabled() { return isEnabled(KEY_EXACT_COUNTS, false); }
     public static boolean isBlockUpdatesEnabled() { return isEnabled(KEY_BLOCK_UPDATES, true); }
+    public static boolean isHideShareButtonEnabled() { return isEnabled(KEY_HIDE_SHARE_BUTTON, true); }
+    public static boolean isHidePromotionsEnabled() { return isEnabled(KEY_HIDE_PROMOTIONS, true); }
 
     public static String getLanguageCode() {
         return getString(KEY_LANGUAGE, TwitchI18n.LANG_SYSTEM);
