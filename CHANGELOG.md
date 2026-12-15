@@ -1,3 +1,9 @@
+## [2.1.0-dev.3](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.2...v2.1.0-dev.3) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **twitch:** route live streams to native player, place stock-styled reload button beside speaker, and group per-button settings ([8e44fc5](https://github.com/Ayufa/ayufa-patches/commit/8e44fc5ddf7bade712a246e5ddf398c4383c3ff7))
+
 ## [2.1.0-dev.2](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.1...v2.1.0-dev.2) (2026-12-15)
 
 ### 🐛 Bug Fixes
