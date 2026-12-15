@@ -39,6 +39,7 @@ public final class TwitchSettings {
     public static final String KEY_STARTUP_TAB = "startup_tab";
     public static final String KEY_HOLD_2X_SPEED = "hold_2x_speed";
     public static final String KEY_RELOAD_BUTTON = "reload_stream_button";
+    public static final String KEY_NATIVE_PLAYER = "use_native_player";
 
     // Interface & Theme
     public static final String KEY_AMOLED_BLACK = "amoled_black";
@@ -170,6 +171,7 @@ public final class TwitchSettings {
 
     public static boolean isHold2xSpeedEnabled() { return isEnabled(KEY_HOLD_2X_SPEED, true); }
     public static boolean isReloadButtonEnabled() { return isEnabled(KEY_RELOAD_BUTTON, true); }
+    public static boolean isNativePlayerEnabled() { return isEnabled(KEY_NATIVE_PLAYER, true); }
     public static boolean isAmoledBlackEnabled() { return isEnabled(KEY_AMOLED_BLACK, false); }
     public static boolean isExactCountsEnabled() { return isEnabled(KEY_EXACT_COUNTS, false); }
     public static boolean isBlockUpdatesEnabled() { return isEnabled(KEY_BLOCK_UPDATES, true); }

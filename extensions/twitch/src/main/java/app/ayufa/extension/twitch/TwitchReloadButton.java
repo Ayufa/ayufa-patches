@@ -10,7 +10,7 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
-import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
@@ -20,16 +20,30 @@ import android.widget.ImageView;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
+import java.util.Locale;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Adds a visible reload button on the bottom-right of live and VOD player control overlays.
- * Tapping the button reloads the active stream/VOD through Twitch's own Retry presenter path.
+ * Adds a stock-styled reload button beside the speaker (mute/unmute) button in live and VOD
+ * player control overlays. Tapping reloads the active stream/VOD through Twitch's Retry path.
  */
 @SuppressWarnings("unused")
 public final class TwitchReloadButton {
     private static final String RELOAD_TAG = "ayufa_twitch_reload_btn";
+
+    private static final String[] SPEAKER_ID_CANDIDATES = {
+            "mute_button", "player_mute_button", "audio_button",
+            "volume_button", "sound_button", "mute_unmute_button"
+    };
+
+    private static final String[] SPEAKER_NAME_KEYWORDS = {
+            "mute", "audio", "volume", "sound", "speaker"
+    };
+
+    private static final String[] SPEAKER_DESC_KEYWORDS = {
+            "ミュート", "消音", "音声", "音量", "mute", "unmute", "audio", "sound", "volume"
+    };
 
     private static final class AttachedPlayer {
         final WeakReference<View> view;
@@ -57,7 +71,6 @@ public final class TwitchReloadButton {
 
     /**
      * Injection point: called right after a classic live or VOD player overlay resolves its settings_button.
-     * Installs a matching reload button at the bottom-right of the player overlay, synced with controls visibility.
      */
     public static void attach(final View settingsButton) {
         if (settingsButton == null) return;
@@ -65,7 +78,7 @@ public final class TwitchReloadButton {
             settingsButton.post(new Runnable() {
                 @Override
                 public void run() {
-                    installBottomRight(settingsButton);
+                    installOverlayButton(settingsButton);
                 }
             });
         } catch (Throwable ignored) {
@@ -89,29 +102,39 @@ public final class TwitchReloadButton {
         return fallback;
     }
 
-    private static void installBottomRight(final View settingsButton) {
+    private static void installOverlayButton(final View settingsButton) {
         try {
             final ViewGroup overlay = findOverlayContainer(settingsButton);
             if (overlay == null) return;
             if (overlay.findViewWithTag(RELOAD_TAG) != null) return;
 
             final Context ctx = settingsButton.getContext();
-            final int size = dp(ctx, 36);
-            final int pad = dp(ctx, 7);
-
             final ImageView reloadBtn = new ImageView(ctx);
             reloadBtn.setTag(RELOAD_TAG);
-            reloadBtn.setImageDrawable(new ReloadIconDrawable(ctx));
+            reloadBtn.setImageDrawable(new StockReloadIconDrawable(ctx));
             reloadBtn.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             reloadBtn.setContentDescription(TwitchI18n.t(TwitchI18n.ACTION_RELOAD_STREAM));
             reloadBtn.setClickable(true);
             reloadBtn.setFocusable(true);
-            reloadBtn.setPadding(pad, pad, pad, pad);
 
-            GradientDrawable circleBg = new GradientDrawable();
-            circleBg.setShape(GradientDrawable.OVAL);
-            circleBg.setColor(0x66000000);
-            reloadBtn.setBackground(circleBg);
+            // Match Twitch's stock borderless icon button style (no dark circle background).
+            TypedValue outValue = new TypedValue();
+            if (ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, outValue, true)) {
+                reloadBtn.setBackgroundResource(outValue.resourceId);
+            } else if (settingsButton.getBackground() != null && settingsButton.getBackground().getConstantState() != null) {
+                reloadBtn.setBackground(settingsButton.getBackground().getConstantState().newDrawable(ctx.getResources()));
+            }
+
+            int padL = settingsButton.getPaddingLeft();
+            int padT = settingsButton.getPaddingTop();
+            int padR = settingsButton.getPaddingRight();
+            int padB = settingsButton.getPaddingBottom();
+            if (padL == 0 && padT == 0 && padR == 0 && padB == 0) {
+                int p = dp(ctx, 8);
+                reloadBtn.setPadding(p, p, p, p);
+            } else {
+                reloadBtn.setPadding(padL, padT, padR, padB);
+            }
 
             reloadBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -121,8 +144,9 @@ public final class TwitchReloadButton {
                 }
             });
 
-            ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(size, size);
-            overlay.addView(reloadBtn, lp);
+            int initialW = settingsButton.getWidth() > 0 ? settingsButton.getWidth() : dp(ctx, 40);
+            int initialH = settingsButton.getHeight() > 0 ? settingsButton.getHeight() : dp(ctx, 40);
+            overlay.addView(reloadBtn, new ViewGroup.LayoutParams(initialW, initialH));
             reloadBtn.bringToFront();
 
             syncState(settingsButton, overlay, reloadBtn);
@@ -165,45 +189,118 @@ public final class TwitchReloadButton {
 
         int overlayW = overlay.getWidth();
         int overlayH = overlay.getHeight();
-        int btnW = reloadBtn.getWidth() > 0 ? reloadBtn.getWidth() : dp(reloadBtn.getContext(), 36);
-        int btnH = reloadBtn.getHeight() > 0 ? reloadBtn.getHeight() : dp(reloadBtn.getContext(), 36);
         if (overlayW <= 0 || overlayH <= 0) return;
 
         Context ctx = reloadBtn.getContext();
-        int marginRight = dp(ctx, 12);
-        int marginBottom = dp(ctx, 12);
-        int gap = dp(ctx, 8);
+        int gap = dp(ctx, 4);
 
-        // Place neatly above the bottom-right control row (e.g. fullscreen/rotate button)
-        // so it never overlaps existing bottom-right icons and stays clearly at bottom-right.
-        Rect bottomRightControl = findBottomRightControlRect(overlay, reloadBtn, overlayW, overlayH);
-        float targetX;
-        float targetY;
-        if (bottomRightControl != null) {
-            targetX = overlayW - btnW - marginRight;
-            targetY = bottomRightControl.top - btnH - gap;
-            if (targetY < dp(ctx, 48)) {
-                // In very short portrait overlays, place immediately to the left of the bottom-right button.
-                targetX = Math.max(marginRight, bottomRightControl.left - btnW - gap);
-                targetY = bottomRightControl.top + (bottomRightControl.height() - btnH) / 2f;
-            }
-        } else {
-            targetX = overlayW - btnW - marginRight;
-            targetY = overlayH - btnH - marginBottom;
+        // 1. Prefer placing immediately to the left of the speaker (mute/unmute) button.
+        View anchor = findSpeakerButton(overlay, reloadBtn, overlayH);
+        // 2. Fallback (e.g. VOD overlay without mute button): beside the bottom-right control button.
+        if (anchor == null) {
+            anchor = findBottomRightControl(overlay, reloadBtn, overlayW, overlayH);
         }
 
-        reloadBtn.setX(targetX);
-        reloadBtn.setY(targetY);
+        int btnW = (anchor != null && anchor.getWidth() > 0)
+                ? anchor.getWidth()
+                : (settingsButton.getWidth() > 0 ? settingsButton.getWidth() : dp(ctx, 40));
+        int btnH = (anchor != null && anchor.getHeight() > 0)
+                ? anchor.getHeight()
+                : (settingsButton.getHeight() > 0 ? settingsButton.getHeight() : dp(ctx, 40));
+
+        ViewGroup.LayoutParams lp = reloadBtn.getLayoutParams();
+        if (lp != null && (lp.width != btnW || lp.height != btnH)) {
+            lp.width = btnW;
+            lp.height = btnH;
+            reloadBtn.setLayoutParams(lp);
+        }
+
+        if (anchor != null) {
+            int[] overlayLoc = new int[2];
+            int[] anchorLoc = new int[2];
+            overlay.getLocationInWindow(overlayLoc);
+            anchor.getLocationInWindow(anchorLoc);
+            int anchorLeft = anchorLoc[0] - overlayLoc[0];
+            int anchorTop = anchorLoc[1] - overlayLoc[1];
+            float targetX = Math.max(dp(ctx, 8), anchorLeft - btnW - gap);
+            float targetY = anchorTop + (anchor.getHeight() - btnH) / 2f;
+            reloadBtn.setX(targetX);
+            reloadBtn.setY(targetY);
+        } else {
+            reloadBtn.setX(overlayW - btnW - dp(ctx, 12));
+            reloadBtn.setY(overlayH - btnH - dp(ctx, 12));
+        }
     }
 
-    private static Rect findBottomRightControlRect(ViewGroup overlay, View ignore, int overlayW, int overlayH) {
+    private static View findSpeakerButton(ViewGroup overlay, View ignore, int overlayH) {
+        String pkg = overlay.getContext().getPackageName();
+        for (String name : SPEAKER_ID_CANDIDATES) {
+            try {
+                int id = overlay.getResources().getIdentifier(name, "id", pkg);
+                if (id != 0) {
+                    View v = overlay.findViewById(id);
+                    if (v != null && v != ignore && v.isShown() && v.getWidth() > 0 && v.getHeight() > 0) {
+                        return v;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
         int[] overlayLoc = new int[2];
         overlay.getLocationInWindow(overlayLoc);
-        Rect best = null;
-        return scanBottomRight(overlay, overlayLoc, ignore, overlayW, overlayH, best);
+        return scanForSpeaker(overlay, overlayLoc, ignore, overlayH);
     }
 
-    private static Rect scanBottomRight(ViewGroup group, int[] overlayLoc, View ignore, int overlayW, int overlayH, Rect best) {
+    private static View scanForSpeaker(ViewGroup group, int[] overlayLoc, View ignore, int overlayH) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child == ignore || !child.isShown() || child.getWidth() <= 0 || child.getHeight() <= 0) continue;
+            if (child instanceof ImageView && child.isClickable()) {
+                int[] loc = new int[2];
+                child.getLocationInWindow(loc);
+                int top = loc[1] - overlayLoc[1];
+                if (top >= overlayH * 0.45f && looksLikeSpeaker(child)) {
+                    return child;
+                }
+            } else if (child instanceof ViewGroup) {
+                View found = scanForSpeaker((ViewGroup) child, overlayLoc, ignore, overlayH);
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
+
+    private static boolean looksLikeSpeaker(View v) {
+        int id = v.getId();
+        if (id != View.NO_ID && id != 0) {
+            try {
+                String entry = v.getResources().getResourceEntryName(id);
+                if (entry != null) {
+                    String lower = entry.toLowerCase(Locale.ROOT);
+                    for (String kw : SPEAKER_NAME_KEYWORDS) {
+                        if (lower.contains(kw)) return true;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        CharSequence desc = v.getContentDescription();
+        if (desc != null) {
+            String lower = desc.toString().toLowerCase(Locale.ROOT);
+            for (String kw : SPEAKER_DESC_KEYWORDS) {
+                if (lower.contains(kw)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static View findBottomRightControl(ViewGroup overlay, View ignore, int overlayW, int overlayH) {
+        int[] overlayLoc = new int[2];
+        overlay.getLocationInWindow(overlayLoc);
+        return scanBottomRight(overlay, overlayLoc, ignore, overlayW, overlayH, null, -1);
+    }
+
+    private static View scanBottomRight(ViewGroup group, int[] overlayLoc, View ignore, int overlayW, int overlayH, View best, int bestLeft) {
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
             if (child == ignore || !child.isShown() || child.getWidth() <= 0 || child.getHeight() <= 0) continue;
@@ -212,16 +309,21 @@ public final class TwitchReloadButton {
                 child.getLocationInWindow(loc);
                 int left = loc[0] - overlayLoc[0];
                 int top = loc[1] - overlayLoc[1];
-                int right = left + child.getWidth();
-                int bottom = top + child.getHeight();
-                if (left >= overlayW * 0.65f && top >= overlayH * 0.55f) {
-                    Rect r = new Rect(left, top, right, bottom);
-                    if (best == null || r.right > best.right || (r.right == best.right && r.bottom > best.bottom)) {
-                        best = r;
+                if (left >= overlayW * 0.55f && top >= overlayH * 0.55f) {
+                    // Pick the leftmost button in the bottom-right control cluster so we sit cleanly beside it.
+                    if (best == null || left < bestLeft) {
+                        best = child;
+                        bestLeft = left;
                     }
                 }
             } else if (child instanceof ViewGroup) {
-                best = scanBottomRight((ViewGroup) child, overlayLoc, ignore, overlayW, overlayH, best);
+                View candidate = scanBottomRight((ViewGroup) child, overlayLoc, ignore, overlayW, overlayH, best, bestLeft);
+                if (candidate != best && candidate != null) {
+                    int[] loc = new int[2];
+                    candidate.getLocationInWindow(loc);
+                    best = candidate;
+                    bestLeft = loc[0] - overlayLoc[0];
+                }
             }
         }
         return best;
@@ -286,22 +388,26 @@ public final class TwitchReloadButton {
         return Math.round(value * ctx.getResources().getDisplayMetrics().density);
     }
 
-    /** Crisp white circular-arrow reload icon drawn programmatically (no extra resources required). */
-    private static final class ReloadIconDrawable extends Drawable {
-        private final Paint arcPaint;
-        private final Paint arrowPaint;
+    /**
+     * Minimal stock-style white refresh icon (2dp stroke, clean open-circle arrow)
+     * matching Twitch's native 24dp player control icons.
+     */
+    private static final class StockReloadIconDrawable extends Drawable {
+        private final Paint strokePaint;
+        private final Paint fillPaint;
         private final float density;
 
-        ReloadIconDrawable(Context ctx) {
+        StockReloadIconDrawable(Context ctx) {
             this.density = ctx.getResources().getDisplayMetrics().density;
-            this.arcPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            this.arcPaint.setColor(Color.WHITE);
-            this.arcPaint.setStyle(Paint.Style.STROKE);
-            this.arcPaint.setStrokeCap(Paint.Cap.ROUND);
+            this.strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            this.strokePaint.setColor(Color.WHITE);
+            this.strokePaint.setStyle(Paint.Style.STROKE);
+            this.strokePaint.setStrokeCap(Paint.Cap.ROUND);
+            this.strokePaint.setStrokeJoin(Paint.Join.ROUND);
 
-            this.arrowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-            this.arrowPaint.setColor(Color.WHITE);
-            this.arrowPaint.setStyle(Paint.Style.FILL);
+            this.fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            this.fillPaint.setColor(Color.WHITE);
+            this.fillPaint.setStyle(Paint.Style.FILL);
         }
 
         @Override
@@ -312,36 +418,40 @@ public final class TwitchReloadButton {
 
             float cx = b.exactCenterX();
             float cy = b.exactCenterY();
-            float radius = size * 0.34f;
-            float stroke = Math.max(1.8f * density, size * 0.085f);
-            arcPaint.setStrokeWidth(stroke);
+            // Match Twitch's 24dp icon optical size inside a 40dp touch target.
+            float iconSize = Math.min(size, 22f * density);
+            float radius = iconSize * 0.36f;
+            float stroke = Math.max(2.0f * density, iconSize * 0.095f);
+            strokePaint.setStrokeWidth(stroke);
 
             RectF oval = new RectF(cx - radius, cy - radius, cx + radius, cy + radius);
-            canvas.drawArc(oval, 20f, 285f, false, arcPaint);
+            // Clean 270-degree clockwise arc ending at top-right (-45 deg).
+            canvas.drawArc(oval, 45f, 270f, false, strokePaint);
 
-            double rad = Math.toRadians(305.0);
+            // Crisp stock Material/Twitch chevron arrowhead at -45 degrees.
+            double rad = Math.toRadians(-45.0);
             float tipX = cx + (float) (radius * Math.cos(rad));
             float tipY = cy + (float) (radius * Math.sin(rad));
-            float arrowSize = stroke * 2.15f;
+            float a = stroke * 1.9f;
 
             Path arrow = new Path();
-            arrow.moveTo(tipX + arrowSize * 0.35f, tipY + arrowSize * 0.35f);
-            arrow.lineTo(tipX + arrowSize * 0.55f, tipY - arrowSize * 0.75f);
-            arrow.lineTo(tipX - arrowSize * 0.65f, tipY + arrowSize * 0.10f);
+            arrow.moveTo(tipX + a * 0.55f, tipY + a * 0.25f);
+            arrow.lineTo(tipX + a * 0.45f, tipY - a * 0.85f);
+            arrow.lineTo(tipX - a * 0.65f, tipY + a * 0.05f);
             arrow.close();
-            canvas.drawPath(arrow, arrowPaint);
+            canvas.drawPath(arrow, fillPaint);
         }
 
         @Override
         public void setAlpha(int alpha) {
-            arcPaint.setAlpha(alpha);
-            arrowPaint.setAlpha(alpha);
+            strokePaint.setAlpha(alpha);
+            fillPaint.setAlpha(alpha);
         }
 
         @Override
         public void setColorFilter(ColorFilter colorFilter) {
-            arcPaint.setColorFilter(colorFilter);
-            arrowPaint.setColorFilter(colorFilter);
+            strokePaint.setColorFilter(colorFilter);
+            fillPaint.setColorFilter(colorFilter);
         }
 
         @Override

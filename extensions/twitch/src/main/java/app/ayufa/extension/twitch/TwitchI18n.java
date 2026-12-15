@@ -50,6 +50,7 @@ public final class TwitchI18n {
     public static final String SEC_EXTRA_BLOCKING = "sec_extra_blocking";
     public static final String SEC_CHAT_REWARDS = "sec_chat_rewards";
     public static final String SEC_PLAYBACK_NAV = "sec_playback_nav";
+    public static final String SEC_STREAM_BUTTONS = "sec_stream_buttons";
     public static final String SEC_INTERFACE_THEME = "sec_interface_theme";
     public static final String SEC_APPEARANCE = "sec_appearance";
 
@@ -91,6 +92,8 @@ public final class TwitchI18n {
     public static final String TAB_ACTIVITY = "tab_activity";
     public static final String OPT_HOLD_2X_SPEED = "opt_hold_2x_speed";
     public static final String OPT_HOLD_2X_SPEED_DESC = "opt_hold_2x_speed_desc";
+    public static final String OPT_NATIVE_PLAYER = "opt_native_player";
+    public static final String OPT_NATIVE_PLAYER_DESC = "opt_native_player_desc";
     public static final String OPT_RELOAD_BUTTON = "opt_reload_button";
     public static final String OPT_RELOAD_BUTTON_DESC = "opt_reload_button_desc";
     public static final String ACTION_RELOAD_STREAM = "action_reload_stream";
@@ -230,6 +233,7 @@ public final class TwitchI18n {
         m.put(SEC_EXTRA_BLOCKING, "EXTRA AD BLOCKING");
         m.put(SEC_CHAT_REWARDS, "CHAT & REWARDS");
         m.put(SEC_PLAYBACK_NAV, "PLAYBACK & NAVIGATION");
+        m.put(SEC_STREAM_BUTTONS, "STREAM BUTTONS & OVERLAYS");
         m.put(SEC_INTERFACE_THEME, "INTERFACE & THEME");
         m.put(SEC_APPEARANCE, "LANGUAGE");
         m.put(OPT_PROXY_ENABLED, "Enable Turbo Playlist Proxy");
@@ -263,10 +267,12 @@ public final class TwitchI18n {
         m.put(TAB_BROWSE, "Browse");
         m.put(TAB_FOLLOWING, "Following");
         m.put(TAB_ACTIVITY, "Activity");
+        m.put(OPT_NATIVE_PLAYER, "Use Native Player for Live Streams");
+        m.put(OPT_NATIVE_PLAYER_DESC, "Open live channels in Twitch's native player so all player button and chat patches apply to live streams too.");
         m.put(OPT_HOLD_2X_SPEED, "Hold for 2x Speed (VODs)");
         m.put(OPT_HOLD_2X_SPEED_DESC, "Hold a finger on an archived video or clip to play at 2x speed until you let go.");
         m.put(OPT_RELOAD_BUTTON, "Show Reload Stream Button");
-        m.put(OPT_RELOAD_BUTTON_DESC, "Show a reload button on the bottom-right of the player to quickly refresh the stream.");
+        m.put(OPT_RELOAD_BUTTON_DESC, "Show a stock-styled reload button beside the speaker icon to quickly refresh the stream.");
         m.put(ACTION_RELOAD_STREAM, "Reload stream");
         m.put(TOAST_RELOADING_STREAM, "Reloading stream...");
         m.put(OPT_AMOLED, "AMOLED Black Theme");
@@ -316,6 +322,7 @@ public final class TwitchI18n {
         m.put(SEC_EXTRA_BLOCKING, "追加の広告ブロック");
         m.put(SEC_CHAT_REWARDS, "チャット＆リワード");
         m.put(SEC_PLAYBACK_NAV, "再生＆ナビゲーション");
+        m.put(SEC_STREAM_BUTTONS, "配信画面のボタン・表示設定");
         m.put(SEC_INTERFACE_THEME, "外観＆テーマ");
         m.put(SEC_APPEARANCE, "言語設定");
         m.put(OPT_PROXY_ENABLED, "Turbo プレイリストプロキシを有効化");
@@ -349,10 +356,12 @@ public final class TwitchI18n {
         m.put(TAB_BROWSE, "ブラウズ");
         m.put(TAB_FOLLOWING, "フォロー中");
         m.put(TAB_ACTIVITY, "アクティビティ");
+        m.put(OPT_NATIVE_PLAYER, "ライブ配信でネイティブプレイヤーを使用");
+        m.put(OPT_NATIVE_PLAYER_DESC, "ライブ配信を Twitch 標準のネイティブプレイヤーで開き、リロードボタンやボタン非表示・チャット状態格納をライブ配信にも適用します。");
         m.put(OPT_HOLD_2X_SPEED, "アーカイブ長押しで 2 倍速再生");
         m.put(OPT_HOLD_2X_SPEED_DESC, "アーカイブ動画やクリップを長押ししている間だけ 2 倍速で再生します（離すと元の速度に戻ります）。");
         m.put(OPT_RELOAD_BUTTON, "配信リロードボタンを表示");
-        m.put(OPT_RELOAD_BUTTON_DESC, "配信画面の右下にリロードボタンを表示し、ワンタップで配信を再読み込みします。");
+        m.put(OPT_RELOAD_BUTTON_DESC, "スピーカーアイコンの横に純正デザインのリロードボタンを表示し、ワンタップで配信を再読み込みします。");
         m.put(ACTION_RELOAD_STREAM, "配信をリロード");
         m.put(TOAST_RELOADING_STREAM, "配信を再読み込み中...");
         m.put(OPT_AMOLED, "AMOLED 完全ブラックテーマ");

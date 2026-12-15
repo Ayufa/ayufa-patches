@@ -3,6 +3,7 @@ package app.ayufa.patches.twitch.settings
 import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
 import app.ayufa.patches.twitch.shared.TWITCH_CHAT_ROOM_STATE
 import app.ayufa.patches.twitch.shared.TWITCH_EXTENSION
+import app.ayufa.patches.twitch.shared.TWITCH_FEATURES
 import app.ayufa.patches.twitch.shared.TWITCH_I18N
 import app.ayufa.patches.twitch.shared.TWITCH_SETTINGS
 import app.morphe.patcher.Fingerprint
@@ -63,6 +64,12 @@ internal object ChatRestrictionLabelRoomStateFingerprint : Fingerprint(
         methodCall(definingClass = "Landroid/content/Context;", name = "getString"),
         resourceLiteral(ResourceType.STRING, "chat_input_label_emote"),
     ),
+)
+
+internal object TheatreRouteDecisionFingerprint : Fingerprint(
+    definingClass = "Ltv/twitch/android/feature/discovery/feed/rn/theatre/RNTheatreRouteDecisionKt;",
+    name = "rnTheatreRouteDecision",
+    returnType = "Ltv/twitch/android/feature/discovery/feed/rn/theatre/RNTheatreRouteDecision;",
 )
 
 @Suppress("unused")
@@ -165,5 +172,14 @@ val twitchSettingsPatch = bytecodePatch(
                     """,
                 )
             }
+        // Route live streams to Twitch's native Android player so live streams get
+        // all native player/chat patches (reload button, button hiding, chat state auto-tuck, etc.).
+        TheatreRouteDecisionFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static/range { p0 .. p0 }, $TWITCH_FEATURES->routeLiveToReactNative(Z)Z
+                move-result p0
+            """,
+        )
     }
 }
