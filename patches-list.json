@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "2.1.0-dev.1",
+  "version": "2.1.0-dev.2",
   "patches": [
     {
       "name": "AIアシスタントのアイコンを非表示",
@@ -1841,7 +1841,7 @@
     },
     {
       "name": "Hide share and promotions",
-      "description": "Hides the Share button and promotional upsells (Subscribe, Gift a Sub, Upgrade, and Turbo offers) on stream screens, with independent toggles in Ayufa Settings.",
+      "description": "Hides the Share, Clip, and Cast buttons, content classification notices ('Intended for certain audiences'), and promotional upsells (Subscribe, Gift a Sub, Upgrade, Turbo) on stream screens, with independent toggles in Ayufa Settings.",
       "default": true,
       "category": null,
       "compatiblePackages": [

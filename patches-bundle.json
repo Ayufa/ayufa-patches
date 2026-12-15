@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T14:05:02",
-  "description": "## [2.1.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v2.0.0...v2.1.0-dev.1) (2026-12-15)\n\n### ✨ New Features\n\n* **twitch:** add VOD hold-2x speed, reload button, hide share/promotions patches and auto-tucking chat room state ([0ff0ceb](https://github.com/Ayufa/ayufa-patches/commit/0ff0ceb40dccd4d31a957228b42807d265e37c13))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v2.1.0-dev.1/patches-2.1.0-dev.1.mpp",
+  "created_at": "2026-12-15T14:26:04",
+  "description": "## [2.1.0-dev.2](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.1...v2.1.0-dev.2) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* **twitch:** move reload button to bottom-right, hide clip/cast/audience notices, and hook chat restriction renderer directly ([1f76ad2](https://github.com/Ayufa/ayufa-patches/commit/1f76ad298884f6ba7023c932671aefb37193a0d8))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v2.1.0-dev.2/patches-2.1.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "2.1.0-dev.1"
+  "version": "2.1.0-dev.2"
 }

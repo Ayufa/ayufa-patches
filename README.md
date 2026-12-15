@@ -81,7 +81,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v2.1.0-dev.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.1.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;110 patches total
+> **[v2.1.0-dev.2](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.1.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;110 patches total
 <details>
 <summary>📦 Simeji&nbsp;&nbsp;•&nbsp;&nbsp;14 patches</summary>
 <br>
@@ -227,7 +227,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Block display & client ads](#block-display-client-ads) | ディスプレイ広告・フィード広告・音声広告・トラッカーおよびネイティブプレイヤーのクライアント広告要求をブロックします。 |  |
 | [Block update prompts](#block-update-prompts) | 任意および必須のアプリ更新通知ダイアログを非表示にします。 |  |
 | [Chat timestamps](#chat-timestamps) | ライブチャットの各メッセージの前に送信時刻を表示します。 |  |
-| [Hide share and promotions](#hide-share-and-promotions) | Hides the Share button and promotional upsells (Subscribe, Gift a Sub, Upgrade, and Turbo offers) on stream screens, with independent toggles in Ayufa Settings. |  |
+| [Hide share and promotions](#hide-share-and-promotions) | Hides the Share, Clip, and Cast buttons, content classification notices ('Intended for certain audiences'), and promotional upsells (Subscribe, Gift a Sub, Upgrade, Turbo) on stream screens, with independent toggles in Ayufa Settings. |  |
 | [Hold for 2x speed](#hold-for-2x-speed) | Plays archived videos (VODs) and clips at 2x speed while holding a finger on the player, restoring the original speed on release. |  |
 | [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残し、チャット一括消去（CLEARCHAT）後も履歴を保持します。 |  |
 | [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |

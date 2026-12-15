@@ -1,3 +1,9 @@
+## [2.1.0-dev.2](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.1...v2.1.0-dev.2) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **twitch:** move reload button to bottom-right, hide clip/cast/audience notices, and hook chat restriction renderer directly ([1f76ad2](https://github.com/Ayufa/ayufa-patches/commit/1f76ad298884f6ba7023c932671aefb37193a0d8))
+
 ## [2.1.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v2.0.0...v2.1.0-dev.1) (2026-12-15)
 
 ### ✨ New Features
