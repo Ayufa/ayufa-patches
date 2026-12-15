@@ -52,6 +52,22 @@ public final class TwitchChatRoomState {
     private TwitchChatRoomState() {
     }
 
+    /** Called when a stream/player attaches so room-state banners always show briefly on new streams. */
+    public static void onStreamOpened() {
+        MAIN.post(new Runnable() {
+            @Override
+            public void run() {
+                synchronized (CONTROLLERS) {
+                    for (BannerController c : CONTROLLERS.values()) {
+                        if (c != null) {
+                            c.resetForNewStream();
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     /**
      * Injection point 1: called at the end of Twitch's chat restriction label renderer
      * (ChatRestrictionLabelRoomStateFingerprint). Directly receives the delegate or view
@@ -401,14 +417,17 @@ public final class TwitchChatRoomState {
             }
         }
 
-        @Override
-        public void onViewAttachedToWindow(View v) {
-            // New stream opened: always restore to fully visible first.
+        void resetForNewStream() {
             MAIN.removeCallbacks(tuckRunnable);
             timerScheduled = false;
             tucked = false;
             lastText = "";
             restoreBanner();
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View v) {
+            resetForNewStream();
         }
 
         @Override
@@ -422,6 +441,8 @@ public final class TwitchChatRoomState {
     private static final class RootWatcher implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalLayoutListener {
         private final View root;
         private ViewTreeObserver observed;
+        private int savedHeaderHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
+        private boolean headerCollapsed = false;
 
         RootWatcher(View root) {
             this.root = root;
@@ -454,6 +475,8 @@ public final class TwitchChatRoomState {
         public void onGlobalLayout() {
             try {
                 View header = findByName(root, "chat_header_container");
+                collapseEmptyChatHeader(header);
+
                 float density = root.getResources().getDisplayMetrics().density;
                 int maxStripHeight = Math.round(96 * density);
                 View found = searchBanner(root, root, header, maxStripHeight);
@@ -462,6 +485,58 @@ public final class TwitchChatRoomState {
                 }
             } catch (Throwable ignored) {
             }
+        }
+
+        /**
+         * When leaderboards, Get Bits, and Subscribe/Gift buttons are hidden, Twitch still
+         * renders an empty fixed-height band (chat_header_container / header_container) with
+         * a thin divider between the video and chat. Collapse it to 0 height whenever no real
+         * interactive/text content remains visible inside it.
+         */
+        private void collapseEmptyChatHeader(View headerContainer) {
+            if (!(headerContainer instanceof ViewGroup)) return;
+            ViewGroup header = (ViewGroup) headerContainer;
+            View row = findByName(header, "header_container");
+            ViewGroup checkTarget = (row instanceof ViewGroup) ? (ViewGroup) row : header;
+
+            boolean hasContent = hasVisibleHeaderContent(checkTarget);
+            ViewGroup.LayoutParams lp = header.getLayoutParams();
+            if (lp == null) return;
+
+            if (!hasContent) {
+                if (lp.height != 0) {
+                    savedHeaderHeight = lp.height;
+                    headerCollapsed = true;
+                    lp.height = 0;
+                    header.setLayoutParams(lp);
+                }
+            } else if (headerCollapsed) {
+                headerCollapsed = false;
+                if (lp.height == 0) {
+                    lp.height = savedHeaderHeight;
+                    header.setLayoutParams(lp);
+                }
+            }
+        }
+
+        private static boolean hasVisibleHeaderContent(ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child.getVisibility() != View.VISIBLE) continue;
+                // Ignore pure 1-2px horizontal divider views.
+                if (child.getHeight() <= 4 && !(child instanceof TextView) && !(child instanceof ViewGroup)) {
+                    continue;
+                }
+                if (child instanceof TextView) {
+                    CharSequence t = ((TextView) child).getText();
+                    if (t != null && t.toString().trim().length() > 0) return true;
+                } else if (child instanceof ViewGroup) {
+                    if (hasVisibleHeaderContent((ViewGroup) child)) return true;
+                } else if (child.isClickable() && child.getWidth() > 0 && child.getHeight() > 0) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static View searchBanner(View cur, View root, View header, int maxStripHeight) {

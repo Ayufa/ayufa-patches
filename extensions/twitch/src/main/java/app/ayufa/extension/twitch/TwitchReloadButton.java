@@ -67,6 +67,7 @@ public final class TwitchReloadButton {
         synchronized (PLAYER_VIEWS) {
             PLAYER_VIEWS.put(presenter, new AttachedPlayer(view, ++attachOrder));
         }
+        TwitchChatRoomState.onStreamOpened();
     }
 
     /**
@@ -185,6 +186,9 @@ public final class TwitchReloadButton {
             reloadBtn.setVisibility(desiredVis);
         }
         reloadBtn.setAlpha(settingsButton.getAlpha());
+        if (controlsShown) {
+            TwitchStreamUi.dismissChatModeTooltips(overlay);
+        }
         if (desiredVis != View.VISIBLE) return;
 
         int overlayW = overlay.getWidth();
