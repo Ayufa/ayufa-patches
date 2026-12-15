@@ -3,8 +3,9 @@ package app.ayufa.extension.twitch;
 import android.view.View;
 
 /**
- * Runtime hooks for hiding the Share button and promotional upsells (Subscribe, Gift a Sub,
- * Upgrade, Turbo / Try Ad-Free) on Twitch stream screens.
+ * Runtime hooks for hiding player clutter (Share, Clip, Cast buttons),
+ * promotional upsells (Subscribe, Gift a Sub, Upgrade, Turbo / Try Ad-Free),
+ * and content classification labels ("Intended for certain audiences" / mature warning).
  */
 @SuppressWarnings("unused")
 public final class TwitchStreamUi {
@@ -27,6 +28,44 @@ public final class TwitchStreamUi {
         if (view != null && TwitchSettings.isHideShareButtonEnabled()) {
             view.setVisibility(View.GONE);
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // Clip button
+    // -------------------------------------------------------------------------
+
+    public static boolean clipButtonVisible(boolean original) {
+        return original && !TwitchSettings.isHideClipButtonEnabled();
+    }
+
+    // -------------------------------------------------------------------------
+    // Cast button (Chromecast / MediaRouteButton)
+    // -------------------------------------------------------------------------
+
+    public static int castVisibility(int visibility) {
+        return TwitchSettings.isHideCastButtonEnabled() ? View.GONE : visibility;
+    }
+
+    public static void hideCastButton(View view) {
+        if (view != null && TwitchSettings.isHideCastButtonEnabled()) {
+            view.setVisibility(View.GONE);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Content label ("Intended for certain audiences") & mature warning
+    // -------------------------------------------------------------------------
+
+    public static boolean isHideContentLabelEnabled() {
+        return TwitchSettings.isHideContentLabelEnabled();
+    }
+
+    public static boolean hideContentLabel(View view) {
+        if (!TwitchSettings.isHideContentLabelEnabled()) return false;
+        if (view != null) {
+            view.setVisibility(View.GONE);
+        }
+        return true;
     }
 
     // -------------------------------------------------------------------------

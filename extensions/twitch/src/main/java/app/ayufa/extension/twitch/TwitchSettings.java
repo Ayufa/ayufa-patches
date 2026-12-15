@@ -45,6 +45,9 @@ public final class TwitchSettings {
     public static final String KEY_EXACT_COUNTS = "exact_counts";
     public static final String KEY_BLOCK_UPDATES = "block_updates";
     public static final String KEY_HIDE_SHARE_BUTTON = "hide_share_button";
+    public static final String KEY_HIDE_CLIP_BUTTON = "hide_clip_button";
+    public static final String KEY_HIDE_CAST_BUTTON = "hide_cast_button";
+    public static final String KEY_HIDE_CONTENT_LABEL = "hide_content_label";
     public static final String KEY_HIDE_PROMOTIONS = "hide_promotions";
 
     // Language
@@ -171,6 +174,9 @@ public final class TwitchSettings {
     public static boolean isExactCountsEnabled() { return isEnabled(KEY_EXACT_COUNTS, false); }
     public static boolean isBlockUpdatesEnabled() { return isEnabled(KEY_BLOCK_UPDATES, true); }
     public static boolean isHideShareButtonEnabled() { return isEnabled(KEY_HIDE_SHARE_BUTTON, true); }
+    public static boolean isHideClipButtonEnabled() { return isEnabled(KEY_HIDE_CLIP_BUTTON, true); }
+    public static boolean isHideCastButtonEnabled() { return isEnabled(KEY_HIDE_CAST_BUTTON, true); }
+    public static boolean isHideContentLabelEnabled() { return isEnabled(KEY_HIDE_CONTENT_LABEL, true); }
     public static boolean isHidePromotionsEnabled() { return isEnabled(KEY_HIDE_PROMOTIONS, true); }
 
     public static String getLanguageCode() {

@@ -10,13 +10,13 @@ import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
@@ -24,7 +24,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Adds a visible reload button beside the player's settings gear in live and VOD overlays.
+ * Adds a visible reload button on the bottom-right of live and VOD player control overlays.
  * Tapping the button reloads the active stream/VOD through Twitch's own Retry presenter path.
  */
 @SuppressWarnings("unused")
@@ -57,7 +57,7 @@ public final class TwitchReloadButton {
 
     /**
      * Injection point: called right after a classic live or VOD player overlay resolves its settings_button.
-     * Inserts a matching reload button next to the settings gear.
+     * Installs a matching reload button at the bottom-right of the player overlay, synced with controls visibility.
      */
     public static void attach(final View settingsButton) {
         if (settingsButton == null) return;
@@ -65,21 +65,40 @@ public final class TwitchReloadButton {
             settingsButton.post(new Runnable() {
                 @Override
                 public void run() {
-                    installBeside(settingsButton);
+                    installBottomRight(settingsButton);
                 }
             });
         } catch (Throwable ignored) {
         }
     }
 
-    private static void installBeside(final View settingsButton) {
+    private static ViewGroup findOverlayContainer(View settingsButton) {
+        int minHeight = dp(settingsButton.getContext(), 120);
+        ViewGroup fallback = null;
+        ViewParent p = settingsButton.getParent();
+        int depth = 0;
+        while (p instanceof ViewGroup && depth < 6) {
+            ViewGroup g = (ViewGroup) p;
+            if (fallback == null) fallback = g;
+            if (g.getHeight() >= minHeight && g.getWidth() >= minHeight) {
+                return g;
+            }
+            p = g.getParent();
+            depth++;
+        }
+        return fallback;
+    }
+
+    private static void installBottomRight(final View settingsButton) {
         try {
-            ViewParent parentObj = settingsButton.getParent();
-            if (!(parentObj instanceof ViewGroup)) return;
-            final ViewGroup parent = (ViewGroup) parentObj;
-            if (parent.findViewWithTag(RELOAD_TAG) != null) return;
+            final ViewGroup overlay = findOverlayContainer(settingsButton);
+            if (overlay == null) return;
+            if (overlay.findViewWithTag(RELOAD_TAG) != null) return;
 
             final Context ctx = settingsButton.getContext();
+            final int size = dp(ctx, 36);
+            final int pad = dp(ctx, 7);
+
             final ImageView reloadBtn = new ImageView(ctx);
             reloadBtn.setTag(RELOAD_TAG);
             reloadBtn.setImageDrawable(new ReloadIconDrawable(ctx));
@@ -87,15 +106,12 @@ public final class TwitchReloadButton {
             reloadBtn.setContentDescription(TwitchI18n.t(TwitchI18n.ACTION_RELOAD_STREAM));
             reloadBtn.setClickable(true);
             reloadBtn.setFocusable(true);
+            reloadBtn.setPadding(pad, pad, pad, pad);
 
-            int padL = settingsButton.getPaddingLeft();
-            int padT = settingsButton.getPaddingTop();
-            int padR = settingsButton.getPaddingRight();
-            int padB = settingsButton.getPaddingBottom();
-            reloadBtn.setPadding(padL, padT, padR, padB);
-            if (settingsButton.getBackground() != null && settingsButton.getBackground().getConstantState() != null) {
-                reloadBtn.setBackground(settingsButton.getBackground().getConstantState().newDrawable(ctx.getResources()));
-            }
+            GradientDrawable circleBg = new GradientDrawable();
+            circleBg.setShape(GradientDrawable.OVAL);
+            circleBg.setColor(0x66000000);
+            reloadBtn.setBackground(circleBg);
 
             reloadBtn.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -105,26 +121,16 @@ public final class TwitchReloadButton {
                 }
             });
 
-            if (parent instanceof LinearLayout) {
-                int index = parent.indexOfChild(settingsButton);
-                LinearLayout.LayoutParams srcLp = (LinearLayout.LayoutParams) settingsButton.getLayoutParams();
-                LinearLayout.LayoutParams lp = srcLp != null
-                        ? new LinearLayout.LayoutParams(srcLp)
-                        : new LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 40));
-                parent.addView(reloadBtn, Math.max(0, index), lp);
-            } else {
-                int w = settingsButton.getWidth() > 0 ? settingsButton.getWidth() : dp(ctx, 40);
-                int h = settingsButton.getHeight() > 0 ? settingsButton.getHeight() : dp(ctx, 40);
-                ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(w, h);
-                parent.addView(reloadBtn, lp);
-            }
+            ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(size, size);
+            overlay.addView(reloadBtn, lp);
+            reloadBtn.bringToFront();
 
-            syncState(settingsButton, reloadBtn, parent instanceof LinearLayout);
+            syncState(settingsButton, overlay, reloadBtn);
 
             final ViewTreeObserver.OnPreDrawListener syncListener = new ViewTreeObserver.OnPreDrawListener() {
                 @Override
                 public boolean onPreDraw() {
-                    syncState(settingsButton, reloadBtn, parent instanceof LinearLayout);
+                    syncState(settingsButton, overlay, reloadBtn);
                     return true;
                 }
             };
@@ -132,7 +138,7 @@ public final class TwitchReloadButton {
             settingsButton.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override
                 public void onViewAttachedToWindow(View v) {
-                    syncState(settingsButton, reloadBtn, parent instanceof LinearLayout);
+                    syncState(settingsButton, overlay, reloadBtn);
                 }
 
                 @Override
@@ -147,29 +153,78 @@ public final class TwitchReloadButton {
         }
     }
 
-    private static void syncState(View settingsButton, ImageView reloadBtn, boolean inLinearLayout) {
+    private static void syncState(View settingsButton, ViewGroup overlay, ImageView reloadBtn) {
         boolean enabled = TwitchSettings.isReloadButtonEnabled();
-        int desiredVis = enabled ? settingsButton.getVisibility() : View.GONE;
+        boolean controlsShown = settingsButton.isShown() && settingsButton.getVisibility() == View.VISIBLE;
+        int desiredVis = (enabled && controlsShown) ? View.VISIBLE : View.GONE;
         if (reloadBtn.getVisibility() != desiredVis) {
             reloadBtn.setVisibility(desiredVis);
         }
         reloadBtn.setAlpha(settingsButton.getAlpha());
+        if (desiredVis != View.VISIBLE) return;
 
-        if (!inLinearLayout && desiredVis == View.VISIBLE) {
-            int w = settingsButton.getWidth();
-            int h = settingsButton.getHeight();
-            if (w > 0 && h > 0) {
-                ViewGroup.LayoutParams lp = reloadBtn.getLayoutParams();
-                if (lp != null && (lp.width != w || lp.height != h)) {
-                    lp.width = w;
-                    lp.height = h;
-                    reloadBtn.setLayoutParams(lp);
+        int overlayW = overlay.getWidth();
+        int overlayH = overlay.getHeight();
+        int btnW = reloadBtn.getWidth() > 0 ? reloadBtn.getWidth() : dp(reloadBtn.getContext(), 36);
+        int btnH = reloadBtn.getHeight() > 0 ? reloadBtn.getHeight() : dp(reloadBtn.getContext(), 36);
+        if (overlayW <= 0 || overlayH <= 0) return;
+
+        Context ctx = reloadBtn.getContext();
+        int marginRight = dp(ctx, 12);
+        int marginBottom = dp(ctx, 12);
+        int gap = dp(ctx, 8);
+
+        // Place neatly above the bottom-right control row (e.g. fullscreen/rotate button)
+        // so it never overlaps existing bottom-right icons and stays clearly at bottom-right.
+        Rect bottomRightControl = findBottomRightControlRect(overlay, reloadBtn, overlayW, overlayH);
+        float targetX;
+        float targetY;
+        if (bottomRightControl != null) {
+            targetX = overlayW - btnW - marginRight;
+            targetY = bottomRightControl.top - btnH - gap;
+            if (targetY < dp(ctx, 48)) {
+                // In very short portrait overlays, place immediately to the left of the bottom-right button.
+                targetX = Math.max(marginRight, bottomRightControl.left - btnW - gap);
+                targetY = bottomRightControl.top + (bottomRightControl.height() - btnH) / 2f;
+            }
+        } else {
+            targetX = overlayW - btnW - marginRight;
+            targetY = overlayH - btnH - marginBottom;
+        }
+
+        reloadBtn.setX(targetX);
+        reloadBtn.setY(targetY);
+    }
+
+    private static Rect findBottomRightControlRect(ViewGroup overlay, View ignore, int overlayW, int overlayH) {
+        int[] overlayLoc = new int[2];
+        overlay.getLocationInWindow(overlayLoc);
+        Rect best = null;
+        return scanBottomRight(overlay, overlayLoc, ignore, overlayW, overlayH, best);
+    }
+
+    private static Rect scanBottomRight(ViewGroup group, int[] overlayLoc, View ignore, int overlayW, int overlayH, Rect best) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child == ignore || !child.isShown() || child.getWidth() <= 0 || child.getHeight() <= 0) continue;
+            if (child instanceof ImageView && child.isClickable()) {
+                int[] loc = new int[2];
+                child.getLocationInWindow(loc);
+                int left = loc[0] - overlayLoc[0];
+                int top = loc[1] - overlayLoc[1];
+                int right = left + child.getWidth();
+                int bottom = top + child.getHeight();
+                if (left >= overlayW * 0.65f && top >= overlayH * 0.55f) {
+                    Rect r = new Rect(left, top, right, bottom);
+                    if (best == null || r.right > best.right || (r.right == best.right && r.bottom > best.bottom)) {
+                        best = r;
+                    }
                 }
-                int gap = dp(reloadBtn.getContext(), 4);
-                reloadBtn.setX(settingsButton.getX() - w - gap);
-                reloadBtn.setY(settingsButton.getY());
+            } else if (child instanceof ViewGroup) {
+                best = scanBottomRight((ViewGroup) child, overlayLoc, ignore, overlayW, overlayH, best);
             }
         }
+        return best;
     }
 
     private static void triggerReload(View button) {
@@ -262,10 +317,8 @@ public final class TwitchReloadButton {
             arcPaint.setStrokeWidth(stroke);
 
             RectF oval = new RectF(cx - radius, cy - radius, cx + radius, cy + radius);
-            // Draw a 285-degree clockwise arc ending near top-right (-55 deg).
             canvas.drawArc(oval, 20f, 285f, false, arcPaint);
 
-            // Arrowhead at the end of the arc (angle = 305 deg = -55 deg).
             double rad = Math.toRadians(305.0);
             float tipX = cx + (float) (radius * Math.cos(rad));
             float tipY = cy + (float) (radius * Math.sin(rad));

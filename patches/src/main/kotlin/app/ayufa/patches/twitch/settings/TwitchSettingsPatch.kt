@@ -8,6 +8,7 @@ import app.ayufa.patches.twitch.shared.TWITCH_SETTINGS
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.resource.ResourceType
@@ -52,6 +53,15 @@ internal object ChatViewDelegateRoomStateFingerprint : Fingerprint(
         resourceLiteral(ResourceType.ID, "chat_message_input_view_container"),
         resourceLiteral(ResourceType.ID, "chat_header_container"),
         resourceLiteral(ResourceType.ID, "chat_main_content"),
+    ),
+)
+
+internal object ChatRestrictionLabelRoomStateFingerprint : Fingerprint(
+    returnType = "V",
+    filters = listOf(
+        resourceLiteral(ResourceType.STRING, "chat_input_label_login"),
+        methodCall(definingClass = "Landroid/content/Context;", name = "getString"),
+        resourceLiteral(ResourceType.STRING, "chat_input_label_emote"),
     ),
 )
 
@@ -134,13 +144,26 @@ val twitchSettingsPatch = bytecodePatch(
                 "${section.definingClass}->$helperName($composer)V",
         )
 
-        // Default built-in UX: show chat room-state notice (unique chat, slow mode, etc.)
-        // briefly on stream open, then smoothly slide it down into the chat input bar.
+        // Default built-in UX: show chat room-state notice (unique chat / 重複チャット禁止,
+        // slow mode, etc.) briefly on stream open, then smoothly slide it down into the chat input bar.
         ChatViewDelegateRoomStateFingerprint.method.addInstructions(
             0,
             """
                 invoke-static/range { p2 .. p2 }, $TWITCH_CHAT_ROOM_STATE->attach(Landroid/view/View;)V
             """,
         )
+
+        val restrictionMethod = ChatRestrictionLabelRoomStateFingerprint.method
+        val restrictionInsts = restrictionMethod.implementation!!.instructions.toList()
+        restrictionInsts.indices.filter { restrictionInsts[it].opcode == Opcode.RETURN_VOID }
+            .sortedDescending()
+            .forEach { retIndex ->
+                restrictionMethod.addInstructions(
+                    retIndex,
+                    """
+                        invoke-static/range { p0 .. p0 }, $TWITCH_CHAT_ROOM_STATE->onRestrictionRendered(Ljava/lang/Object;)V
+                    """,
+                )
+            }
     }
 }

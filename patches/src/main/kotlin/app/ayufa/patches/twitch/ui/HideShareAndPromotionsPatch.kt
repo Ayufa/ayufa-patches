@@ -33,7 +33,52 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
-// --- Share button fingerprints ---
+// --- Player button fingerprints (Share, Clip, Cast) ---
+
+internal object ClipButtonStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    strings = listOf("ClipButtonUiState(isClipButtonVisible=", ", isClippingEnabled="),
+)
+
+internal object CastButtonVisibilityFingerprint : Fingerprint(
+    definingClass = "Landroidx/mediarouter/app/MediaRouteButton;",
+    name = "setVisibility",
+    returnType = "V",
+    parameters = listOf("I"),
+)
+
+internal object CastButtonAttachedFingerprint : Fingerprint(
+    definingClass = "Landroidx/mediarouter/app/MediaRouteButton;",
+    name = "onAttachedToWindow",
+    returnType = "V",
+    parameters = emptyList(),
+)
+
+// --- Content label ("Intended for certain audiences") & mature warning fingerprints ---
+
+internal object MatureLabelAcknowledgedFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;"),
+    strings = listOf("override_mature_checks"),
+)
+
+internal object ContentLabelRenderFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ltv/twitch/android/core/mvp/viewdelegate/ViewDelegateState;"),
+    filters = listOf(
+        resourceLiteral(ResourceType.STRING, "ccl_disclosure_label"),
+        resourceLiteral(ResourceType.STRING, "ccl_disclosure_label_error"),
+    ),
+)
+
+internal object ContentLabelShowingFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    filters = listOf(string("MatureContent(matureContentTagNames=")),
+)
 
 internal object PlayerOverlayOptionsFingerprint : Fingerprint(
     name = "toString",
@@ -127,7 +172,7 @@ internal object TurboAppStartActionFingerprint : Fingerprint(
 @Suppress("unused")
 val hideShareAndPromotionsPatch = bytecodePatch(
     name = "Hide share and promotions",
-    description = "Hides the Share button and promotional upsells (Subscribe, Gift a Sub, Upgrade, and Turbo offers) on stream screens, with independent toggles in Ayufa Settings.",
+    description = "Hides the Share, Clip, and Cast buttons, content classification notices ('Intended for certain audiences'), and promotional upsells (Subscribe, Gift a Sub, Upgrade, Turbo) on stream screens, with independent toggles in Ayufa Settings.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_TWITCH)
@@ -145,7 +190,40 @@ val hideShareAndPromotionsPatch = bytecodePatch(
             "$TWITCH_STREAM_UI->isHideShareEnabled()Z",
         )
 
-        // 2. Stream promotions (Subscribe, Gift a Sub, Upgrade, Turbo / Try Ad-Free)
+        // 2. Clip button (live, VOD/clip, vertical theatre)
+        filterUiFlag(
+            ClipButtonStateFingerprint,
+            "ClipButtonUiState(isClipButtonVisible=",
+            "$TWITCH_STREAM_UI->clipButtonVisible(Z)Z",
+        )
+        filterUiFlag(
+            PlayerOverlayOptionsFingerprint,
+            ", isClipOptionVisible=",
+            "$TWITCH_STREAM_UI->clipButtonVisible(Z)Z",
+        )
+
+        // 3. Cast button (AndroidX MediaRouteButton)
+        CastButtonVisibilityFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static/range { p1 .. p1 }, $TWITCH_STREAM_UI->castVisibility(I)I
+                move-result p1
+            """,
+        )
+        CastButtonAttachedFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static/range { p0 .. p0 }, $TWITCH_STREAM_UI->hideCastButton(Landroid/view/View;)V
+            """,
+        )
+
+        // 4. Content classification label ("Intended for certain audiences") & mature warning
+        hideContentLabel()
+        MatureLabelAcknowledgedFingerprint.method.addReturnTrueIfEnabled(
+            "$TWITCH_STREAM_UI->isHideContentLabelEnabled()Z",
+        )
+
+        // 5. Stream promotions (Subscribe, Gift a Sub, Upgrade, Turbo / Try Ad-Free)
         hideNativeSubscribeButtons()
         hideChatHeaderPromotions()
         hideStreamInfoPromotions()
@@ -160,6 +238,54 @@ val hideShareAndPromotionsPatch = bytecodePatch(
         )
         hideTurboStartDialog()
     }
+}
+
+private fun MutableMethod.addReturnTrueIfEnabled(predicateMethod: String) {
+    if (localRegisterCount < 1) {
+        throw PatchException("Twitch: method ${definingClass}->$name has no local register")
+    }
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static {}, $predicateMethod
+            move-result v0
+            if-eqz v0, :ayufa_continue_bool
+            const/4 v0, 0x1
+            return v0
+        """,
+        ExternalLabel("ayufa_continue_bool", getInstruction(0)),
+    )
+}
+
+private fun BytecodePatchContext.hideContentLabel() {
+    val render = ContentLabelRenderFingerprint.method
+    val showing = ContentLabelShowingFingerprint.method.definingClass
+    var type = classDefBy(render.definingClass)
+    while (type.type != "Ltv/twitch/android/core/mvp/viewdelegate/BaseViewDelegate;") {
+        type = classDefByOrNull(type.superclass ?: "")
+            ?: throw PatchException("Twitch: content label delegate does not extend BaseViewDelegate")
+    }
+    val viewField = type.fields.singleOrNull {
+        !AccessFlags.STATIC.isSet(it.accessFlags) && it.type == "Landroid/view/View;"
+    } ?: throw PatchException("Twitch: BaseViewDelegate has no unique View field")
+    if (render.localRegisterCount < 1) {
+        throw PatchException("Twitch: content label render has no local register")
+    }
+    render.addInstructionsWithLabels(
+        0,
+        """
+            move-object/from16 v0, p1
+            instance-of v0, v0, $showing
+            if-eqz v0, :ayufa_show_ccl
+            move-object/from16 v0, p0
+            iget-object v0, v0, ${viewField.definingClass}->${viewField.name}:${viewField.type}
+            invoke-static { v0 }, $TWITCH_STREAM_UI->hideContentLabel(Landroid/view/View;)Z
+            move-result v0
+            if-eqz v0, :ayufa_show_ccl
+            return-void
+        """,
+        ExternalLabel("ayufa_show_ccl", render.getInstruction(0)),
+    )
 }
 
 private fun MutableMethod.addEarlyReturnIfEnabled(predicateMethod: String) {

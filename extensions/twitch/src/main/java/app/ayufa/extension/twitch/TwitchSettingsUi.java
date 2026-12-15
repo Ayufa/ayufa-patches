@@ -340,6 +340,18 @@ public final class TwitchSettingsUi {
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_SHARE_DESC), TwitchSettings.isHideShareButtonEnabled(),
                 prefToggle(TwitchSettings.KEY_HIDE_SHARE_BUTTON)));
         uiCard.addView(cardDivider(ctx));
+        uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CLIP),
+                TwitchI18n.t(TwitchI18n.OPT_HIDE_CLIP_DESC), TwitchSettings.isHideClipButtonEnabled(),
+                prefToggle(TwitchSettings.KEY_HIDE_CLIP_BUTTON)));
+        uiCard.addView(cardDivider(ctx));
+        uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CAST),
+                TwitchI18n.t(TwitchI18n.OPT_HIDE_CAST_DESC), TwitchSettings.isHideCastButtonEnabled(),
+                prefToggle(TwitchSettings.KEY_HIDE_CAST_BUTTON)));
+        uiCard.addView(cardDivider(ctx));
+        uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CONTENT_LABEL),
+                TwitchI18n.t(TwitchI18n.OPT_HIDE_CONTENT_LABEL_DESC), TwitchSettings.isHideContentLabelEnabled(),
+                prefToggle(TwitchSettings.KEY_HIDE_CONTENT_LABEL)));
+        uiCard.addView(cardDivider(ctx));
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS_DESC), TwitchSettings.isHidePromotionsEnabled(),
                 prefToggle(TwitchSettings.KEY_HIDE_PROMOTIONS)));

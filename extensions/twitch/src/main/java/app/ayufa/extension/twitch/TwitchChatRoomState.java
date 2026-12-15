@@ -13,12 +13,15 @@ import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.TextView;
 
+import java.lang.reflect.Field;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Default built-in behavior: when opening a live stream, the chat room-state strip
- * (e.g. Unique Chat / 重複不可, Slow Mode / スローモード, Followers-Only / フォロワー限定,
- * Emote-Only / エモート限定) is shown briefly and then smoothly slides down behind/into
+ * (e.g. Unique Chat / 重複チャット禁止, Slow Mode / スローモード, Followers-Only / フォロワー限定,
+ * Emote-Only / エモート限定) is shown briefly and then smoothly slides down into/behind
  * the chat input bar so it no longer occupies space permanently.
  */
 @SuppressWarnings("unused")
@@ -27,8 +30,8 @@ public final class TwitchChatRoomState {
     private static final long SLIDE_DURATION_MS = 380L;
 
     private static final String[] ID_KEYWORDS = {
-            "chat_mode", "room_mode", "chat_restriction", "room_state", "chat_state",
-            "input_notice", "notice_banner", "slow_mode", "unique_chat", "r9k"
+            "chat_mode", "room_mode", "chat_restriction", "restriction", "room_state",
+            "chat_state", "input_notice", "notice_banner", "slow_mode", "unique_chat", "r9k"
     };
 
     private static final String[] TEXT_KEYWORDS = {
@@ -39,16 +42,44 @@ public final class TwitchChatRoomState {
             "chat mode", "only chat"
     };
 
+    private static final String[] BLOCKING_KEYWORDS = {
+            "ログイン", "log in", "login", "sign in", "ban", "ブロック", "タイムアウト", "timeout"
+    };
+
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final Map<View, BannerController> CONTROLLERS = new WeakHashMap<View, BannerController>();
 
     private TwitchChatRoomState() {
     }
 
-    /** Injection point: called at the end of Twitch's native chat view delegate constructor. */
+    /**
+     * Injection point 1: called at the end of Twitch's chat restriction label renderer
+     * (ChatRestrictionLabelRoomStateFingerprint). Directly receives the delegate or view
+     * that renders "重複チャット禁止", slow mode, emote-only, etc. above the chat input.
+     */
+    public static void onRestrictionRendered(final Object host) {
+        if (host == null) return;
+        try {
+            final View banner = resolveRestrictionView(host);
+            if (banner == null) return;
+            MAIN.post(new Runnable() {
+                @Override
+                public void run() {
+                    handleBanner(banner);
+                }
+            });
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Injection point 2: called in Twitch's native chat view delegate constructor as a fallback
+     * watcher for any room-state strip inside or above chat_message_input_view_container.
+     */
     public static void attach(View root) {
         if (root == null) return;
         try {
-            Watcher watcher = new Watcher(root);
+            RootWatcher watcher = new RootWatcher(root);
             root.addOnAttachStateChangeListener(watcher);
             if (root.isAttachedToWindow()) {
                 watcher.onViewAttachedToWindow(root);
@@ -57,13 +88,83 @@ public final class TwitchChatRoomState {
         }
     }
 
-    private static View findByName(View root, String name) {
-        try {
-            int id = root.getResources().getIdentifier(name, "id", root.getContext().getPackageName());
-            return id == 0 ? null : root.findViewById(id);
-        } catch (Throwable ignored) {
-            return null;
+    private static View resolveRestrictionView(Object host) {
+        if (host instanceof View) {
+            return pickStripView((View) host);
         }
+        View candidate = null;
+        Class<?> cls = host.getClass();
+        while (cls != null && cls != Object.class) {
+            for (Field f : cls.getDeclaredFields()) {
+                if (View.class.isAssignableFrom(f.getType())) {
+                    try {
+                        f.setAccessible(true);
+                        Object v = f.get(host);
+                        if (v instanceof View) {
+                            View view = (View) v;
+                            if (!containsEditText(view)) {
+                                String t = collectText(view);
+                                if (!t.isEmpty()) {
+                                    return pickStripView(view);
+                                }
+                                if (candidate == null) candidate = view;
+                            }
+                        }
+                    } catch (Throwable ignored) {
+                    }
+                }
+            }
+            cls = cls.getSuperclass();
+        }
+        return candidate != null ? pickStripView(candidate) : null;
+    }
+
+    private static View pickStripView(View view) {
+        if (view == null) return null;
+        float density = view.getResources().getDisplayMetrics().density;
+        int maxStripHeight = Math.round(96 * density);
+        View best = view;
+        ViewParent p = view.getParent();
+        int depth = 0;
+        while (p instanceof ViewGroup && depth < 3) {
+            ViewGroup g = (ViewGroup) p;
+            if (containsEditText(g) || isScrollableList(g)) break;
+            int h = g.getHeight();
+            if (h > 0 && h <= maxStripHeight && g.getChildCount() <= 3) {
+                best = g;
+                p = g.getParent();
+                depth++;
+            } else {
+                break;
+            }
+        }
+        return best;
+    }
+
+    private static void handleBanner(View banner) {
+        if (banner == null || containsEditText(banner)) return;
+        String text = collectText(banner);
+        if (text.isEmpty() || isBlockingPrompt(text)) return;
+
+        BannerController controller;
+        synchronized (CONTROLLERS) {
+            controller = CONTROLLERS.get(banner);
+            if (controller == null) {
+                controller = new BannerController(banner);
+                CONTROLLERS.put(banner, controller);
+                banner.addOnAttachStateChangeListener(controller);
+            }
+        }
+        controller.onTextVisible(text);
+    }
+
+    private static boolean isBlockingPrompt(String text) {
+        if (text == null) return false;
+        String lower = text.toLowerCase(Locale.ROOT);
+        for (String kw : BLOCKING_KEYWORDS) {
+            if (lower.contains(kw)) return true;
+        }
+        return false;
     }
 
     private static boolean containsEditText(View v) {
@@ -77,13 +178,16 @@ public final class TwitchChatRoomState {
         return false;
     }
 
-    private static boolean isInside(View candidate, View ancestor) {
-        if (candidate == null || ancestor == null) return false;
-        View cur = candidate;
-        while (cur != null) {
-            if (cur == ancestor) return true;
-            ViewParent p = cur.getParent();
-            cur = p instanceof View ? (View) p : null;
+    private static boolean isScrollableList(View v) {
+        String cls = v.getClass().getName();
+        return cls.contains("RecyclerView") || cls.contains("ListView");
+    }
+
+    private static boolean isInsideScrollableList(View v, View root) {
+        ViewParent p = v.getParent();
+        while (p instanceof View && p != root) {
+            if (isScrollableList((View) p)) return true;
+            p = p.getParent();
         }
         return false;
     }
@@ -110,6 +214,7 @@ public final class TwitchChatRoomState {
 
     private static boolean looksLikeRoomStateText(String text) {
         if (text == null || text.isEmpty() || text.length() > 160) return false;
+        if (isBlockingPrompt(text)) return false;
         String lower = text.toLowerCase(Locale.ROOT);
         for (String kw : TEXT_KEYWORDS) {
             if (lower.contains(kw)) return true;
@@ -132,98 +237,31 @@ public final class TwitchChatRoomState {
         return false;
     }
 
-    private static View findRoomStateBanner(View root, View header, View input) {
-        if (root == null) return null;
-        float density = root.getResources().getDisplayMetrics().density;
-        int maxStripHeight = Math.round(96 * density);
-
-        // Pass 1: find by resource ID keyword (excluding header & EditText containers).
-        View byId = searchById(root, root, header, input);
-        if (byId != null && !containsEditText(byId)) {
-            String text = collectText(byId);
-            if (!text.isEmpty()) return byId;
+    private static View findByName(View root, String name) {
+        try {
+            int id = root.getResources().getIdentifier(name, "id", root.getContext().getPackageName());
+            return id == 0 ? null : root.findViewById(id);
+        } catch (Throwable ignored) {
+            return null;
         }
-
-        // Pass 2: find a compact TextView near the bottom of chat whose text describes room modes.
-        View byText = searchByText(root, root, header, input, maxStripHeight);
-        if (byText != null) {
-            return climbToStripContainer(byText, root, header, input, maxStripHeight);
-        }
-        return null;
     }
 
-    private static View searchById(View cur, View root, View header, View input) {
-        if (cur == null || cur == header) return null;
-        if (cur != root && cur != input && looksLikeRoomStateId(cur) && !containsEditText(cur)) {
-            return cur;
-        }
-        if (cur instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) cur;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                View found = searchById(g.getChildAt(i), root, header, input);
-                if (found != null) return found;
+    private static View findSiblingInputRow(View banner) {
+        ViewParent p = banner.getParent();
+        if (!(p instanceof ViewGroup)) return null;
+        ViewGroup parent = (ViewGroup) p;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            View child = parent.getChildAt(i);
+            if (child != banner && containsEditText(child)) {
+                return child;
             }
         }
         return null;
     }
 
-    private static View searchByText(View cur, View root, View header, View input, int maxStripHeight) {
-        if (cur == null || cur == header || !cur.isShown()) return null;
-        if (cur instanceof TextView && !(cur instanceof EditText)) {
-            // Skip messages inside a vertically scrollable list (RecyclerView / chat messages).
-            if (!isInsideScrollableList(cur, root)) {
-                CharSequence cs = ((TextView) cur).getText();
-                if (cs != null && looksLikeRoomStateText(cs.toString().trim())) {
-                    int h = cur.getHeight();
-                    if (h > 0 && h <= maxStripHeight) {
-                        return cur;
-                    }
-                }
-            }
-        }
-        if (cur instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) cur;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                View found = searchByText(g.getChildAt(i), root, header, input, maxStripHeight);
-                if (found != null) return found;
-            }
-        }
-        return null;
-    }
-
-    private static boolean isInsideScrollableList(View v, View root) {
-        ViewParent p = v.getParent();
-        while (p instanceof View && p != root) {
-            View pv = (View) p;
-            String cls = pv.getClass().getName();
-            if (cls.contains("RecyclerView") || cls.contains("ListView")) return true;
-            p = pv.getParent();
-        }
-        return false;
-    }
-
-    private static View climbToStripContainer(View leaf, View root, View header, View input, int maxStripHeight) {
-        View best = leaf;
-        ViewParent p = leaf.getParent();
-        while (p instanceof ViewGroup && p != root && p != input && p != header) {
-            ViewGroup group = (ViewGroup) p;
-            if (containsEditText(group)) break;
-            int h = group.getHeight();
-            if (h > 0 && h <= maxStripHeight) {
-                best = group;
-                p = group.getParent();
-            } else {
-                break;
-            }
-        }
-        return best;
-    }
-
-    private static final class Watcher implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalLayoutListener {
-        private final View root;
-        private ViewTreeObserver observed;
-        private View activeBanner;
-        private String lastSignature = "";
+    private static final class BannerController implements View.OnAttachStateChangeListener {
+        private final View banner;
+        private String lastText = "";
         private int originalLayoutHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
         private boolean tucked = false;
         private boolean animating = false;
@@ -236,57 +274,37 @@ public final class TwitchChatRoomState {
             }
         };
 
-        Watcher(View root) {
-            this.root = root;
+        BannerController(View banner) {
+            this.banner = banner;
         }
 
-        @Override
-        public void onViewAttachedToWindow(View v) {
-            resetForNewStream();
-            ViewTreeObserver vto = root.getViewTreeObserver();
-            if (observed != vto) {
-                detachObserver();
-                observed = vto;
-                vto.addOnGlobalLayoutListener(this);
+        void onTextVisible(String text) {
+            if (text == null || text.isEmpty()) return;
+            if (animating) return;
+
+            if (tucked && text.equals(lastText)) {
+                // Keep collapsed if Twitch re-renders the same room state.
+                ViewGroup.LayoutParams lp = banner.getLayoutParams();
+                if (lp != null && lp.height != 0) {
+                    lp.height = 0;
+                    banner.setLayoutParams(lp);
+                }
+                banner.setAlpha(0f);
+                return;
             }
-            onGlobalLayout();
-        }
 
-        @Override
-        public void onViewDetachedFromWindow(View v) {
-            MAIN.removeCallbacks(tuckRunnable);
-            cancelAnimation();
-            detachObserver();
-        }
-
-        private void detachObserver() {
-            if (observed != null && observed.isAlive()) {
-                observed.removeOnGlobalLayoutListener(this);
+            if (!text.equals(lastText)) {
+                lastText = text;
+                tucked = false;
+                restoreBanner();
+                MAIN.removeCallbacks(tuckRunnable);
+                MAIN.postDelayed(tuckRunnable, SHOW_DURATION_MS);
             }
-            observed = null;
         }
 
-        private void cancelAnimation() {
-            if (currentAnimator != null) {
-                currentAnimator.cancel();
-                currentAnimator = null;
-            }
-            animating = false;
-        }
-
-        private void resetForNewStream() {
-            MAIN.removeCallbacks(tuckRunnable);
-            cancelAnimation();
-            if (activeBanner != null) {
-                restoreBanner(activeBanner);
-            }
-            activeBanner = null;
-            lastSignature = "";
-            tucked = false;
-        }
-
-        private void restoreBanner(View banner) {
+        private void restoreBanner() {
             try {
+                cancelAnimation();
                 banner.setTranslationY(0f);
                 banner.setAlpha(1f);
                 ViewGroup.LayoutParams lp = banner.getLayoutParams();
@@ -298,75 +316,33 @@ public final class TwitchChatRoomState {
             }
         }
 
-        @Override
-        public void onGlobalLayout() {
-            try {
-                View header = findByName(root, "chat_header_container");
-                View input = findByName(root, "chat_message_input_view_container");
-
-                // Keep the tucked banner collapsed if Twitch re-lays out the same room state.
-                if (tucked && activeBanner != null && !animating) {
-                    String currentText = collectText(activeBanner);
-                    if (currentText.isEmpty()) {
-                        // Room mode was cleared by the streamer; reset so a future mode shows again.
-                        restoreBanner(activeBanner);
-                        tucked = false;
-                        lastSignature = "";
-                        return;
-                    }
-                    if (currentText.equals(lastSignature)) {
-                        ViewGroup.LayoutParams lp = activeBanner.getLayoutParams();
-                        if (lp != null && lp.height != 0) {
-                            lp.height = 0;
-                            activeBanner.setLayoutParams(lp);
-                        }
-                        return;
-                    }
-                    // Room state text changed (e.g. switched channel or mode changed): show briefly again.
-                    restoreBanner(activeBanner);
-                    tucked = false;
-                }
-
-                if (animating) return;
-
-                View banner = findRoomStateBanner(root, header, input);
-                if (banner == null || banner.getVisibility() != View.VISIBLE || banner.getHeight() <= 0) {
-                    return;
-                }
-
-                String text = collectText(banner);
-                if (text.isEmpty()) return;
-
-                if (banner != activeBanner || !text.equals(lastSignature)) {
-                    activeBanner = banner;
-                    lastSignature = text;
-                    tucked = false;
-                    ViewGroup.LayoutParams lp = banner.getLayoutParams();
-                    if (lp != null && lp.height != 0) {
-                        originalLayoutHeight = lp.height;
-                    }
-                    banner.setTranslationY(0f);
-                    banner.setAlpha(1f);
-                    MAIN.removeCallbacks(tuckRunnable);
-                    MAIN.postDelayed(tuckRunnable, SHOW_DURATION_MS);
-                }
-            } catch (Throwable ignored) {
+        private void cancelAnimation() {
+            if (currentAnimator != null) {
+                currentAnimator.cancel();
+                currentAnimator = null;
             }
+            animating = false;
         }
 
         private void tuckIntoChatInput() {
-            final View banner = activeBanner;
-            if (banner == null || !banner.isAttachedToWindow() || tucked || animating) return;
+            if (!banner.isAttachedToWindow() || tucked || animating) return;
             final int startHeight = banner.getHeight();
-            if (startHeight <= 0) return;
+            if (startHeight <= 0) {
+                // Retry briefly if not measured yet.
+                MAIN.postDelayed(tuckRunnable, 300L);
+                return;
+            }
 
             try {
-                // Raise the chat input container slightly so the banner visually slides behind/into it.
-                View input = findByName(root, "chat_message_input_view_container");
-                if (input != null && input != banner && !isInside(banner, input)) {
-                    if (input.getTranslationZ() <= banner.getTranslationZ()) {
-                        input.setTranslationZ(banner.getTranslationZ() + 4f);
-                    }
+                ViewGroup.LayoutParams existing = banner.getLayoutParams();
+                if (existing != null && existing.height != 0) {
+                    originalLayoutHeight = existing.height;
+                }
+
+                // Elevate the sibling EditText row so the banner visually slides behind/into it.
+                View inputRow = findSiblingInputRow(banner);
+                if (inputRow != null && inputRow.getTranslationZ() <= banner.getTranslationZ()) {
+                    inputRow.setTranslationZ(banner.getTranslationZ() + 4f);
                 }
 
                 animating = true;
@@ -410,6 +386,92 @@ public final class TwitchChatRoomState {
             } catch (Throwable ignored) {
                 animating = false;
             }
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View v) {
+            // New stream opened: reset so the room state shows briefly again.
+            MAIN.removeCallbacks(tuckRunnable);
+            restoreBanner();
+            tucked = false;
+            lastText = "";
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View v) {
+            MAIN.removeCallbacks(tuckRunnable);
+            cancelAnimation();
+        }
+    }
+
+    private static final class RootWatcher implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalLayoutListener {
+        private final View root;
+        private ViewTreeObserver observed;
+
+        RootWatcher(View root) {
+            this.root = root;
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View v) {
+            ViewTreeObserver vto = root.getViewTreeObserver();
+            if (observed != vto) {
+                detachObserver();
+                observed = vto;
+                vto.addOnGlobalLayoutListener(this);
+            }
+            onGlobalLayout();
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View v) {
+            detachObserver();
+        }
+
+        private void detachObserver() {
+            if (observed != null && observed.isAlive()) {
+                observed.removeOnGlobalLayoutListener(this);
+            }
+            observed = null;
+        }
+
+        @Override
+        public void onGlobalLayout() {
+            try {
+                View header = findByName(root, "chat_header_container");
+                float density = root.getResources().getDisplayMetrics().density;
+                int maxStripHeight = Math.round(96 * density);
+                View found = searchBanner(root, root, header, maxStripHeight);
+                if (found != null) {
+                    handleBanner(pickStripView(found));
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
+        private static View searchBanner(View cur, View root, View header, int maxStripHeight) {
+            if (cur == null || cur == header || !cur.isShown()) return null;
+            if (cur != root && !containsEditText(cur)) {
+                if (looksLikeRoomStateId(cur)) {
+                    String t = collectText(cur);
+                    if (!t.isEmpty() && !isBlockingPrompt(t)) return cur;
+                }
+                if (cur instanceof TextView && !isInsideScrollableList(cur, root)) {
+                    CharSequence cs = ((TextView) cur).getText();
+                    if (cs != null && looksLikeRoomStateText(cs.toString().trim())) {
+                        int h = cur.getHeight();
+                        if (h > 0 && h <= maxStripHeight) return cur;
+                    }
+                }
+            }
+            if (cur instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) cur;
+                for (int i = 0; i < g.getChildCount(); i++) {
+                    View f = searchBanner(g.getChildAt(i), root, header, maxStripHeight);
+                    if (f != null) return f;
+                }
+            }
+            return null;
         }
     }
 }
