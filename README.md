@@ -81,7 +81,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v2.0.0](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;107 patches total
+> **[v2.1.0-dev.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.1.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;110 patches total
 <details>
 <summary>📦 Simeji&nbsp;&nbsp;•&nbsp;&nbsp;14 patches</summary>
 <br>
@@ -227,12 +227,12 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Block display & client ads](#block-display-client-ads) | ディスプレイ広告・フィード広告・音声広告・トラッカーおよびネイティブプレイヤーのクライアント広告要求をブロックします。 |  |
 | [Block update prompts](#block-update-prompts) | 任意および必須のアプリ更新通知ダイアログを非表示にします。 |  |
 | [Chat timestamps](#chat-timestamps) | ライブチャットの各メッセージの前に送信時刻を表示します。 |  |
+| [Hide share and promotions](#hide-share-and-promotions) | Hides the Share button and promotional upsells (Subscribe, Gift a Sub, Upgrade, and Turbo offers) on stream screens, with independent toggles in Ayufa Settings. |  |
+| [Hold for 2x speed](#hold-for-2x-speed) | Plays archived videos (VODs) and clips at 2x speed while holding a finger on the player, restoring the original speed on release. |  |
 | [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残し、チャット一括消去（CLEARCHAT）後も履歴を保持します。 |  |
 | [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |
+| [Show reload stream button](#show-reload-stream-button) | Adds a visible reload button beside the player's settings gear to refresh live streams and VODs with one tap. |  |
 | [Startup tab](#startup-tab) | Twitch 起動時に最初に開く画面（ホーム／ブラウズ／フォロー中／アクティビティ）をパッチオプションおよびアプリ内設定から選択できます。 | • Startup Tab |
-| [Hide share and promotions](#hide-share-and-promotions) | 配信画面の共有ボタンおよびプロモーション表示（サブスク・ギフト・アップグレード・Turbo 案内など）を非表示にします。Ayufa設定から個別にオン／オフできます。 | |
-| [Hold for 2x speed](#hold-for-2x-speed) | アーカイブ動画（VOD）やクリップを長押ししている間だけ 2 倍速で再生し、指を離すと元の再生速度に戻します（ライブ配信はそのまま）。 | |
-| [Show reload stream button](#show-reload-stream-button) | プレイヤーの設定アイコンの横にリロードボタンを表示し、ワンタップで配信・VOD を再読み込みできるようにします。 | |
 | [Turbo playlist proxy](#turbo-playlist-proxy) | アプリ内で広告を遮断するのではなく、VideoAdBlockForTwitch 方式のプロキシサーバー経由で広告なしのライブ HLS プレイリストを取得します。映像本体は Twitch CDN から直接配信され、/health 監視と障害時の自動フォールバックを備えています。 | • Turbo Proxy Server URL |
 
 </details>

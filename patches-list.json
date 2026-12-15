@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "2.0.0",
+  "version": "2.1.0-dev.1",
   "patches": [
     {
       "name": "AIアシスタントのアイコンを非表示",
@@ -1840,6 +1840,64 @@
       "options": []
     },
     {
+      "name": "Hide share and promotions",
+      "description": "Hides the Share button and promotional upsells (Subscribe, Gift a Sub, Upgrade, and Turbo offers) on stream screens, with independent toggles in Ayufa Settings.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "tv.twitch.android.app",
+          "name": "Twitch",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#9146FF",
+          "signatures": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "32.4.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hold for 2x speed",
+      "description": "Plays archived videos (VODs) and clips at 2x speed while holding a finger on the player, restoring the original speed on release.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "tv.twitch.android.app",
+          "name": "Twitch",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#9146FF",
+          "signatures": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "32.4.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hook Package Manager",
       "description": "Hooks the Package Manager to bypass integrity checks.",
       "default": true,
@@ -2554,6 +2612,35 @@
           "targets": [
             {
               "version": "26.10.1",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Show reload stream button",
+      "description": "Adds a visible reload button beside the player's settings gear to refresh live streams and VODs with one tap.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "tv.twitch.android.app",
+          "name": "Twitch",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#9146FF",
+          "signatures": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "32.4.0",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,

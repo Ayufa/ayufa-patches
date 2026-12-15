@@ -1,3 +1,9 @@
+## [2.1.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v2.0.0...v2.1.0-dev.1) (2026-12-15)
+
+### ✨ New Features
+
+* **twitch:** add VOD hold-2x speed, reload button, hide share/promotions patches and auto-tucking chat room state ([0ff0ceb](https://github.com/Ayufa/ayufa-patches/commit/0ff0ceb40dccd4d31a957228b42807d265e37c13))
+
 ## [2.0.0](https://github.com/Ayufa/ayufa-patches/compare/v1.8.2...v2.0.0) (2026-12-14)
 
 ### 🎉 New App Added
