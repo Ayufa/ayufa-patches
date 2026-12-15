@@ -1,3 +1,9 @@
+## [2.1.0-dev.4](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.3...v2.1.0-dev.4) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **twitch:** restore initial room-state visibility, suppress player tap tooltip, and hide Get Bits & gift leaderboards ([bfab25f](https://github.com/Ayufa/ayufa-patches/commit/bfab25facaf00b83e38ae9d1340e60f7be0d5f73))
+
 ## [2.1.0-dev.3](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.2...v2.1.0-dev.3) (2026-12-15)
 
 ### 🐛 Bug Fixes
