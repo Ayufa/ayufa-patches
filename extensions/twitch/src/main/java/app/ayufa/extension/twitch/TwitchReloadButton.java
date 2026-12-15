@@ -188,6 +188,12 @@ public final class TwitchReloadButton {
         reloadBtn.setAlpha(settingsButton.getAlpha());
         if (controlsShown) {
             TwitchStreamUi.dismissChatModeTooltips(overlay);
+            overlay.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    TwitchStreamUi.dismissChatModeTooltips(overlay);
+                }
+            }, 150L);
         }
         if (desiredVis != View.VISIBLE) return;
 

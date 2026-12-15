@@ -140,17 +140,13 @@ public final class TwitchStreamUi {
 
     /**
      * Dismisses Twitch's floating "Customize chat mode switching and chat display in Settings"
-     * tooltip bubble (whether rendered inside the activity window or as a separate PopupWindow).
+     * tooltip bubble without ever touching player control buttons (such as settings_button).
      */
     public static void dismissChatModeTooltips(View anchor) {
         try {
-            if (anchor != null) {
-                View root = anchor.getRootView();
-                if (root != null) {
-                    hideTooltipInTree(root, root);
-                }
-            }
-            // Also scan separate PopupWindow / Balloon roots via WindowManagerGlobal.
+            View activityDecor = anchor != null ? anchor.getRootView() : null;
+
+            // 1. Check separate PopupWindow / Balloon windows via WindowManagerGlobal.
             Class<?> wmgClass = Class.forName("android.view.WindowManagerGlobal");
             Method getInstance = wmgClass.getMethod("getInstance");
             Object wmg = getInstance.invoke(null);
@@ -164,18 +160,20 @@ public final class TwitchStreamUi {
                         Object item = views.get(i);
                         if (item instanceof View) {
                             View winRoot = (View) item;
-                            if (winRoot.getVisibility() == View.VISIBLE && containsTooltipText(winRoot)) {
-                                String cls = winRoot.getClass().getName();
-                                if (cls.contains("Popup") || cls.contains("Balloon") || cls.contains("Tooltip")) {
-                                    winRoot.setVisibility(View.GONE);
-                                    winRoot.setAlpha(0f);
-                                } else {
-                                    hideTooltipInTree(winRoot, winRoot);
-                                }
+                            if (winRoot != activityDecor && winRoot.getVisibility() == View.VISIBLE
+                                    && containsTooltipText(winRoot)) {
+                                winRoot.setVisibility(View.GONE);
+                                winRoot.setAlpha(0f);
                             }
                         }
                     }
                 }
+            }
+
+            // 2. Check inside the activity window, strictly refusing to hide any container
+            //    that holds clickable ImageViews (so settings_button and player controls are never touched).
+            if (activityDecor != null) {
+                hideTooltipSafelyInTree(activityDecor, activityDecor);
             }
         } catch (Throwable ignored) {
         }
@@ -203,22 +201,33 @@ public final class TwitchStreamUi {
         return false;
     }
 
-    private static void hideTooltipInTree(View cur, View root) {
+    private static boolean containsClickableIcon(View v) {
+        if (v instanceof android.widget.ImageView && v.isClickable()) return true;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                if (containsClickableIcon(g.getChildAt(i))) return true;
+            }
+        }
+        return false;
+    }
+
+    private static void hideTooltipSafelyInTree(View cur, View root) {
         if (cur == null || cur.getVisibility() != View.VISIBLE) return;
         if (cur instanceof TextView && !(cur instanceof EditText)) {
             if (matchesTooltipText(((TextView) cur).getText())) {
                 View target = cur;
                 ViewParent p = cur.getParent();
                 int depth = 0;
-                while (p instanceof ViewGroup && p != root && depth < 4) {
+                while (p instanceof ViewGroup && p != root && depth < 3) {
                     ViewGroup g = (ViewGroup) p;
-                    if (g.getChildCount() <= 4) {
-                        target = g;
-                        p = g.getParent();
-                        depth++;
-                    } else {
+                    // Never climb into any container that holds player control icons (settings, mute, etc.).
+                    if (containsClickableIcon(g) || g.getChildCount() > 3) {
                         break;
                     }
+                    target = g;
+                    p = g.getParent();
+                    depth++;
                 }
                 target.setVisibility(View.GONE);
                 target.setAlpha(0f);
@@ -228,7 +237,7 @@ public final class TwitchStreamUi {
         if (cur instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) cur;
             for (int i = 0; i < g.getChildCount(); i++) {
-                hideTooltipInTree(g.getChildAt(i), root);
+                hideTooltipSafelyInTree(g.getChildAt(i), root);
             }
         }
     }
