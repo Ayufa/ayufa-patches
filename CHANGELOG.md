@@ -1,3 +1,9 @@
+## [2.1.0-dev.6](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.5...v2.1.0-dev.6) (2026-12-15)
+
+### 🐛 Bug Fixes
+
+* **twitch:** never hide settings gear when dismissing chat-mode tooltip and recheck popup after tap ([ef06750](https://github.com/Ayufa/ayufa-patches/commit/ef067501091e3be7d040475694cdc5250a2c806b))
+
 ## [2.1.0-dev.5](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.4...v2.1.0-dev.5) (2026-12-15)
 
 ### 🐛 Bug Fixes

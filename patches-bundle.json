@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T15:01:30",
-  "description": "## [2.1.0-dev.5](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.4...v2.1.0-dev.5) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* **twitch:** dismiss chat-mode settings tooltip, collapse empty chat header band, and reset room-state banner per stream ([14249e4](https://github.com/Ayufa/ayufa-patches/commit/14249e4835deca2010a5c4481d1a4e835800a92a))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v2.1.0-dev.5/patches-2.1.0-dev.5.mpp",
+  "created_at": "2026-12-15T15:34:22",
+  "description": "## [2.1.0-dev.6](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.5...v2.1.0-dev.6) (2026-12-15)\n\n### 🐛 Bug Fixes\n\n* **twitch:** never hide settings gear when dismissing chat-mode tooltip and recheck popup after tap ([ef06750](https://github.com/Ayufa/ayufa-patches/commit/ef067501091e3be7d040475694cdc5250a2c806b))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v2.1.0-dev.6/patches-2.1.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "2.1.0-dev.5"
+  "version": "2.1.0-dev.6"
 }
