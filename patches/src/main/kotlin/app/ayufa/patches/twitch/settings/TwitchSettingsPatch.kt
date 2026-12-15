@@ -1,7 +1,6 @@
 package app.ayufa.patches.twitch.settings
 
 import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
-import app.ayufa.patches.twitch.shared.TWITCH_CHAT_ROOM_STATE
 import app.ayufa.patches.twitch.shared.TWITCH_EXTENSION
 import app.ayufa.patches.twitch.shared.TWITCH_I18N
 import app.ayufa.patches.twitch.shared.TWITCH_SETTINGS
@@ -42,17 +41,6 @@ internal object SettingsAboutSectionFingerprint : Fingerprint(
         resourceLiteral(ResourceType.STRING, "privacy_notice"),
     ),
     custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) },
-)
-
-internal object ChatViewDelegateRoomStateFingerprint : Fingerprint(
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.CONSTRUCTOR),
-    returnType = "V",
-    parameters = listOf("L", "Landroid/view/View;", "Z", "L", "L"),
-    filters = listOf(
-        resourceLiteral(ResourceType.ID, "chat_message_input_view_container"),
-        resourceLiteral(ResourceType.ID, "chat_header_container"),
-        resourceLiteral(ResourceType.ID, "chat_main_content"),
-    ),
 )
 
 @Suppress("unused")
@@ -132,15 +120,6 @@ val twitchSettingsPatch = bytecodePatch(
             rowIndex + 1,
             "invoke-static/range { v$composerRegister .. v$composerRegister }, " +
                 "${section.definingClass}->$helperName($composer)V",
-        )
-
-        // Default built-in UX: show chat room-state notice (unique chat, slow mode, etc.)
-        // briefly on stream open, then smoothly slide it down into the chat input bar.
-        ChatViewDelegateRoomStateFingerprint.method.addInstructions(
-            0,
-            """
-                invoke-static/range { p2 .. p2 }, $TWITCH_CHAT_ROOM_STATE->attach(Landroid/view/View;)V
-            """,
         )
     }
 }

@@ -319,14 +319,6 @@ public final class TwitchSettingsUi {
                                 });
                     }
                 }));
-        navCard.addView(cardDivider(ctx));
-        navCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HOLD_2X_SPEED),
-                TwitchI18n.t(TwitchI18n.OPT_HOLD_2X_SPEED_DESC), TwitchSettings.isHold2xSpeedEnabled(),
-                prefToggle(TwitchSettings.KEY_HOLD_2X_SPEED)));
-        navCard.addView(cardDivider(ctx));
-        navCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_RELOAD_BUTTON),
-                TwitchI18n.t(TwitchI18n.OPT_RELOAD_BUTTON_DESC), TwitchSettings.isReloadButtonEnabled(),
-                prefToggle(TwitchSettings.KEY_RELOAD_BUTTON)));
         body.addView(navCard);
 
         // 6. Interface & Theme
@@ -335,14 +327,6 @@ public final class TwitchSettingsUi {
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_AMOLED),
                 TwitchI18n.t(TwitchI18n.OPT_AMOLED_DESC), TwitchSettings.isAmoledBlackEnabled(),
                 prefToggle(TwitchSettings.KEY_AMOLED_BLACK)));
-        uiCard.addView(cardDivider(ctx));
-        uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_SHARE),
-                TwitchI18n.t(TwitchI18n.OPT_HIDE_SHARE_DESC), TwitchSettings.isHideShareButtonEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_SHARE_BUTTON)));
-        uiCard.addView(cardDivider(ctx));
-        uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS),
-                TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS_DESC), TwitchSettings.isHidePromotionsEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_PROMOTIONS)));
         uiCard.addView(cardDivider(ctx));
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_EXACT_COUNTS),
                 TwitchI18n.t(TwitchI18n.OPT_EXACT_COUNTS_DESC), TwitchSettings.isExactCountsEnabled(),
