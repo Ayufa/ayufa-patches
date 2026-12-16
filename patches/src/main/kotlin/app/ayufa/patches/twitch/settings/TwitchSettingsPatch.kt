@@ -6,9 +6,10 @@ import app.ayufa.patches.twitch.shared.TWITCH_EXTENSION
 import app.ayufa.patches.twitch.shared.TWITCH_FEATURES
 import app.ayufa.patches.twitch.shared.TWITCH_I18N
 import app.ayufa.patches.twitch.shared.TWITCH_SETTINGS
+import app.ayufa.patches.twitch.shared.addCheckedInstructions
+import app.ayufa.patches.twitch.shared.argumentRegister
+import app.ayufa.patches.twitch.shared.thisRegister
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -19,6 +20,8 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMuta
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -66,6 +69,19 @@ internal object ChatRestrictionLabelRoomStateFingerprint : Fingerprint(
     ),
 )
 
+internal object IrcEventComponentsRoomStateFingerprint : Fingerprint(
+    name = "toString",
+    returnType = "Ljava/lang/String;",
+    parameters = emptyList(),
+    strings = listOf("IrcEventComponents(messageTags=", ", command="),
+)
+
+internal object IrcEventParserRoomStateFingerprint : Fingerprint(
+    returnType = "L",
+    parameters = listOf("L", "L", "L", "L", "Z"),
+    strings = listOf("target-user-id", "target-msg-id", " but no target-msg-id in tags found"),
+)
+
 internal object TheatreRouteDecisionFingerprint : Fingerprint(
     definingClass = "Ltv/twitch/android/feature/discovery/feed/rn/theatre/RNTheatreRouteDecisionKt;",
     name = "rnTheatreRouteDecision",
@@ -84,11 +100,11 @@ val twitchSettingsPatch = bytecodePatch(
 
     execute {
         // Initialize Ayufa Twitch settings & activity lifecycle tracker on app startup.
-        TwitchApplicationOnCreateFingerprint.method.addInstructions(
+        val appOnCreate = TwitchApplicationOnCreateFingerprint.method
+        val appThisReg = appOnCreate.thisRegister()
+        appOnCreate.addCheckedInstructions(
             0,
-            """
-                invoke-static/range { p0 .. p0 }, $TWITCH_SETTINGS->init(Landroid/content/Context;)V
-            """,
+            "invoke-static/range { v$appThisReg .. v$appThisReg }, $TWITCH_SETTINGS->init(Landroid/content/Context;)V",
         )
 
         // Inject the localized "Ayufa Settings" row into Twitch's Compose Settings screen (MainSettingsFragmentV2).
@@ -122,7 +138,7 @@ val twitchSettingsPatch = bytecodePatch(
                 null,
                 MutableMethodImplementation(9),
             ).toMutable().apply {
-                addInstructions(
+                addCheckedInstructions(
                     0,
                     """
                         invoke-static {}, $TWITCH_I18N->menuTitle()Ljava/lang/String;
@@ -145,40 +161,86 @@ val twitchSettingsPatch = bytecodePatch(
         )
 
         val composerRegister = (instructions[rowIndex] as RegisterRangeInstruction).startRegister + 5
-        section.addInstruction(
+        section.addCheckedInstructions(
             rowIndex + 1,
             "invoke-static/range { v$composerRegister .. v$composerRegister }, " +
                 "${section.definingClass}->$helperName($composer)V",
         )
 
-        // Default built-in UX: show chat room-state notice (unique chat / 重複チャット禁止,
+        // Default built-in UX: show chat room-state notice (unique chat / 重複コメント禁止,
         // slow mode, etc.) briefly on stream open, then smoothly slide it down into the chat input bar.
-        ChatViewDelegateRoomStateFingerprint.method.addInstructions(
+        val chatDelegateInit = ChatViewDelegateRoomStateFingerprint.method
+        val chatRootReg = chatDelegateInit.argumentRegister(1)
+        chatDelegateInit.addCheckedInstructions(
             0,
-            """
-                invoke-static/range { p2 .. p2 }, $TWITCH_CHAT_ROOM_STATE->attach(Landroid/view/View;)V
-            """,
+            "invoke-static/range { v$chatRootReg .. v$chatRootReg }, $TWITCH_CHAT_ROOM_STATE->attach(Landroid/view/View;)V",
         )
 
         val restrictionMethod = ChatRestrictionLabelRoomStateFingerprint.method
+        val restrictionSelfReg = restrictionMethod.thisRegister()
         val restrictionInsts = restrictionMethod.implementation!!.instructions.toList()
         restrictionInsts.indices.filter { restrictionInsts[it].opcode == Opcode.RETURN_VOID }
             .sortedDescending()
             .forEach { retIndex ->
-                restrictionMethod.addInstructions(
+                restrictionMethod.addCheckedInstructions(
                     retIndex,
-                    """
-                        invoke-static/range { p0 .. p0 }, $TWITCH_CHAT_ROOM_STATE->onRestrictionRendered(Ljava/lang/Object;)V
-                    """,
+                    "invoke-static/range { v$restrictionSelfReg .. v$restrictionSelfReg }, " +
+                        "$TWITCH_CHAT_ROOM_STATE->onRestrictionRendered(Ljava/lang/Object;)V",
                 )
             }
+
+        // Hook parsed IRC components (IrcEventComponents) so ROOMSTATE (@r9k=1;slow=...;followers-only=...)
+        // is captured on every live stream open and mid-stream mode change, even when Native Twitch omits
+        // a permanent banner for non-blocking room modes like Unique Chat.
+        val componentsClass = IrcEventComponentsRoomStateFingerprint.classDef
+        val componentsInit = mutableClassDefBy(componentsClass.type).methods.singleOrNull {
+            it.name == "<init>" && it.parameterTypes.firstOrNull()?.toString() == "Ljava/util/Map;"
+        } ?: throw PatchException("Twitch: could not locate IrcEventComponents constructor")
+        val tagsReg = componentsInit.argumentRegister(0)
+        componentsInit.addCheckedInstructions(
+            0,
+            "invoke-static/range { v$tagsReg .. v$tagsReg }, $TWITCH_CHAT_ROOM_STATE->onIrcTags(Ljava/util/Map;)V",
+        )
+
+        val compThisReg = componentsInit.thisRegister()
+        val initInsts = componentsInit.implementation!!.instructions.toList()
+        val thisOverwritten = initInsts.any { inst ->
+            inst !is FiveRegisterInstruction &&
+                inst !is RegisterRangeInstruction &&
+                (inst as? OneRegisterInstruction)?.registerA == compThisReg
+        }
+        if (!thisOverwritten) {
+            initInsts.indices.filter { initInsts[it].opcode == Opcode.RETURN_VOID }
+                .sortedDescending()
+                .forEach { retIdx ->
+                    componentsInit.addCheckedInstructions(
+                        retIdx,
+                        "invoke-static/range { v$compThisReg .. v$compThisReg }, " +
+                            "$TWITCH_CHAT_ROOM_STATE->onIrcComponents(Ljava/lang/Object;)V",
+                    )
+                }
+        }
+
+        val parserMethod = IrcEventParserRoomStateFingerprint.method
+        val parserCompReg = parserMethod.argumentRegister(0)
+        parserMethod.addCheckedInstructions(
+            0,
+            "invoke-static/range { v$parserCompReg .. v$parserCompReg }, " +
+                "$TWITCH_CHAT_ROOM_STATE->onIrcComponents(Ljava/lang/Object;)V",
+        )
+
         // Route live streams to Twitch's native Android player so live streams get
         // all native player/chat patches (reload button, button hiding, chat state auto-tuck, etc.).
-        TheatreRouteDecisionFingerprint.method.addInstructions(
+        val routeMethod = TheatreRouteDecisionFingerprint.method
+        val isLiveReg = routeMethod.argumentRegister(0)
+        if (isLiveReg > 255) {
+            throw PatchException("Twitch: rnTheatreRouteDecision register v$isLiveReg exceeds move-result range")
+        }
+        routeMethod.addCheckedInstructions(
             0,
             """
-                invoke-static/range { p0 .. p0 }, $TWITCH_FEATURES->routeLiveToReactNative(Z)Z
-                move-result p0
+                invoke-static/range { v$isLiveReg .. v$isLiveReg }, $TWITCH_FEATURES->routeLiveToReactNative(Z)Z
+                move-result v$isLiveReg
             """,
         )
     }

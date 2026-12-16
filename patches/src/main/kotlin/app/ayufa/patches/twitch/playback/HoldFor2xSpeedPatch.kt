@@ -4,8 +4,9 @@ import app.ayufa.patches.twitch.settings.twitchSettingsPatch
 import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
 import app.ayufa.patches.twitch.shared.TWITCH_HOLD_SPEED
 import app.ayufa.patches.twitch.shared.TWITCH_LANDING_ACTIVITY
+import app.ayufa.patches.twitch.shared.addCheckedInstructions
+import app.ayufa.patches.twitch.shared.thisRegister
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
@@ -48,17 +49,18 @@ val holdFor2xSpeedPatch = bytecodePatch(
     dependsOn(twitchSettingsPatch)
 
     execute {
-        IvsPlayFingerprint.method.addInstructions(
+        val playMethod = IvsPlayFingerprint.method
+        val playSelf = playMethod.thisRegister()
+        playMethod.addCheckedInstructions(
             0,
-            """
-                invoke-static/range { p0 .. p0 }, $TWITCH_HOLD_SPEED->onPlay(Ljava/lang/Object;)V
-            """,
+            "invoke-static/range { v$playSelf .. v$playSelf }, $TWITCH_HOLD_SPEED->onPlay(Ljava/lang/Object;)V",
         )
-        IvsReleaseFingerprint.method.addInstructions(
+
+        val releaseMethod = IvsReleaseFingerprint.method
+        val releaseSelf = releaseMethod.thisRegister()
+        releaseMethod.addCheckedInstructions(
             0,
-            """
-                invoke-static/range { p0 .. p0 }, $TWITCH_HOLD_SPEED->onRelease(Ljava/lang/Object;)V
-            """,
+            "invoke-static/range { v$releaseSelf .. v$releaseSelf }, $TWITCH_HOLD_SPEED->onRelease(Ljava/lang/Object;)V",
         )
 
         val activity = ViewerLandingOnCreateFingerprint.classDef
@@ -79,7 +81,7 @@ val holdFor2xSpeedPatch = bytecodePatch(
                 null,
                 MutableMethodImplementation(3),
             ).toMutable().apply {
-                addInstructions(
+                addCheckedInstructions(
                     0,
                     """
                         invoke-static { p0, p1 }, $TWITCH_HOLD_SPEED->dispatch(Landroid/app/Activity;$MOTION_EVENT)Z

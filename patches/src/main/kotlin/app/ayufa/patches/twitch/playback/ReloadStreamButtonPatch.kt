@@ -3,20 +3,24 @@ package app.ayufa.patches.twitch.playback
 import app.ayufa.patches.twitch.settings.twitchSettingsPatch
 import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
 import app.ayufa.patches.twitch.shared.TWITCH_RELOAD_BUTTON
+import app.ayufa.patches.twitch.shared.addCheckedInstructions
+import app.ayufa.patches.twitch.shared.thisRegister
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.resource.ResourceType
+import app.morphe.patcher.resource.resourceId
 import app.morphe.patcher.resourceLiteral
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
@@ -53,7 +57,7 @@ internal object VodPlayerOverlaySettingsFingerprint : Fingerprint(
 @Suppress("unused")
 val reloadStreamButtonPatch = bytecodePatch(
     name = "Show reload stream button",
-    description = "Adds a visible reload button beside the player's settings gear to refresh live streams and VODs with one tap.",
+    description = "Adds a visible reload button beside the player's speaker (mute/unmute) button to refresh live streams and VODs with one tap.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_TWITCH)
@@ -82,7 +86,7 @@ val reloadStreamButtonPatch = bytecodePatch(
         // Fill TwitchReloadButton.retryPlayer(Object, Integer, boolean) bridge stub.
         val stub = mutableClassDefBy(TWITCH_RELOAD_BUTTON).methods.singleOrNull { it.name == "retryPlayer" }
             ?: throw PatchException("Twitch: missing TwitchReloadButton.retryPlayer stub")
-        stub.addInstructions(
+        stub.addCheckedInstructions(
             0,
             """
                 check-cast p0, ${retryMethod.definingClass}
@@ -103,17 +107,63 @@ val reloadStreamButtonPatch = bytecodePatch(
         val attachMethod = attachMatch.method
         val viewRead = attachMatch.instructionMatches.first()
         val viewReg = (viewRead.instruction as TwoRegisterInstruction).registerA
-        if (viewReg > 15) {
-            throw PatchException("Twitch: player view register out of low-register range")
+        val selfReg = attachMethod.thisRegister()
+        if (selfReg > 15 || viewReg > 15) {
+            throw PatchException("Twitch: player view registers (v$selfReg, v$viewReg) out of 4-bit range")
         }
-        attachMethod.addInstructions(
+        attachMethod.addCheckedInstructions(
             viewRead.index + 1,
-            """
-                invoke-static { p0, v$viewReg }, $TWITCH_RELOAD_BUTTON->playerView(Ljava/lang/Object;Landroid/view/View;)V
-            """,
+            "invoke-static { v$selfReg, v$viewReg }, $TWITCH_RELOAD_BUTTON->playerView(Ljava/lang/Object;Landroid/view/View;)V",
         )
 
-        // 3. Attach the visible reload button beside settings_button in both live and VOD overlays.
+        // 3. Hook live and VOD bottom controls directly via R.id.video_debug_info_button, which sits
+        // right next to the speaker (Mute/Unmute) button in both bottom_player_overlay_controls and
+        // bottom_player_control_overlay_widget.
+        val statsBtnId = resourceId(ResourceType.ID, "video_debug_info_button")
+        val statsHooks = mutableListOf<Triple<String, Method, List<Pair<Int, Int>>>>()
+        classDefForEach { classDef ->
+            if (classDef.type.startsWith("Lapp/ayufa/")) return@classDefForEach
+            classDef.methods.forEach { method ->
+                val insts = method.implementation?.instructions?.toList() ?: return@forEach
+                val hits = mutableListOf<Pair<Int, Int>>()
+                insts.forEachIndexed { idx, inst ->
+                    if ((inst as? WideLiteralInstruction)?.wideLiteral != statsBtnId) return@forEachIndexed
+                    val callIdx = (idx + 1..minOf(idx + 3, insts.lastIndex)).firstOrNull { k ->
+                        val ref = (insts[k] as? ReferenceInstruction)?.reference as? MethodReference
+                        ref != null &&
+                            ref.returnType == "Landroid/view/View;" &&
+                            insts.getOrNull(k + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
+                    } ?: return@forEachIndexed
+                    val moveIdx = callIdx + 1
+                    val afterCast = if (insts.getOrNull(moveIdx + 1)?.opcode == Opcode.CHECK_CAST) {
+                        moveIdx + 1
+                    } else {
+                        moveIdx
+                    }
+                    val reg = (insts[afterCast] as OneRegisterInstruction).registerA
+                    hits += (afterCast + 1) to reg
+                }
+                if (hits.isNotEmpty()) {
+                    statsHooks += Triple(classDef.type, method, hits)
+                }
+            }
+        }
+        statsHooks.forEach { (cls, origMethod, hits) ->
+            val mutableMethod = mutableClassDefBy(cls).methods.single {
+                it.name == origMethod.name &&
+                    it.parameterTypes == origMethod.parameterTypes &&
+                    it.returnType == origMethod.returnType
+            }
+            hits.sortedByDescending { it.first }.forEach { (insertAt, reg) ->
+                mutableMethod.addCheckedInstructions(
+                    insertAt,
+                    "invoke-static/range { v$reg .. v$reg }, $TWITCH_RELOAD_BUTTON->attachNearStatsButton(Landroid/view/View;)V",
+                )
+            }
+        }
+
+        // 4. Also hook settings_button in both live and VOD overlays (registers settings_button for
+        // tooltip dismissal and serves as fallback anchor for the reload button).
         listOf(
             LivePlayerOverlaySettingsFingerprint to "live",
             VodPlayerOverlaySettingsFingerprint to "VOD",
@@ -135,11 +185,9 @@ val reloadStreamButtonPatch = bytecodePatch(
                 throw PatchException("Twitch: unexpected $label overlay settings_button lookup")
             }
             val gearReg = (instructions[castIndex] as OneRegisterInstruction).registerA
-            method.addInstructions(
+            method.addCheckedInstructions(
                 castIndex + 1,
-                """
-                    invoke-static/range { v$gearReg .. v$gearReg }, $TWITCH_RELOAD_BUTTON->attach(Landroid/view/View;)V
-                """,
+                "invoke-static/range { v$gearReg .. v$gearReg }, $TWITCH_RELOAD_BUTTON->attach(Landroid/view/View;)V",
             )
         }
     }
