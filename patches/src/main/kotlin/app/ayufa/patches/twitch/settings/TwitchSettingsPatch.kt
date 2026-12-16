@@ -181,17 +181,25 @@ val twitchSettingsPatch = bytecodePatch(
         )
 
         val restrictionMethod = ChatRestrictionLabelRoomStateFingerprint.method
+        val restrictionSelfReg = restrictionMethod.thisRegister()
         val restrictionSelf = restrictionMethod.thisParam()
         val restrictionInsts = restrictionMethod.implementation!!.instructions.toList()
-        restrictionInsts.indices.filter { restrictionInsts[it].opcode == Opcode.RETURN_VOID }
-            .sortedDescending()
-            .forEach { retIndex ->
-                restrictionMethod.addCheckedInstructions(
-                    retIndex,
-                    "invoke-static/range { $restrictionSelf .. $restrictionSelf }, " +
-                        "$TWITCH_CHAT_ROOM_STATE->onRestrictionRendered(Ljava/lang/Object;)V",
-                )
-            }
+        val restrictionThisOverwritten = restrictionInsts.any { inst ->
+            inst !is FiveRegisterInstruction &&
+                inst !is RegisterRangeInstruction &&
+                (inst as? OneRegisterInstruction)?.registerA == restrictionSelfReg
+        }
+        if (!restrictionThisOverwritten) {
+            restrictionInsts.indices.filter { restrictionInsts[it].opcode == Opcode.RETURN_VOID }
+                .sortedDescending()
+                .forEach { retIndex ->
+                    restrictionMethod.addCheckedInstructions(
+                        retIndex,
+                        "invoke-static/range { $restrictionSelf .. $restrictionSelf }, " +
+                            "$TWITCH_CHAT_ROOM_STATE->onRestrictionRendered(Ljava/lang/Object;)V",
+                    )
+                }
+        }
 
         // Hook parsed IRC components (IrcEventComponents) so ROOMSTATE (@r9k=1;slow=...;followers-only=...)
         // is captured on every live stream open and mid-stream mode change, even when Native Twitch omits

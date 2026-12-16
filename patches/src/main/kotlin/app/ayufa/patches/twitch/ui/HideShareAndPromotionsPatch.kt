@@ -420,7 +420,6 @@ private fun BytecodePatchContext.hookTooltipPopupWindows() {
 }
 
 private fun BytecodePatchContext.hookWindowManagerPopups() {
-    val wmTypes = setOf("Landroid/view/WindowManager;", "Landroid/view/ViewManager;")
     val expectedParams = listOf("Landroid/view/View;", "Landroid/view/ViewGroup\$LayoutParams;")
     val invokeOpcodes = setOf(
         Opcode.INVOKE_INTERFACE,
@@ -435,13 +434,18 @@ private fun BytecodePatchContext.hookWindowManagerPopups() {
         if (cls.startsWith("Landroid/") || cls.startsWith("Lapp/ayufa/")) {
             return@classDefForEach
         }
+        val includeViewManager = cls.startsWith("Landroidx/compose/ui/window/") ||
+            cls.startsWith("Ltv/twitch/") ||
+            cls.startsWith("Lcom/skydoves/")
         classDef.methods.forEach { method ->
             val insts = method.implementation?.instructions?.toList() ?: return@forEach
             val hits = mutableListOf<Triple<Int, Int, Int>>()
             insts.forEachIndexed { index, inst ->
                 if (inst.opcode !in invokeOpcodes) return@forEachIndexed
                 val ref = (inst as? ReferenceInstruction)?.reference as? MethodReference ?: return@forEachIndexed
-                if (ref.definingClass in wmTypes &&
+                val isWindowMgr = ref.definingClass == "Landroid/view/WindowManager;"
+                val isTargetViewMgr = includeViewManager && ref.definingClass == "Landroid/view/ViewManager;"
+                if ((isWindowMgr || isTargetViewMgr) &&
                     ref.name == "addView" &&
                     ref.returnType == "V" &&
                     ref.parameterTypes.map { it.toString() } == expectedParams

@@ -131,20 +131,38 @@ val reloadStreamButtonPatch = bytecodePatch(
                 val hits = mutableListOf<Pair<Int, Int>>()
                 insts.forEachIndexed { idx, inst ->
                     if ((inst as? WideLiteralInstruction)?.wideLiteral != statsBtnId) return@forEachIndexed
+                    val idReg = (inst as? OneRegisterInstruction)?.registerA ?: return@forEachIndexed
                     val callIdx = (idx + 1..minOf(idx + 3, insts.lastIndex)).firstOrNull { k ->
-                        val ref = (insts[k] as? ReferenceInstruction)?.reference as? MethodReference
+                        val callInst = insts[k]
+                        val ref = (callInst as? ReferenceInstruction)?.reference as? MethodReference
+                        val callRegs = when (callInst) {
+                            is FiveRegisterInstruction -> listOf(
+                                callInst.registerC,
+                                callInst.registerD,
+                                callInst.registerE,
+                                callInst.registerF,
+                                callInst.registerG,
+                            ).take(callInst.registerCount)
+                            is com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction ->
+                                (callInst.startRegister until callInst.startRegister + callInst.registerCount).toList()
+                            else -> emptyList()
+                        }
                         ref != null &&
                             ref.returnType == "Landroid/view/View;" &&
+                            idReg in callRegs &&
                             insts.getOrNull(k + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
                     } ?: return@forEachIndexed
                     val moveIdx = callIdx + 1
-                    val afterCast = if (insts.getOrNull(moveIdx + 1)?.opcode == Opcode.CHECK_CAST) {
+                    val moveReg = (insts[moveIdx] as OneRegisterInstruction).registerA
+                    val nextInst = insts.getOrNull(moveIdx + 1)
+                    val afterCast = if (nextInst?.opcode == Opcode.CHECK_CAST &&
+                        (nextInst as OneRegisterInstruction).registerA == moveReg
+                    ) {
                         moveIdx + 1
                     } else {
                         moveIdx
                     }
-                    val reg = (insts[afterCast] as OneRegisterInstruction).registerA
-                    hits += (afterCast + 1) to reg
+                    hits += (afterCast + 1) to moveReg
                 }
                 if (hits.isNotEmpty()) {
                     statsHooks += Triple(classDef.type, method, hits)
