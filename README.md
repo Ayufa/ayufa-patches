@@ -81,7 +81,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v2.1.0-dev.6](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.1.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;110 patches total
+> **[v2.1.0-dev.7](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.1.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;110 patches total
 <details>
 <summary>📦 Simeji&nbsp;&nbsp;•&nbsp;&nbsp;14 patches</summary>
 <br>
@@ -231,7 +231,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Hold for 2x speed](#hold-for-2x-speed) | Plays archived videos (VODs) and clips at 2x speed while holding a finger on the player, restoring the original speed on release. |  |
 | [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残し、チャット一括消去（CLEARCHAT）後も履歴を保持します。 |  |
 | [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |
-| [Show reload stream button](#show-reload-stream-button) | Adds a visible reload button beside the player's settings gear to refresh live streams and VODs with one tap. |  |
+| [Show reload stream button](#show-reload-stream-button) | Adds a visible reload button beside the player's speaker (mute/unmute) button to refresh live streams and VODs with one tap. |  |
 | [Startup tab](#startup-tab) | Twitch 起動時に最初に開く画面（ホーム／ブラウズ／フォロー中／アクティビティ）をパッチオプションおよびアプリ内設定から選択できます。 | • Startup Tab |
 | [Turbo playlist proxy](#turbo-playlist-proxy) | アプリ内で広告を遮断するのではなく、VideoAdBlockForTwitch 方式のプロキシサーバー経由で広告なしのライブ HLS プレイリストを取得します。映像本体は Twitch CDN から直接配信され、/health 監視と障害時の自動フォールバックを備えています。 | • Turbo Proxy Server URL |
 

@@ -1,3 +1,9 @@
+## [2.1.0-dev.7](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.6...v2.1.0-dev.7) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **twitch:** fix live reload button placement, popup tooltip dismissal, and IRC ROOMSTATE strip ([894ee6e](https://github.com/Ayufa/ayufa-patches/commit/894ee6efb0ca4ee663b916ca88cbc0744d0ee5c4))
+
 ## [2.1.0-dev.6](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.5...v2.1.0-dev.6) (2026-12-15)
 
 ### 🐛 Bug Fixes
