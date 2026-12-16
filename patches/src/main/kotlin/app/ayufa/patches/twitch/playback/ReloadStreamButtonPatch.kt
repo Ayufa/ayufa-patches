@@ -4,6 +4,7 @@ import app.ayufa.patches.twitch.settings.twitchSettingsPatch
 import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
 import app.ayufa.patches.twitch.shared.TWITCH_RELOAD_BUTTON
 import app.ayufa.patches.twitch.shared.addCheckedInstructions
+import app.ayufa.patches.twitch.shared.registerName
 import app.ayufa.patches.twitch.shared.thisRegister
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
@@ -111,9 +112,11 @@ val reloadStreamButtonPatch = bytecodePatch(
         if (selfReg > 15 || viewReg > 15) {
             throw PatchException("Twitch: player view registers (v$selfReg, v$viewReg) out of 4-bit range")
         }
+        val selfName = attachMethod.registerName(selfReg)
+        val viewName = attachMethod.registerName(viewReg)
         attachMethod.addCheckedInstructions(
             viewRead.index + 1,
-            "invoke-static { v$selfReg, v$viewReg }, $TWITCH_RELOAD_BUTTON->playerView(Ljava/lang/Object;Landroid/view/View;)V",
+            "invoke-static { $selfName, $viewName }, $TWITCH_RELOAD_BUTTON->playerView(Ljava/lang/Object;Landroid/view/View;)V",
         )
 
         // 3. Hook live and VOD bottom controls directly via R.id.video_debug_info_button, which sits
@@ -155,9 +158,10 @@ val reloadStreamButtonPatch = bytecodePatch(
                     it.returnType == origMethod.returnType
             }
             hits.sortedByDescending { it.first }.forEach { (insertAt, reg) ->
+                val regName = mutableMethod.registerName(reg)
                 mutableMethod.addCheckedInstructions(
                     insertAt,
-                    "invoke-static/range { v$reg .. v$reg }, $TWITCH_RELOAD_BUTTON->attachNearStatsButton(Landroid/view/View;)V",
+                    "invoke-static/range { $regName .. $regName }, $TWITCH_RELOAD_BUTTON->attachNearStatsButton(Landroid/view/View;)V",
                 )
             }
         }
@@ -185,9 +189,10 @@ val reloadStreamButtonPatch = bytecodePatch(
                 throw PatchException("Twitch: unexpected $label overlay settings_button lookup")
             }
             val gearReg = (instructions[castIndex] as OneRegisterInstruction).registerA
+            val gearName = method.registerName(gearReg)
             method.addCheckedInstructions(
                 castIndex + 1,
-                "invoke-static/range { v$gearReg .. v$gearReg }, $TWITCH_RELOAD_BUTTON->attach(Landroid/view/View;)V",
+                "invoke-static/range { $gearName .. $gearName }, $TWITCH_RELOAD_BUTTON->attach(Landroid/view/View;)V",
             )
         }
     }

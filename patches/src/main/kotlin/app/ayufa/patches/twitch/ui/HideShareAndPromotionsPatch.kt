@@ -6,8 +6,11 @@ import app.ayufa.patches.twitch.shared.TWITCH_LANDING_ACTIVITY
 import app.ayufa.patches.twitch.shared.TWITCH_STREAM_UI
 import app.ayufa.patches.twitch.shared.addCheckedInstructions
 import app.ayufa.patches.twitch.shared.addCheckedInstructionsWithLabels
+import app.ayufa.patches.twitch.shared.argumentParam
 import app.ayufa.patches.twitch.shared.argumentRegister
 import app.ayufa.patches.twitch.shared.localsCount
+import app.ayufa.patches.twitch.shared.registerName
+import app.ayufa.patches.twitch.shared.thisParam
 import app.ayufa.patches.twitch.shared.thisRegister
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -267,20 +270,21 @@ val hideShareAndPromotionsPatch = bytecodePatch(
         // 3. Cast button (AndroidX MediaRouteButton)
         val castVisMethod = CastButtonVisibilityFingerprint.method
         val castVisArgReg = castVisMethod.argumentRegister(0)
+        val castVisParam = castVisMethod.argumentParam(0)
         if (castVisArgReg > 255) throw PatchException("Twitch: MediaRouteButton visibility register out of range")
         castVisMethod.addCheckedInstructions(
             0,
             """
-                invoke-static/range { v$castVisArgReg .. v$castVisArgReg }, $TWITCH_STREAM_UI->castVisibility(I)I
-                move-result v$castVisArgReg
+                invoke-static/range { $castVisParam .. $castVisParam }, $TWITCH_STREAM_UI->castVisibility(I)I
+                move-result $castVisParam
             """,
         )
 
         val castAttachMethod = CastButtonAttachedFingerprint.method
-        val castThisReg = castAttachMethod.thisRegister()
+        val castThis = castAttachMethod.thisParam()
         castAttachMethod.addCheckedInstructions(
             0,
-            "invoke-static/range { v$castThisReg .. v$castThisReg }, $TWITCH_STREAM_UI->hideCastButton(Landroid/view/View;)V",
+            "invoke-static/range { $castThis .. $castThis }, $TWITCH_STREAM_UI->hideCastButton(Landroid/view/View;)V",
         )
 
         // 4. Content classification label ("Intended for certain audiences") & mature warning
@@ -398,14 +402,16 @@ private fun BytecodePatchContext.hookTooltipPopupWindows() {
                 it.returnType == origMethod.returnType
         }
         hits.sortedByDescending { it.callIndex }.forEach { site ->
+            val popupName = mutableMethod.registerName(site.popupReg)
             val smali = if (site.anchorViewReg != null) {
+                val anchorName = mutableMethod.registerName(site.anchorViewReg)
                 """
-                    invoke-static/range { v${site.anchorViewReg} .. v${site.anchorViewReg} }, $TWITCH_STREAM_UI->recordPopupAnchor(Landroid/view/View;)V
-                    invoke-static/range { v${site.popupReg} .. v${site.popupReg} }, $TWITCH_STREAM_UI->onPopupShown(Landroid/widget/PopupWindow;)V
+                    invoke-static/range { $anchorName .. $anchorName }, $TWITCH_STREAM_UI->recordPopupAnchor(Landroid/view/View;)V
+                    invoke-static/range { $popupName .. $popupName }, $TWITCH_STREAM_UI->onPopupShown(Landroid/widget/PopupWindow;)V
                 """
             } else {
                 """
-                    invoke-static/range { v${site.popupReg} .. v${site.popupReg} }, $TWITCH_STREAM_UI->onPopupShown(Landroid/widget/PopupWindow;)V
+                    invoke-static/range { $popupName .. $popupName }, $TWITCH_STREAM_UI->onPopupShown(Landroid/widget/PopupWindow;)V
                 """
             }
             mutableMethod.addCheckedInstructions(site.callIndex + 1, smali)
@@ -459,11 +465,13 @@ private fun BytecodePatchContext.hookWindowManagerPopups() {
                 it.returnType == origMethod.returnType
         }
         hits.sortedByDescending { it.first }.forEach { (callIndex, wmReg, viewReg) ->
+            val wmName = mutableMethod.registerName(wmReg)
+            val viewName = mutableMethod.registerName(viewReg)
             mutableMethod.addCheckedInstructions(
                 callIndex + 1,
                 """
-                    invoke-static/range { v$wmReg .. v$wmReg }, $TWITCH_STREAM_UI->recordWindowManager(Ljava/lang/Object;)V
-                    invoke-static/range { v$viewReg .. v$viewReg }, $TWITCH_STREAM_UI->onWindowViewAdded(Landroid/view/View;)V
+                    invoke-static/range { $wmName .. $wmName }, $TWITCH_STREAM_UI->recordWindowManager(Ljava/lang/Object;)V
+                    invoke-static/range { $viewName .. $viewName }, $TWITCH_STREAM_UI->onWindowViewAdded(Landroid/view/View;)V
                 """,
             )
         }
@@ -525,15 +533,15 @@ private fun BytecodePatchContext.hideContentLabel() {
     if (render.localsCount() < 1) {
         throw PatchException("Twitch: content label render has no local register")
     }
-    val selfReg = render.thisRegister()
-    val stateReg = render.argumentRegister(0)
+    val selfParam = render.thisParam()
+    val stateParam = render.argumentParam(0)
     render.addCheckedInstructionsWithLabels(
         0,
         """
-            move-object/from16 v0, v$stateReg
+            move-object/from16 v0, $stateParam
             instance-of v0, v0, $showing
             if-eqz v0, :ayufa_show_ccl
-            move-object/from16 v0, v$selfReg
+            move-object/from16 v0, $selfParam
             iget-object v0, v0, ${viewField.definingClass}->${viewField.name}:${viewField.type}
             invoke-static { v0 }, $TWITCH_STREAM_UI->hideContentLabel(Landroid/view/View;)Z
             move-result v0
@@ -576,9 +584,10 @@ private fun BytecodePatchContext.hideSeekableOverlayShare() {
         throw PatchException("Twitch: unexpected VOD overlay share button setup")
     }
     val reg = (instructions[store] as TwoRegisterInstruction).registerA
+    val regName = method.registerName(reg)
     method.addCheckedInstructions(
         store + 1,
-        "invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->hideShareButton(Landroid/view/View;)V",
+        "invoke-static/range { $regName .. $regName }, $TWITCH_STREAM_UI->hideShareButton(Landroid/view/View;)V",
     )
 }
 
@@ -612,19 +621,21 @@ private fun BytecodePatchContext.hideNativeSubscribeButtons() {
     val locals = method.localsCount()
     val selfIdx = method.thisRegister()
     val argIdx = method.argumentRegister(0)
+    val selfParam = method.thisParam()
+    val argParam = method.argumentParam(0)
     if (locals < 1) {
         throw PatchException("Twitch: Subscribe renderer has no local registers")
     }
     if ((selfIdx >= 16 && locals < 2) || (argIdx >= 16 && locals < 3)) {
         throw PatchException("Twitch: Subscribe renderer lacks scratch low registers (locals=$locals)")
     }
-    val thisReg = if (selfIdx < 16) "v$selfIdx" else "v1"
-    val stateReg = if (argIdx < 16) "v$argIdx" else "v2"
+    val thisReg = if (selfIdx < 16) selfParam else "v1"
+    val stateReg = if (argIdx < 16) argParam else "v2"
     val prologue = buildString {
-        if (selfIdx >= 16) appendLine("move-object/from16 v1, v$selfIdx")
-        if (argIdx >= 16) appendLine("move-object/from16 v2, v$argIdx")
+        if (selfIdx >= 16) appendLine("move-object/from16 v1, $selfParam")
+        if (argIdx >= 16) appendLine("move-object/from16 v2, $argParam")
     }
-    val visReg = if (argIdx < 16) "v$argIdx" else "v2"
+    val visReg = if (argIdx < 16) argParam else "v2"
     method.addCheckedInstructionsWithLabels(
         0,
         """
@@ -674,12 +685,13 @@ private fun BytecodePatchContext.hideChatHeaderPromotions() {
         ?: throw PatchException("Twitch: expected one chat header subscriptionState write, found ${writes.size}")
     val reg = (write.value as TwoRegisterInstruction).registerA
     if (reg > 255) throw PatchException("Twitch: subscriptionState register exceeds 8-bit range")
+    val regName = constructor.registerName(reg)
     constructor.addCheckedInstructions(
         write.index,
         """
-            invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->subscriptionButtons(Ljava/lang/Enum;)Ljava/lang/Enum;
-            move-result-object v$reg
-            check-cast v$reg, ${field.type}
+            invoke-static/range { $regName .. $regName }, $TWITCH_STREAM_UI->subscriptionButtons(Ljava/lang/Enum;)Ljava/lang/Enum;
+            move-result-object $regName
+            check-cast $regName, ${field.type}
         """,
     )
 }
@@ -721,11 +733,12 @@ private fun BytecodePatchContext.hideStreamInfoPromotions() {
     flags.sortedDescending().forEach { at ->
         val reg = (instructions[at] as OneRegisterInstruction).registerA
         if (reg > 255) throw PatchException("Twitch: stream info flag register exceeds 8-bit range")
+        val regName = method.registerName(reg)
         method.addCheckedInstructions(
             at + 1,
             """
-                invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->promotionVisible(Z)Z
-                move-result v$reg
+                invoke-static/range { $regName .. $regName }, $TWITCH_STREAM_UI->promotionVisible(Z)Z
+                move-result $regName
             """,
         )
     }
@@ -778,12 +791,13 @@ private fun BytecodePatchContext.hideTurboIngress() {
         """,
     )
 
+    val regName = method.registerName(reg)
     method.addCheckedInstructions(
         init + 1,
         """
-            invoke-static/range { v$reg .. v$reg }, $TWITCH_STREAM_UI->turboIngress(Ljava/lang/Object;)Ljava/lang/Object;
-            move-result-object v$reg
-            check-cast v$reg, $family
+            invoke-static/range { $regName .. $regName }, $TWITCH_STREAM_UI->turboIngress(Ljava/lang/Object;)Ljava/lang/Object;
+            move-result-object $regName
+            check-cast $regName, $family
         """,
     )
 }
@@ -817,12 +831,13 @@ private fun BytecodePatchContext.hideTurboStartDialog() {
     }
     val reg = (instructions[start] as OneRegisterInstruction).registerA
     if (reg > 255) throw PatchException("Twitch: Turbo dialog register exceeds 8-bit range")
+    val regName = method.registerName(reg)
     method.addCheckedInstructionsWithLabels(
         start,
         """
             invoke-static {}, $TWITCH_STREAM_UI->isHidePromotionsEnabled()Z
-            move-result v$reg
-            if-nez v$reg, :ayufa_skip_turbo_dialog
+            move-result $regName
+            if-nez $regName, :ayufa_skip_turbo_dialog
         """,
         ExternalLabel("ayufa_skip_turbo_dialog", method.getInstruction(start + 3)),
     )
@@ -844,11 +859,12 @@ private fun BytecodePatchContext.filterUiFlag(fingerprint: Fingerprint, marker: 
         points.reversed().forEach { (index, instruction) ->
             val reg = (instruction as TwoRegisterInstruction).registerA
             if (reg > 255) throw PatchException("Twitch: UI flag register exceeds move-result range")
+            val regName = method.registerName(reg)
             method.addCheckedInstructions(
                 index,
                 """
-                    invoke-static/range { v$reg .. v$reg }, $filter
-                    move-result v$reg
+                    invoke-static/range { $regName .. $regName }, $filter
+                    move-result $regName
                 """,
             )
             writes++

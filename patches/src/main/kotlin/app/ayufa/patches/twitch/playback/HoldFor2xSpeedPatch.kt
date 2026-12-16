@@ -5,7 +5,7 @@ import app.ayufa.patches.twitch.shared.Constants.COMPATIBILITY_TWITCH
 import app.ayufa.patches.twitch.shared.TWITCH_HOLD_SPEED
 import app.ayufa.patches.twitch.shared.TWITCH_LANDING_ACTIVITY
 import app.ayufa.patches.twitch.shared.addCheckedInstructions
-import app.ayufa.patches.twitch.shared.thisRegister
+import app.ayufa.patches.twitch.shared.thisParam
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.bytecodePatch
@@ -50,17 +50,17 @@ val holdFor2xSpeedPatch = bytecodePatch(
 
     execute {
         val playMethod = IvsPlayFingerprint.method
-        val playSelf = playMethod.thisRegister()
+        val playSelf = playMethod.thisParam()
         playMethod.addCheckedInstructions(
             0,
-            "invoke-static/range { v$playSelf .. v$playSelf }, $TWITCH_HOLD_SPEED->onPlay(Ljava/lang/Object;)V",
+            "invoke-static/range { $playSelf .. $playSelf }, $TWITCH_HOLD_SPEED->onPlay(Ljava/lang/Object;)V",
         )
 
         val releaseMethod = IvsReleaseFingerprint.method
-        val releaseSelf = releaseMethod.thisRegister()
+        val releaseSelf = releaseMethod.thisParam()
         releaseMethod.addCheckedInstructions(
             0,
-            "invoke-static/range { v$releaseSelf .. v$releaseSelf }, $TWITCH_HOLD_SPEED->onRelease(Ljava/lang/Object;)V",
+            "invoke-static/range { $releaseSelf .. $releaseSelf }, $TWITCH_HOLD_SPEED->onRelease(Ljava/lang/Object;)V",
         )
 
         val activity = ViewerLandingOnCreateFingerprint.classDef

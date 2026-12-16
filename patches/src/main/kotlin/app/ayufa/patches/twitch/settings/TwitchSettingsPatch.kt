@@ -7,7 +7,10 @@ import app.ayufa.patches.twitch.shared.TWITCH_FEATURES
 import app.ayufa.patches.twitch.shared.TWITCH_I18N
 import app.ayufa.patches.twitch.shared.TWITCH_SETTINGS
 import app.ayufa.patches.twitch.shared.addCheckedInstructions
+import app.ayufa.patches.twitch.shared.argumentParam
 import app.ayufa.patches.twitch.shared.argumentRegister
+import app.ayufa.patches.twitch.shared.registerName
+import app.ayufa.patches.twitch.shared.thisParam
 import app.ayufa.patches.twitch.shared.thisRegister
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
@@ -101,10 +104,10 @@ val twitchSettingsPatch = bytecodePatch(
     execute {
         // Initialize Ayufa Twitch settings & activity lifecycle tracker on app startup.
         val appOnCreate = TwitchApplicationOnCreateFingerprint.method
-        val appThisReg = appOnCreate.thisRegister()
+        val appThis = appOnCreate.thisParam()
         appOnCreate.addCheckedInstructions(
             0,
-            "invoke-static/range { v$appThisReg .. v$appThisReg }, $TWITCH_SETTINGS->init(Landroid/content/Context;)V",
+            "invoke-static/range { $appThis .. $appThis }, $TWITCH_SETTINGS->init(Landroid/content/Context;)V",
         )
 
         // Inject the localized "Ayufa Settings" row into Twitch's Compose Settings screen (MainSettingsFragmentV2).
@@ -161,30 +164,31 @@ val twitchSettingsPatch = bytecodePatch(
         )
 
         val composerRegister = (instructions[rowIndex] as RegisterRangeInstruction).startRegister + 5
+        val composerRegName = section.registerName(composerRegister)
         section.addCheckedInstructions(
             rowIndex + 1,
-            "invoke-static/range { v$composerRegister .. v$composerRegister }, " +
+            "invoke-static/range { $composerRegName .. $composerRegName }, " +
                 "${section.definingClass}->$helperName($composer)V",
         )
 
         // Default built-in UX: show chat room-state notice (unique chat / 重複コメント禁止,
         // slow mode, etc.) briefly on stream open, then smoothly slide it down into the chat input bar.
         val chatDelegateInit = ChatViewDelegateRoomStateFingerprint.method
-        val chatRootReg = chatDelegateInit.argumentRegister(1)
+        val chatRootParam = chatDelegateInit.argumentParam(1)
         chatDelegateInit.addCheckedInstructions(
             0,
-            "invoke-static/range { v$chatRootReg .. v$chatRootReg }, $TWITCH_CHAT_ROOM_STATE->attach(Landroid/view/View;)V",
+            "invoke-static/range { $chatRootParam .. $chatRootParam }, $TWITCH_CHAT_ROOM_STATE->attach(Landroid/view/View;)V",
         )
 
         val restrictionMethod = ChatRestrictionLabelRoomStateFingerprint.method
-        val restrictionSelfReg = restrictionMethod.thisRegister()
+        val restrictionSelf = restrictionMethod.thisParam()
         val restrictionInsts = restrictionMethod.implementation!!.instructions.toList()
         restrictionInsts.indices.filter { restrictionInsts[it].opcode == Opcode.RETURN_VOID }
             .sortedDescending()
             .forEach { retIndex ->
                 restrictionMethod.addCheckedInstructions(
                     retIndex,
-                    "invoke-static/range { v$restrictionSelfReg .. v$restrictionSelfReg }, " +
+                    "invoke-static/range { $restrictionSelf .. $restrictionSelf }, " +
                         "$TWITCH_CHAT_ROOM_STATE->onRestrictionRendered(Ljava/lang/Object;)V",
                 )
             }
@@ -196,13 +200,14 @@ val twitchSettingsPatch = bytecodePatch(
         val componentsInit = mutableClassDefBy(componentsClass.type).methods.singleOrNull {
             it.name == "<init>" && it.parameterTypes.firstOrNull()?.toString() == "Ljava/util/Map;"
         } ?: throw PatchException("Twitch: could not locate IrcEventComponents constructor")
-        val tagsReg = componentsInit.argumentRegister(0)
+        val tagsParam = componentsInit.argumentParam(0)
         componentsInit.addCheckedInstructions(
             0,
-            "invoke-static/range { v$tagsReg .. v$tagsReg }, $TWITCH_CHAT_ROOM_STATE->onIrcTags(Ljava/util/Map;)V",
+            "invoke-static/range { $tagsParam .. $tagsParam }, $TWITCH_CHAT_ROOM_STATE->onIrcTags(Ljava/util/Map;)V",
         )
 
         val compThisReg = componentsInit.thisRegister()
+        val compThisParam = componentsInit.thisParam()
         val initInsts = componentsInit.implementation!!.instructions.toList()
         val thisOverwritten = initInsts.any { inst ->
             inst !is FiveRegisterInstruction &&
@@ -215,17 +220,17 @@ val twitchSettingsPatch = bytecodePatch(
                 .forEach { retIdx ->
                     componentsInit.addCheckedInstructions(
                         retIdx,
-                        "invoke-static/range { v$compThisReg .. v$compThisReg }, " +
+                        "invoke-static/range { $compThisParam .. $compThisParam }, " +
                             "$TWITCH_CHAT_ROOM_STATE->onIrcComponents(Ljava/lang/Object;)V",
                     )
                 }
         }
 
         val parserMethod = IrcEventParserRoomStateFingerprint.method
-        val parserCompReg = parserMethod.argumentRegister(0)
+        val parserCompParam = parserMethod.argumentParam(0)
         parserMethod.addCheckedInstructions(
             0,
-            "invoke-static/range { v$parserCompReg .. v$parserCompReg }, " +
+            "invoke-static/range { $parserCompParam .. $parserCompParam }, " +
                 "$TWITCH_CHAT_ROOM_STATE->onIrcComponents(Ljava/lang/Object;)V",
         )
 
@@ -233,14 +238,15 @@ val twitchSettingsPatch = bytecodePatch(
         // all native player/chat patches (reload button, button hiding, chat state auto-tuck, etc.).
         val routeMethod = TheatreRouteDecisionFingerprint.method
         val isLiveReg = routeMethod.argumentRegister(0)
+        val isLiveParam = routeMethod.argumentParam(0)
         if (isLiveReg > 255) {
             throw PatchException("Twitch: rnTheatreRouteDecision register v$isLiveReg exceeds move-result range")
         }
         routeMethod.addCheckedInstructions(
             0,
             """
-                invoke-static/range { v$isLiveReg .. v$isLiveReg }, $TWITCH_FEATURES->routeLiveToReactNative(Z)Z
-                move-result v$isLiveReg
+                invoke-static/range { $isLiveParam .. $isLiveParam }, $TWITCH_FEATURES->routeLiveToReactNative(Z)Z
+                move-result $isLiveParam
             """,
         )
     }

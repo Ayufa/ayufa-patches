@@ -84,3 +84,16 @@ internal fun Method.argumentRegister(index: Int): Int {
         (if (isStaticMethod()) 0 else 1) +
         parameterTypes.take(index).sumOf { registerWidthOf(it) }
 }
+
+/**
+ * Formats register [reg] as `vN` for local registers and `pK` for parameter registers,
+ * which Morphe Patcher's Smali compiler always accepts even in methods with > 32 registers.
+ */
+internal fun Method.registerName(reg: Int): String {
+    val locals = localsCount()
+    return if (reg >= locals) "p${reg - locals}" else "v$reg"
+}
+
+internal fun Method.thisParam(): String = registerName(thisRegister())
+
+internal fun Method.argumentParam(index: Int): String = registerName(argumentRegister(index))
