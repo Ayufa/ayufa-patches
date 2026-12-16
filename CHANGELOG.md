@@ -1,3 +1,9 @@
+## [2.1.0-dev.8](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.7...v2.1.0-dev.8) (2026-12-16)
+
+### 🐛 Bug Fixes
+
+* **twitch:** format parameter registers as pN in Smali hooks for methods with >32 registers ([131d412](https://github.com/Ayufa/ayufa-patches/commit/131d41227cfe75f1fd3ed88d7452c4312ea4c265))
+
 ## [2.1.0-dev.7](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.6...v2.1.0-dev.7) (2026-12-16)
 
 ### 🐛 Bug Fixes
