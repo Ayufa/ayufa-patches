@@ -232,11 +232,10 @@ public final class TwitchHoldSpeed {
 
     private static void reset() {
         MAIN.removeCallbacks(ON_HELD);
-        if (state == FASTER) {
-            try {
-                restoreSpeed();
-            } catch (Throwable ignored) {
-            }
+        try {
+            // Always restore: FAST_PLAYERS may already contain sped-up players if activation failed midway.
+            restoreSpeed();
+        } catch (Throwable ignored) {
         }
         state = IDLE;
     }

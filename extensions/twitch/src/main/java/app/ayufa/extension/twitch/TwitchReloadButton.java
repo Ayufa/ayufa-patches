@@ -116,7 +116,7 @@ public final class TwitchReloadButton {
             }
         };
 
-        anchorView.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+        final View.OnAttachStateChangeListener attachListener = new View.OnAttachStateChangeListener() {
             private ViewTreeObserver attachedVto;
 
             @Override
@@ -145,20 +145,19 @@ public final class TwitchReloadButton {
                 }
                 attachedVto = null;
             }
-        });
+        };
+        anchorView.addOnAttachStateChangeListener(attachListener);
 
         if (anchorView.isAttachedToWindow()) {
-            ViewTreeObserver vto = anchorView.getViewTreeObserver();
-            if (vto.isAlive()) {
-                vto.addOnPreDrawListener(listener);
-            }
+            attachListener.onViewAttachedToWindow(anchorView);
+        } else {
+            anchorView.post(new Runnable() {
+                @Override
+                public void run() {
+                    listener.onPreDraw();
+                }
+            });
         }
-        anchorView.post(new Runnable() {
-            @Override
-            public void run() {
-                listener.onPreDraw();
-            }
-        });
     }
 
     private static void ensureAndSyncReloadButton(View seed, ImageView[] btnHolder, ViewGroup[] hostHolder) {

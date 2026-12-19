@@ -459,8 +459,9 @@ public final class TwitchChatRoomState {
         }
 
         void onTextVisible(String text) {
-            if (text == null || text.isEmpty() || animating) return;
-            if (tucked && text.equals(lastText)) {
+            if (text == null || text.isEmpty()) return;
+            if (text.equals(lastText) && (animating || tucked)) {
+                if (animating) return;
                 ViewGroup.LayoutParams lp = banner.getLayoutParams();
                 if (lp != null && lp.height != 0) {
                     lp.height = 0;
@@ -497,6 +498,8 @@ public final class TwitchChatRoomState {
                     currentAnimator = null;
                 }
                 animating = false;
+                // Animator.cancel() dispatches onAnimationEnd synchronously, which marks the banner tucked.
+                tucked = false;
                 banner.setTranslationY(0f);
                 banner.setAlpha(1f);
                 ViewGroup.LayoutParams lp = banner.getLayoutParams();
@@ -716,6 +719,8 @@ public final class TwitchChatRoomState {
                 stripAnimator = null;
             }
             stripAnimating = false;
+            // Animator.cancel() dispatches onAnimationEnd synchronously, which sets stripDismissed=true.
+            stripDismissed = false;
 
             stripView.setText(text);
             stripView.setAlpha(1f);

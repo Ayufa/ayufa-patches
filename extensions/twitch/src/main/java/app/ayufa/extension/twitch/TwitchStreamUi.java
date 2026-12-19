@@ -443,8 +443,18 @@ public final class TwitchStreamUi {
         return false;
     }
 
+    private static boolean isTooltipDismissSkipContainer(View v) {
+        if (v instanceof EditText || v instanceof ScrollView) return true;
+        String cls = v.getClass().getName();
+        return cls.contains("RecyclerView") || cls.contains("ListView")
+                || cls.contains("WebView") || cls.contains("Compose");
+    }
+
     private static void hideTooltipSafelyInTree(View cur, View root) {
         if (cur == null || cur.getVisibility() != View.VISIBLE) return;
+        // Never walk into chat lists, settings lists, or Compose trees: regular messages/rows can
+        // mention tooltip keywords and must not be hidden as tooltips.
+        if (isTooltipDismissSkipContainer(cur)) return;
         boolean matchedSelf = matchesTooltipText(cur.getContentDescription())
                 || (cur instanceof TextView && !(cur instanceof EditText)
                 && matchesTooltipText(((TextView) cur).getText()));

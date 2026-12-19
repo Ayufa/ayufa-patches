@@ -455,6 +455,29 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "취소");
         m.put(DIALOG_BTN_RESET, "기본값");
         m.put(DIALOG_LANG_TITLE, "언어 선택");
+        m.put(SEC_STREAM_BUTTONS, "방송 화면 버튼 · 표시 설정");
+        m.put(OPT_NATIVE_PLAYER, "라이브 방송에 네이티브 플레이어 사용");
+        m.put(OPT_NATIVE_PLAYER_DESC, "라이브 채널을 Twitch 네이티브 플레이어로 열어 플레이어 버튼 및 채팅 패치를 라이브 방송에도 적용합니다.");
+        m.put(OPT_HOLD_2X_SPEED, "길게 눌러 2배속 (VOD)");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "보관된 영상이나 클립을 손가락으로 길게 누르는 동안 2배속으로 재생하고, 손을 떼면 원래 속도로 돌아갑니다.");
+        m.put(OPT_RELOAD_BUTTON, "방송 새로고침 버튼 표시");
+        m.put(OPT_RELOAD_BUTTON_DESC, "스피커 아이콘 옆에 Twitch 기본 스타일의 새로고침 버튼을 표시해 방송을 빠르게 새로고침합니다.");
+        m.put(ACTION_RELOAD_STREAM, "방송 새로고침");
+        m.put(TOAST_RELOADING_STREAM, "방송 새로고침 중...");
+        m.put(OPT_HIDE_SHARE, "공유 버튼 숨기기");
+        m.put(OPT_HIDE_SHARE_DESC, "라이브, VOD 및 세로형 방송 화면의 공유 버튼을 숨깁니다.");
+        m.put(OPT_HIDE_CLIP, "클립 버튼 숨기기");
+        m.put(OPT_HIDE_CLIP_DESC, "방송 플레이어의 클립 만들기 버튼을 숨깁니다.");
+        m.put(OPT_HIDE_CAST, "캐스트 버튼 숨기기");
+        m.put(OPT_HIDE_CAST_DESC, "방송 플레이어의 Chromecast / 캐스트 버튼을 숨깁니다.");
+        m.put(OPT_HIDE_CONTENT_LABEL, "연령 · 성인 콘텐츠 안내 숨기기");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "\'특정 시청자 대상\' 배너와 성인 콘텐츠 경고를 숨깁니다.");
+        m.put(OPT_HIDE_PROMOTIONS, "방송 프로모션 숨기기");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "방송 화면의 구독, 선물 구독, 업그레이드 및 Turbo 프로모션을 숨깁니다.");
+        m.put(OPT_HIDE_BITS, "비트 구매 버튼 숨기기");
+        m.put(OPT_HIDE_BITS_DESC, "채팅 헤더와 입력창의 \'비트 구매\' 버튼을 숨깁니다.");
+        m.put(OPT_HIDE_LEADERBOARDS, "선물 · 치어 랭킹 숨기기");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "채팅 위의 선물 구독, 비트 치어, 클립 리더보드 표시줄을 숨깁니다.");
     }
 
     private static void initZhCn() {
@@ -507,6 +530,29 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "取消");
         m.put(DIALOG_BTN_RESET, "恢复默认");
         m.put(DIALOG_LANG_TITLE, "选择语言");
+        m.put(SEC_STREAM_BUTTONS, "直播画面按钮与显示设置");
+        m.put(OPT_NATIVE_PLAYER, "在直播中使用原生播放器");
+        m.put(OPT_NATIVE_PLAYER_DESC, "使用 Twitch 原生播放器打开直播频道，让所有播放器按钮和聊天补丁也适用于直播。");
+        m.put(OPT_HOLD_2X_SPEED, "长按 2 倍速（回放）");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "按住已归档的视频或剪辑时以 2 倍速播放，松开后恢复原速。");
+        m.put(OPT_RELOAD_BUTTON, "显示刷新直播按钮");
+        m.put(OPT_RELOAD_BUTTON_DESC, "在扬声器图标旁显示原生风格的刷新按钮，以便快速刷新直播。");
+        m.put(ACTION_RELOAD_STREAM, "刷新直播");
+        m.put(TOAST_RELOADING_STREAM, "正在刷新直播...");
+        m.put(OPT_HIDE_SHARE, "隐藏分享按钮");
+        m.put(OPT_HIDE_SHARE_DESC, "隐藏直播、回放和竖屏直播画面上的分享按钮。");
+        m.put(OPT_HIDE_CLIP, "隐藏剪辑按钮");
+        m.put(OPT_HIDE_CLIP_DESC, "隐藏直播播放器上的创建剪辑按钮。");
+        m.put(OPT_HIDE_CAST, "隐藏投屏按钮");
+        m.put(OPT_HIDE_CAST_DESC, "隐藏直播播放器上的 Chromecast / 投屏按钮。");
+        m.put(OPT_HIDE_CONTENT_LABEL, "隐藏受众 / 成人内容提示");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "隐藏“面向特定受众”横幅和成人内容提示。");
+        m.put(OPT_HIDE_PROMOTIONS, "隐藏直播推广");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "隐藏直播画面上的订阅、赠送订阅、升级和 Turbo 推广。");
+        m.put(OPT_HIDE_BITS, "隐藏购买 Bits 按钮");
+        m.put(OPT_HIDE_BITS_DESC, "隐藏聊天顶部和输入栏中的“购买 Bits”按钮。");
+        m.put(OPT_HIDE_LEADERBOARDS, "隐藏礼物与 Cheer 排行榜");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "隐藏聊天上方的礼物订阅、Bits Cheer 和剪辑排行榜栏。");
     }
 
     private static void initZhTw() {
@@ -559,6 +605,29 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "取消");
         m.put(DIALOG_BTN_RESET, "重設預設值");
         m.put(DIALOG_LANG_TITLE, "選擇語言");
+        m.put(SEC_STREAM_BUTTONS, "直播畫面按鈕與顯示設定");
+        m.put(OPT_NATIVE_PLAYER, "在直播中使用原生播放器");
+        m.put(OPT_NATIVE_PLAYER_DESC, "使用 Twitch 原生播放器開啟直播頻道，讓所有播放器按鈕與聊天補丁也適用於直播。");
+        m.put(OPT_HOLD_2X_SPEED, "長按 2 倍速（隨選視訊）");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "按住已封存的影片或剪輯時以 2 倍速播放，放開後恢復原速。");
+        m.put(OPT_RELOAD_BUTTON, "顯示重新整理直播按鈕");
+        m.put(OPT_RELOAD_BUTTON_DESC, "在喇叭圖示旁顯示原生風格的重新整理按鈕，以便快速重新整理直播。");
+        m.put(ACTION_RELOAD_STREAM, "重新整理直播");
+        m.put(TOAST_RELOADING_STREAM, "正在重新整理直播...");
+        m.put(OPT_HIDE_SHARE, "隱藏分享按鈕");
+        m.put(OPT_HIDE_SHARE_DESC, "隱藏直播、隨選視訊與直式直播畫面上的分享按鈕。");
+        m.put(OPT_HIDE_CLIP, "隱藏剪輯按鈕");
+        m.put(OPT_HIDE_CLIP_DESC, "隱藏直播播放器上的建立剪輯按鈕。");
+        m.put(OPT_HIDE_CAST, "隱藏投放按鈕");
+        m.put(OPT_HIDE_CAST_DESC, "隱藏直播播放器上的 Chromecast / 投放按鈕。");
+        m.put(OPT_HIDE_CONTENT_LABEL, "隱藏觀眾 / 成人內容提示");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "隱藏「針對特定觀眾」橫幅與成人內容提示。");
+        m.put(OPT_HIDE_PROMOTIONS, "隱藏直播推廣");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "隱藏直播畫面上的訂閱、贈送訂閱、升級與 Turbo 推廣。");
+        m.put(OPT_HIDE_BITS, "隱藏購買 Bits 按鈕");
+        m.put(OPT_HIDE_BITS_DESC, "隱藏聊天頂端與輸入列中的「購買 Bits」按鈕。");
+        m.put(OPT_HIDE_LEADERBOARDS, "隱藏禮物與 Cheer 排行榜");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "隱藏聊天上方的禮物訂閱、Bits Cheer 與剪輯排行榜列。");
     }
 
     private static void initEs() {
@@ -610,6 +679,29 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Cancelar");
         m.put(DIALOG_BTN_RESET, "Restablecer");
         m.put(DIALOG_LANG_TITLE, "Seleccionar idioma");
+        m.put(SEC_STREAM_BUTTONS, "BOTONES Y SUPERPOSICIONES DEL DIRECTO");
+        m.put(OPT_NATIVE_PLAYER, "Usar reproductor nativo en directos");
+        m.put(OPT_NATIVE_PLAYER_DESC, "Abre los canales en directo con el reproductor nativo de Twitch para que todos los parches de botones y chat se apliquen también a los directos.");
+        m.put(OPT_HOLD_2X_SPEED, "Mantener para velocidad 2x (VOD)");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "Mantén pulsado un vídeo archivado o clip para reproducirlo a 2x hasta soltar.");
+        m.put(OPT_RELOAD_BUTTON, "Mostrar botón de recargar directo");
+        m.put(OPT_RELOAD_BUTTON_DESC, "Muestra un botón de recarga con el estilo original junto al icono del altavoz para refrescar el directo rápidamente.");
+        m.put(ACTION_RELOAD_STREAM, "Recargar directo");
+        m.put(TOAST_RELOADING_STREAM, "Recargando directo...");
+        m.put(OPT_HIDE_SHARE, "Ocultar botón Compartir");
+        m.put(OPT_HIDE_SHARE_DESC, "Oculta el botón Compartir en directos, VOD y pantallas verticales.");
+        m.put(OPT_HIDE_CLIP, "Ocultar botón Clip");
+        m.put(OPT_HIDE_CLIP_DESC, "Oculta el botón Crear clip en el reproductor.");
+        m.put(OPT_HIDE_CAST, "Ocultar botón de transmisión");
+        m.put(OPT_HIDE_CAST_DESC, "Oculta el botón Chromecast / Cast en el reproductor.");
+        m.put(OPT_HIDE_CONTENT_LABEL, "Ocultar aviso de audiencia / adultos");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "Oculta el banner «Para determinadas audiencias» y el aviso de contenido para adultos.");
+        m.put(OPT_HIDE_PROMOTIONS, "Ocultar promociones del directo");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "Oculta las promociones de Suscribirse, Regalar suscripción, Mejorar y Turbo en las pantallas del directo.");
+        m.put(OPT_HIDE_BITS, "Ocultar botones de comprar Bits");
+        m.put(OPT_HIDE_BITS_DESC, "Oculta los botones «Comprar Bits» en la cabecera y la barra de entrada del chat.");
+        m.put(OPT_HIDE_LEADERBOARDS, "Ocultar clasificaciones de regalos y Cheer");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "Oculta la barra de clasificación de suscripciones regaladas, Cheer con Bits y clips sobre el chat.");
     }
 
     private static void initFr() {
@@ -661,6 +753,29 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Annuler");
         m.put(DIALOG_BTN_RESET, "Réinitialiser");
         m.put(DIALOG_LANG_TITLE, "Choisir la langue");
+        m.put(SEC_STREAM_BUTTONS, "BOUTONS ET SUPERPOSITIONS DU DIRECT");
+        m.put(OPT_NATIVE_PLAYER, "Utiliser le lecteur natif pour les directs");
+        m.put(OPT_NATIVE_PLAYER_DESC, "Ouvre les chaînes en direct avec le lecteur natif de Twitch afin que tous les correctifs de boutons et de chat s'appliquent aussi aux directs.");
+        m.put(OPT_HOLD_2X_SPEED, "Maintenir pour vitesse 2x (VOD)");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "Maintenez le doigt sur une vidéo archivée ou un clip pour lire en 2x jusqu'au relâchement.");
+        m.put(OPT_RELOAD_BUTTON, "Afficher le bouton recharger le direct");
+        m.put(OPT_RELOAD_BUTTON_DESC, "Affiche un bouton de rechargement style d'origine à côté de l'icône haut-parleur pour actualiser rapidement le direct.");
+        m.put(ACTION_RELOAD_STREAM, "Recharger le direct");
+        m.put(TOAST_RELOADING_STREAM, "Rechargement du direct...");
+        m.put(OPT_HIDE_SHARE, "Masquer le bouton Partager");
+        m.put(OPT_HIDE_SHARE_DESC, "Masque le bouton Partager sur les directs, VOD et écrans verticaux.");
+        m.put(OPT_HIDE_CLIP, "Masquer le bouton Clip");
+        m.put(OPT_HIDE_CLIP_DESC, "Masque le bouton Créer un clip dans le lecteur.");
+        m.put(OPT_HIDE_CAST, "Masquer le bouton Cast");
+        m.put(OPT_HIDE_CAST_DESC, "Masque le bouton Chromecast / Cast dans le lecteur.");
+        m.put(OPT_HIDE_CONTENT_LABEL, "Masquer l'avertissement public / mature");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "Masque la bannière « Destiné à certains publics » et l'avertissement de contenu mature.");
+        m.put(OPT_HIDE_PROMOTIONS, "Masquer les promotions du direct");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "Masque les promotions S'abonner, Offrir un sub, Passer à la version supérieure et Turbo sur les écrans du direct.");
+        m.put(OPT_HIDE_BITS, "Masquer les boutons acheter des Bits");
+        m.put(OPT_HIDE_BITS_DESC, "Masque les boutons « Obtenir des Bits » dans l'en-tête et la barre de saisie du chat.");
+        m.put(OPT_HIDE_LEADERBOARDS, "Masquer les classements cadeaux et Cheer");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "Masque la barre de classement des abonnements offerts, Cheer en Bits et clips au-dessus du chat.");
     }
 
     private static void initDe() {
@@ -712,6 +827,29 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Abbrechen");
         m.put(DIALOG_BTN_RESET, "Zurücksetzen");
         m.put(DIALOG_LANG_TITLE, "Sprache wählen");
+        m.put(SEC_STREAM_BUTTONS, "STREAM-BUTTONS & OVERLAYS");
+        m.put(OPT_NATIVE_PLAYER, "Nativen Player für Livestreams verwenden");
+        m.put(OPT_NATIVE_PLAYER_DESC, "Öffnet Live-Kanäle im nativen Twitch-Player, damit alle Player-Button- und Chat-Patches auch für Livestreams gelten.");
+        m.put(OPT_HOLD_2X_SPEED, "Gedrückt halten für 2x-Geschwindigkeit (VODs)");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "Halte einen Finger auf einem archivierten Video oder Clip, um bis zum Loslassen mit 2x-Geschwindigkeit abzuspielen.");
+        m.put(OPT_RELOAD_BUTTON, "Stream neu laden-Button anzeigen");
+        m.put(OPT_RELOAD_BUTTON_DESC, "Zeigt eine Neuladen-Schaltfläche im Original-Stil neben dem Lautsprecher-Symbol, um den Stream schnell zu aktualisieren.");
+        m.put(ACTION_RELOAD_STREAM, "Stream neu laden");
+        m.put(TOAST_RELOADING_STREAM, "Stream wird neu geladen...");
+        m.put(OPT_HIDE_SHARE, "Teilen-Button ausblenden");
+        m.put(OPT_HIDE_SHARE_DESC, "Blendet den Teilen-Button in Livestreams, VODs und vertikalen Stream-Ansichten aus.");
+        m.put(OPT_HIDE_CLIP, "Clip-Button ausblenden");
+        m.put(OPT_HIDE_CLIP_DESC, "Blendet den Clip erstellen-Button im Stream-Player aus.");
+        m.put(OPT_HIDE_CAST, "Cast-Button ausblenden");
+        m.put(OPT_HIDE_CAST_DESC, "Blendet den Chromecast-/Cast-Button im Stream-Player aus.");
+        m.put(OPT_HIDE_CONTENT_LABEL, "Zuschauer-/Erwachsenen-Hinweis ausblenden");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "Blendet das Banner „Für bestimmte Zielgruppen“ und den Hinweis auf nicht jugendfreie Inhalte aus.");
+        m.put(OPT_HIDE_PROMOTIONS, "Stream-Werbung ausblenden");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "Blendet Abonnieren-, Sub verschenken-, Upgrade- und Turbo-Promotions in Stream-Ansichten aus.");
+        m.put(OPT_HIDE_BITS, "Bits-kaufen-Buttons ausblenden");
+        m.put(OPT_HIDE_BITS_DESC, "Blendet die „Bits kaufen“-Buttons in Chat-Kopfzeile und Eingabeleiste aus.");
+        m.put(OPT_HIDE_LEADERBOARDS, "Geschenk- & Cheer-Ranglisten ausblenden");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "Blendet die Ranglistenleiste für Geschenk-Subs, Bits-Cheer und Clips über dem Chat aus.");
     }
 
     private static void initPt() {
@@ -763,6 +901,29 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Cancelar");
         m.put(DIALOG_BTN_RESET, "Restaurar");
         m.put(DIALOG_LANG_TITLE, "Selecionar idioma");
+        m.put(SEC_STREAM_BUTTONS, "BOTÕES E SOBREPOSIÇÕES DA TRANSMISSÃO");
+        m.put(OPT_NATIVE_PLAYER, "Usar player nativo em transmissões ao vivo");
+        m.put(OPT_NATIVE_PLAYER_DESC, "Abre canais ao vivo no player nativo do Twitch para que todos os patches de botões e chat também se apliquem às transmissões ao vivo.");
+        m.put(OPT_HOLD_2X_SPEED, "Segurar para velocidade 2x (VODs)");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "Segure um vídeo arquivado ou clipe para reproduzir em 2x até soltar.");
+        m.put(OPT_RELOAD_BUTTON, "Mostrar botão de recarregar transmissão");
+        m.put(OPT_RELOAD_BUTTON_DESC, "Mostra um botão de recarga no estilo original ao lado do ícone de alto-falante para atualizar a transmissão rapidamente.");
+        m.put(ACTION_RELOAD_STREAM, "Recarregar transmissão");
+        m.put(TOAST_RELOADING_STREAM, "Recarregando transmissão...");
+        m.put(OPT_HIDE_SHARE, "Ocultar botão Compartilhar");
+        m.put(OPT_HIDE_SHARE_DESC, "Oculta o botão Compartilhar em transmissões ao vivo, VODs e telas verticais.");
+        m.put(OPT_HIDE_CLIP, "Ocultar botão Clipe");
+        m.put(OPT_HIDE_CLIP_DESC, "Oculta o botão Criar clipe no player.");
+        m.put(OPT_HIDE_CAST, "Ocultar botão Transmitir");
+        m.put(OPT_HIDE_CAST_DESC, "Oculta o botão Chromecast / Cast no player.");
+        m.put(OPT_HIDE_CONTENT_LABEL, "Ocultar aviso de audiência / conteúdo adulto");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "Oculta o banner \"Destinado a determinadas audiências\" e o aviso de conteúdo adulto.");
+        m.put(OPT_HIDE_PROMOTIONS, "Ocultar promoções da transmissão");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "Oculta as promoções de Inscrever-se, Presentear sub, Fazer upgrade e Turbo nas telas da transmissão.");
+        m.put(OPT_HIDE_BITS, "Ocultar botões de comprar Bits");
+        m.put(OPT_HIDE_BITS_DESC, "Oculta os botões \"Comprar Bits\" no cabeçalho e na barra de entrada do chat.");
+        m.put(OPT_HIDE_LEADERBOARDS, "Ocultar classificações de presentes e Cheer");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "Oculta a barra de classificação de subs presenteados, Cheer com Bits e clipes acima do chat.");
     }
 
     private static void initRu() {
@@ -814,5 +975,28 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Отмена");
         m.put(DIALOG_BTN_RESET, "Сбросить");
         m.put(DIALOG_LANG_TITLE, "Выберите язык");
+        m.put(SEC_STREAM_BUTTONS, "КНОПКИ И ОВЕРЛЕИ СТРИМА");
+        m.put(OPT_NATIVE_PLAYER, "Использовать нативный плеер для стримов");
+        m.put(OPT_NATIVE_PLAYER_DESC, "Открывает прямые эфиры в нативном плеере Twitch, чтобы все патчи кнопок и чата применялись и к стримам.");
+        m.put(OPT_HOLD_2X_SPEED, "Удержание для скорости 2x (записи)");
+        m.put(OPT_HOLD_2X_SPEED_DESC, "Удерживайте палец на записи или клипе для воспроизведения на скорости 2x до отпускания.");
+        m.put(OPT_RELOAD_BUTTON, "Показывать кнопку перезагрузки стрима");
+        m.put(OPT_RELOAD_BUTTON_DESC, "Показывает кнопку перезагрузки в оригинальном стиле рядом со значком динамика для быстрого обновления стрима.");
+        m.put(ACTION_RELOAD_STREAM, "Перезагрузить стрим");
+        m.put(TOAST_RELOADING_STREAM, "Перезагрузка стрима...");
+        m.put(OPT_HIDE_SHARE, "Скрыть кнопку «Поделиться»");
+        m.put(OPT_HIDE_SHARE_DESC, "Скрывает кнопку «Поделиться» на экранах стримов, записей и вертикальных трансляций.");
+        m.put(OPT_HIDE_CLIP, "Скрыть кнопку клипа");
+        m.put(OPT_HIDE_CLIP_DESC, "Скрывает кнопку создания клипа в плеере стрима.");
+        m.put(OPT_HIDE_CAST, "Скрыть кнопку трансляции");
+        m.put(OPT_HIDE_CAST_DESC, "Скрывает кнопку Chromecast / Cast в плеере стрима.");
+        m.put(OPT_HIDE_CONTENT_LABEL, "Скрыть предупреждение о контенте");
+        m.put(OPT_HIDE_CONTENT_LABEL_DESC, "Скрывает баннер «Для определённой аудитории» и предупреждение о контенте для взрослых.");
+        m.put(OPT_HIDE_PROMOTIONS, "Скрыть промо стрима");
+        m.put(OPT_HIDE_PROMOTIONS_DESC, "Скрывает промо-предложения подписки, подарочной подписки, улучшения и Turbo на экранах стримов.");
+        m.put(OPT_HIDE_BITS, "Скрыть кнопки покупки Bits");
+        m.put(OPT_HIDE_BITS_DESC, "Скрывает кнопки «Купить Bits» в заголовке чата и строке ввода.");
+        m.put(OPT_HIDE_LEADERBOARDS, "Скрыть рейтинги подарков и Cheer");
+        m.put(OPT_HIDE_LEADERBOARDS_DESC, "Скрывает панель рейтинга подарочных подписок, Cheer за Bits и клипов над чатом.");
     }
 }
