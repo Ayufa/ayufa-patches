@@ -1,3 +1,9 @@
+## [2.1.0-dev.10](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.9...v2.1.0-dev.10) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **twitch:** reset strip/tooltip state and clean up dev hooks ([0289c47](https://github.com/Ayufa/ayufa-patches/commit/0289c476ee64151272ffc58f0e7cef443ec753b2))
+
 ## [2.1.0-dev.9](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.8...v2.1.0-dev.9) (2026-12-16)
 
 ### 🐛 Bug Fixes
