@@ -74,6 +74,8 @@ public final class TwitchI18n {
     public static final String OPT_PROXY_ENABLED_DESC = "opt_proxy_enabled_desc";
     public static final String OPT_AUTO_FALLBACK = "opt_auto_fallback";
     public static final String OPT_AUTO_FALLBACK_DESC = "opt_auto_fallback_desc";
+    public static final String OPT_AD_SWITCH = "opt_ad_switch";
+    public static final String OPT_AD_SWITCH_DESC = "opt_ad_switch_desc";
     public static final String OPT_SERVER_URL = "opt_server_url";
     public static final String OPT_SERVER_URL_DESC = "opt_server_url_desc";
     public static final String OPT_DISPLAY_ADS = "opt_display_ads";
@@ -274,6 +276,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED_DESC, "Fetches ad-free live playlists via a Turbo proxy server instead of blocking ads in-app. Video streams directly from Twitch CDN.");
         m.put(OPT_AUTO_FALLBACK, "Auto-Fallback on Error");
         m.put(OPT_AUTO_FALLBACK_DESC, "If the primary proxy is unreachable or loses Turbo, automatically relay through the built-in fallback relay (on-device ad swap) and return to the primary proxy once it recovers; direct playback is only used if the relay also fails.");
+        m.put(OPT_AD_SWITCH, "Switch Proxy When Ads Are Detected");
+        m.put(OPT_AD_SWITCH_DESC, "Keeps playback on the on-device relay and monitors the primary playlist. If an ad or ad marker is about to be served (or the primary fails), it immediately switches to the alternate proxy path and swaps the ad out on-device so it is never shown.");
         m.put(OPT_SERVER_URL, "Proxy Server URL");
         m.put(OPT_SERVER_URL_DESC, "Tap to edit or switch to your self-hosted server.");
         m.put(OPT_DISPLAY_ADS, "Block Display & Feed Ads");
@@ -382,6 +386,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED_DESC, "アプリ内で広告を遮断するのではなく、プロキシサーバー経由で広告なしのライブプレイリストを取得します。映像本体は Twitch から直接配信されます。");
         m.put(OPT_AUTO_FALLBACK, "障害時の自動フォールバック");
         m.put(OPT_AUTO_FALLBACK_DESC, "プライマリサーバーの停止や Turbo 切れを検知した場合、内蔵の予備リレー（端末内で広告を差し替え）へ自動切替し、復旧を確認したらプライマリへ自動で戻ります。予備リレーも失敗した場合のみ通常再生へ切り替えます。");
+        m.put(OPT_AD_SWITCH, "?????????????");
+        m.put(OPT_AD_SWITCH_DESC, "??????????????????????????????????????????????????????????????????????????????????????????????????????????");
         m.put(OPT_SERVER_URL, "プロキシサーバー URL");
         m.put(OPT_SERVER_URL_DESC, "タップして接続先 URL を変更（自前サーバーにも対応）。");
         m.put(OPT_DISPLAY_ADS, "ディスプレイ・フィード広告をブロック");
@@ -488,6 +494,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "Turbo 플레이리스트 프록시 사용");
         m.put(OPT_AUTO_FALLBACK, "오류 시 자동 복귀");
         m.put(OPT_AUTO_FALLBACK_DESC, "기본 프록시에 연결할 수 없거나 Turbo가 끊기면 내장 대체 릴레이(기기 내 광고 교체)로 자동 전환하고, 복구되면 기본 프록시로 자동 복귀합니다. 대체 릴레이도 실패할 때만 일반 재생으로 전환합니다.");
+        m.put(OPT_AD_SWITCH, "?? ?? ? ?? ???? ??");
+        m.put(OPT_AD_SWITCH_DESC, "??? ?? ? ???? ???? ?? ???? ????? ?????. ??? ?? ??? ??? ??? ?? ???? ??? ??? ?? ?? ??? ??? ??? ?? ??? ??? ???? ???? ?? ???.");
         m.put(OPT_SERVER_URL, "프록시 서버 URL");
         m.put(OPT_DISPLAY_ADS, "디스플레이 및 피드 광고 차단");
         m.put(OPT_CLIENT_ADS, "클라이언트 광고 거부");
@@ -579,6 +587,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "启用 Turbo 播放列表代理");
         m.put(OPT_AUTO_FALLBACK, "异常时自动回退");
         m.put(OPT_AUTO_FALLBACK_DESC, "当主代理无法连接或失去 Turbo 时，自动切换到内置备用中继（设备内广告替换），恢复后自动切回主代理；仅当备用中继也失败时才回退到普通播放。");
+        m.put(OPT_AD_SWITCH, "??????????");
+        m.put(OPT_AD_SWITCH_DESC, "??????????????????????????????????????????????????????????????????????????");
         m.put(OPT_SERVER_URL, "代理服务器 URL");
         m.put(OPT_DISPLAY_ADS, "拦截展示与信息流广告");
         m.put(OPT_CLIENT_ADS, "拒绝客户端广告");
@@ -670,6 +680,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "啟用 Turbo 播放清單代理");
         m.put(OPT_AUTO_FALLBACK, "錯誤時自動回復");
         m.put(OPT_AUTO_FALLBACK_DESC, "當主要代理無法連線或失去 Turbo 時，自動切換至內建備用中繼（裝置內廣告替換），恢復後自動切回主要代理；僅當備用中繼也失敗時才回復為一般播放。");
+        m.put(OPT_AD_SWITCH, "??????????");
+        m.put(OPT_AD_SWITCH_DESC, "????????????????????????????????????????????????????????????????????????????");
         m.put(OPT_SERVER_URL, "代理伺服器 URL");
         m.put(OPT_DISPLAY_ADS, "攔截顯示與動態廣告");
         m.put(OPT_CLIENT_ADS, "拒絕用戶端廣告");
@@ -761,6 +773,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "Activar proxy de playlist Turbo");
         m.put(OPT_AUTO_FALLBACK, "Respaldo automático");
         m.put(OPT_AUTO_FALLBACK_DESC, "Si el proxy principal no responde o pierde Turbo, cambia automáticamente al relé de respaldo integrado (sustitución de anuncios en el dispositivo) y vuelve al proxy principal cuando se recupera; la reproducción directa solo se usa si el relé también falla.");
+        m.put(OPT_AD_SWITCH, "Cambiar de proxy al detectar anuncios");
+        m.put(OPT_AD_SWITCH_DESC, "Mantiene la reproducci?n a trav?s del rel? del dispositivo y vigila la lista del proxy principal. Si un anuncio o marcador de anuncio est? a punto de reproducirse (o falla el principal), cambia al instante a la ruta de proxy alternativa y sustituye el anuncio en el dispositivo para que nunca se muestre.");
         m.put(OPT_SERVER_URL, "URL del servidor proxy");
         m.put(OPT_DISPLAY_ADS, "Bloquear anuncios visuales");
         m.put(OPT_CLIENT_ADS, "Bloquear anuncios del cliente");
@@ -851,6 +865,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "Activer le proxy de playlist Turbo");
         m.put(OPT_AUTO_FALLBACK, "Repli automatique");
         m.put(OPT_AUTO_FALLBACK_DESC, "Si le proxy principal est injoignable ou perd Turbo, bascule automatiquement vers le relais de secours intégré (remplacement des pubs sur l’appareil) et revient au proxy principal dès son rétablissement ; la lecture directe n’est utilisée que si le relais échoue aussi.");
+        m.put(OPT_AD_SWITCH, "Changer de proxy ? la d?tection de pubs");
+        m.put(OPT_AD_SWITCH_DESC, "Garde la lecture sur le relais de l?appareil et surveille la playlist du proxy principal. Si une pub ou un marqueur publicitaire est sur le point d??tre diffus? (ou en cas de panne du principal), bascule imm?diatement vers le proxy alternatif et remplace la pub sur l?appareil pour qu?elle ne s?affiche jamais.");
         m.put(OPT_SERVER_URL, "URL du serveur proxy");
         m.put(OPT_DISPLAY_ADS, "Bloquer les pubs d'affichage");
         m.put(OPT_CLIENT_ADS, "Bloquer les pubs client");
@@ -941,6 +957,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "Turbo-Playlist-Proxy aktivieren");
         m.put(OPT_AUTO_FALLBACK, "Auto-Fallback bei Fehler");
         m.put(OPT_AUTO_FALLBACK_DESC, "Ist der Hauptproxy nicht erreichbar oder verliert Turbo, wird automatisch auf das integrierte Ausweich-Relais (Werbetausch auf dem Gerät) umgeschaltet und nach Wiederherstellung zum Hauptproxy zurückgekehrt; direkte Wiedergabe nur, wenn auch das Relais ausfällt.");
+        m.put(OPT_AD_SWITCH, "Proxy-Wechsel bei Werbeerkennung");
+        m.put(OPT_AD_SWITCH_DESC, "H?lt die Wiedergabe ?ber das Ger?te-Relais und ?berwacht die Playlist des Hauptproxys. Steht eine Werbung oder ein Werbemarker bevor (oder f?llt der Hauptproxy aus), wird sofort auf den Ausweich-Proxy umgeschaltet und die Werbung auf dem Ger?t ersetzt, sodass sie nie angezeigt wird.");
         m.put(OPT_SERVER_URL, "Proxy-Server-URL");
         m.put(OPT_DISPLAY_ADS, "Display- & Feed-Werbung blockieren");
         m.put(OPT_CLIENT_ADS, "Client-Werbung ablehnen");
@@ -1031,6 +1049,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "Ativar proxy de playlist Turbo");
         m.put(OPT_AUTO_FALLBACK, "Fallback automático");
         m.put(OPT_AUTO_FALLBACK_DESC, "Se o proxy principal ficar inacessível ou perder o Turbo, alterna automaticamente para o relé alternativo integrado (troca de anúncios no dispositivo) e volta ao proxy principal quando ele se recuperar; a reprodução direta só é usada se o relé também falhar.");
+        m.put(OPT_AD_SWITCH, "Trocar de proxy ao detectar an?ncios");
+        m.put(OPT_AD_SWITCH_DESC, "Mant?m a reprodu??o pelo rel? do dispositivo e monitora a playlist do proxy principal. Se um an?ncio ou marcador de an?ncio estiver prestes a ser exibido (ou o principal falhar), alterna na hora para o caminho de proxy alternativo e substitui o an?ncio no dispositivo para que nunca apare?a.");
         m.put(OPT_SERVER_URL, "URL do servidor proxy");
         m.put(OPT_DISPLAY_ADS, "Bloquear anúncios visuais");
         m.put(OPT_CLIENT_ADS, "Bloquear anúncios do cliente");
@@ -1121,6 +1141,8 @@ public final class TwitchI18n {
         m.put(OPT_PROXY_ENABLED, "Включить Turbo-прокси плейлистов");
         m.put(OPT_AUTO_FALLBACK, "Автооткат при сбое");
         m.put(OPT_AUTO_FALLBACK_DESC, "Если основной прокси недоступен или потерял Turbo, автоматически переключается на встроенный резервный ретранслятор (замена рекламы на устройстве) и возвращается к основному прокси после восстановления; прямое воспроизведение используется только при сбое ретранслятора.");
+        m.put(OPT_AD_SWITCH, "???????????? ?????? ??? ??????????? ???????");
+        m.put(OPT_AD_SWITCH_DESC, "??????????????? ???????? ????? ???????????? ?? ??????????, ??????? ?????? ?? ?????????? ????????? ??????. ???? ???-??? ???????? ??????? ??? ?? ?????? (???? ???????? ?????? ??????????), ?? ????? ????????????? ?? ?????????????? ?????? ? ???????? ??????? ?? ??????????, ????? ??? ?? ????????????.");
         m.put(OPT_SERVER_URL, "URL прокси-сервера");
         m.put(OPT_DISPLAY_ADS, "Блокировать баннеры и ленту");
         m.put(OPT_CLIENT_ADS, "Отклонять клиентскую рекламу");
