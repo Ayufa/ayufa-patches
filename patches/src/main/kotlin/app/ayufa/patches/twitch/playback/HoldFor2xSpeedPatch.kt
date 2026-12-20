@@ -45,6 +45,7 @@ val holdFor2xSpeedPatch = bytecodePatch(
     description = "Plays archived videos (VODs) and clips at 2x speed while holding a finger on the player, restoring the original speed on release.",
     default = true,
 ) {
+    category("Twitch")
     compatibleWith(COMPATIBILITY_TWITCH)
     dependsOn(twitchSettingsPatch)
 

@@ -178,20 +178,6 @@ internal object ChatModeSnackbarFingerprint : Fingerprint(
 
 // --- Promotion / upsell fingerprints ---
 
-internal object SubscribeStateFingerprint : Fingerprint(
-    name = "toString",
-    returnType = "Ljava/lang/String;",
-    parameters = emptyList(),
-    filters = listOf(string("Subscribe(buttonStyle=")),
-)
-
-internal object GiftStateFingerprint : Fingerprint(
-    name = "toString",
-    returnType = "Ljava/lang/String;",
-    parameters = emptyList(),
-    filters = listOf(string("GiftASub(isEnabled="), string(", buttonStyle=")),
-)
-
 internal object ChatHeaderButtonsStateFingerprint : Fingerprint(
     name = "toString",
     returnType = "Ljava/lang/String;",
@@ -204,13 +190,6 @@ internal object StreamInfoButtonsStateFingerprint : Fingerprint(
     returnType = "Ljava/lang/String;",
     parameters = emptyList(),
     filters = listOf(string("Visible(buttons="), string(", onNotificationSettingSelected=")),
-)
-
-internal object ChannelPageStateFingerprint : Fingerprint(
-    name = "toString",
-    returnType = "Ljava/lang/String;",
-    parameters = emptyList(),
-    filters = listOf(string("UserProfile(model="), string(", canSubscribe=")),
 )
 
 internal object TurboIngressVisibleFingerprint : Fingerprint(
@@ -235,16 +214,16 @@ internal object TurboAppStartActionFingerprint : Fingerprint(
 )
 
 @Suppress("unused")
-val hideShareAndPromotionsPatch = bytecodePatch(
-    name = "Hide share and promotions",
-    description = "Hides the Share, Clip, and Cast buttons, content classification notices ('Intended for certain audiences'), and promotional upsells (Subscribe, Gift a Sub, Upgrade, Turbo) on stream screens, with independent toggles in Ayufa Settings.",
+val hideShareButtonPatch = bytecodePatch(
+    name = "Hide Share button",
+    description = "Hides the Share button in the player overlay, VOD/clip overlay, and vertical theatre.",
     default = true,
 ) {
+    category("Twitch")
     compatibleWith(COMPATIBILITY_TWITCH)
     dependsOn(twitchSettingsPatch)
 
     execute {
-        // 1. Share button (live overlay, VOD/clip overlay, vertical theatre)
         filterUiFlag(
             PlayerOverlayOptionsFingerprint,
             "PlayerOverlayOptions(isInfoOptionVisible=false, infoOptionContentDescription=null, isShareOptionVisible=",
@@ -254,8 +233,20 @@ val hideShareAndPromotionsPatch = bytecodePatch(
         VerticalShareActionFingerprint.method.addEarlyReturnIfEnabled(
             "$TWITCH_STREAM_UI->isHideShareEnabled()Z",
         )
+    }
+}
 
-        // 2. Clip button (live, VOD/clip, vertical theatre)
+@Suppress("unused")
+val hideClipButtonPatch = bytecodePatch(
+    name = "Hide Clip button",
+    description = "Hides the Clip button on live streams, VODs/clips, and vertical theatre.",
+    default = true,
+) {
+    category("Twitch")
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
         filterUiFlag(
             ClipButtonStateFingerprint,
             "ClipButtonUiState(isClipButtonVisible=",
@@ -266,8 +257,20 @@ val hideShareAndPromotionsPatch = bytecodePatch(
             ", isClipOptionVisible=",
             "$TWITCH_STREAM_UI->clipButtonVisible(Z)Z",
         )
+    }
+}
 
-        // 3. Cast button (AndroidX MediaRouteButton)
+@Suppress("unused")
+val hideCastButtonPatch = bytecodePatch(
+    name = "Hide Cast button",
+    description = "Hides the Chromecast/Cast button on player screens.",
+    default = true,
+) {
+    category("Twitch")
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
         val castVisMethod = CastButtonVisibilityFingerprint.method
         val castVisArgReg = castVisMethod.argumentRegister(0)
         val castVisParam = castVisMethod.argumentParam(0)
@@ -286,42 +289,96 @@ val hideShareAndPromotionsPatch = bytecodePatch(
             0,
             "invoke-static/range { $castThis .. $castThis }, $TWITCH_STREAM_UI->hideCastButton(Landroid/view/View;)V",
         )
+    }
+}
 
-        // 4. Content classification label ("Intended for certain audiences") & mature warning
+@Suppress("unused")
+val hideContentLabelPatch = bytecodePatch(
+    name = "Hide content classification notices",
+    description = "Hides content classification labels ('Intended for certain audiences') and mature content warnings.",
+    default = true,
+) {
+    category("Twitch")
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
         hideContentLabel()
         MatureLabelAcknowledgedFingerprint.method.addReturnTrueIfEnabled(
             "$TWITCH_STREAM_UI->isHideContentLabelEnabled()Z",
         )
+    }
+}
 
-        // 5. Stream promotions (Subscribe, Gift a Sub, Upgrade, Turbo / Try Ad-Free)
-        hideNativeSubscribeButtons()
+@Suppress("unused")
+val hidePromotionsPatch = bytecodePatch(
+    name = "Hide gift & Turbo promotions",
+    description = "Hides Gift a Sub, Upgrade, and Turbo / Try Ad-Free upsells, Turbo signup prompts, and Turbo start dialogs on stream screens while keeping the Subscribe button visible.",
+    default = true,
+) {
+    category("Twitch")
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
         hideChatHeaderPromotions()
         hideStreamInfoPromotions()
-        filterUiFlag(
-            ChannelPageStateFingerprint,
-            ", canSubscribe=",
-            "$TWITCH_STREAM_UI->promotionVisible(Z)Z",
-        )
         hideTurboIngress()
         TurboSignupFingerprint.method.addEarlyReturnIfEnabled(
             "$TWITCH_STREAM_UI->isHidePromotionsEnabled()Z",
         )
         hideTurboStartDialog()
+    }
+}
 
-        // 6. Bits purchase buttons ("ビッツを購入") in chat header & input
+@Suppress("unused")
+val hideBitsPatch = bytecodePatch(
+    name = "Hide Bits buttons",
+    description = "Hides Bits purchase buttons ('Get Bits' / ビッツを購入) in the chat header, input bar, and Bits picker.",
+    default = true,
+) {
+    category("Twitch")
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
         filterUiFlag(ChatHeaderButtonsStateFingerprint, ", isBitsButtonEnabled=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
         filterUiFlag(ChatToolbarStateFingerprint, ", isBitsButtonVisible=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
         filterUiFlag(ChatToolbarStateFingerprint, ", isBitsSpendingTrayVisibleBasedOnInput=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
         filterUiFlag(OneChatStateFingerprint, ", isBitsButtonVisible=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
         filterUiFlag(OneChatStateFingerprint, ", isOneTapEnabled=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
         filterUiFlag(MessageInputConfigFingerprint, ", isBitsPickerVisible=", "$TWITCH_STREAM_UI->bitsVisible(Z)Z")
+    }
+}
 
-        // 7. Gift / Cheer / Clip leaderboards above chat
+@Suppress("unused")
+val hideLeaderboardsPatch = bytecodePatch(
+    name = "Hide leaderboards",
+    description = "Hides Gift, Cheer, and Clip leaderboards above chat.",
+    default = true,
+) {
+    category("Twitch")
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
         listOf(", isCheerEnabled=", ", isGiftSubEnabled=", ", isClipEnabled=").forEach { flag ->
             filterUiFlag(LeaderboardSettingsFingerprint, flag, "$TWITCH_STREAM_UI->leaderboardEnabled(Z)Z")
         }
+    }
+}
 
-        // 8. Suppress annoying player tap tooltip ("設定でチャットモードの切り替えとチャットの表示をカスタマイズ")
+@Suppress("unused")
+val suppressPlayerTooltipsPatch = bytecodePatch(
+    name = "Suppress player tooltips",
+    description = "Suppresses Twitch's recurring player tap tooltips and onboarding bubbles (such as the chat mode/display customization hint).",
+    default = true,
+) {
+    category("Twitch")
+    compatibleWith(COMPATIBILITY_TWITCH)
+    dependsOn(twitchSettingsPatch)
+
+    execute {
         filterUiFlag(BottomControlsViewStateFingerprint, ", isTooltipVisible=", "$TWITCH_STREAM_UI->playerTooltipVisible(Z)Z")
         hideChatModeSnackbar()
         hookTooltipPopupWindows()
@@ -595,108 +652,11 @@ private fun BytecodePatchContext.hideSeekableOverlayShare() {
     )
 }
 
-private fun BytecodePatchContext.hideNativeSubscribeButtons() {
-    val subscribe = SubscribeStateFingerprint.method.definingClass
-    val gift = GiftStateFingerprint.method.definingClass
-    val state = classDefBy(subscribe).superclass
-        ?: throw PatchException("Twitch: Subscribe state has no parent")
-    if (classDefBy(gift).superclass != state) {
-        throw PatchException("Twitch: Subscribe and Gift state parents differ")
-    }
-    val renderers = mutableListOf<Pair<String, String>>()
-    classDefForEach { type ->
-        type.methods.filter {
-            it.parameterTypes.map { p -> p.toString() } == listOf(state) &&
-                it.returnType == "V" &&
-                !AccessFlags.STATIC.isSet(it.accessFlags)
-        }.forEach { renderers += type.type to it.name }
-    }
-    val (type, name) = renderers.singleOrNull()
-        ?: throw PatchException("Twitch: expected one native Subscribe renderer, found ${renderers.size}")
-    val method = mutableClassDefBy(type).methods.single {
-        it.name == name && it.parameterTypes.map { p -> p.toString() } == listOf(state)
-    }
-    val viewField = method.implementation!!.instructions.mapNotNull {
-        ((it as? ReferenceInstruction)?.reference as? FieldReference)
-            ?.takeIf { f -> f.definingClass == type && f.type == "Landroid/view/ViewGroup;" }
-    }.distinctBy { it.toString() }.singleOrNull()
-        ?: throw PatchException("Twitch: Subscribe renderer has no unique button ViewGroup")
-
-    val locals = method.localsCount()
-    val selfIdx = method.thisRegister()
-    val argIdx = method.argumentRegister(0)
-    val selfParam = method.thisParam()
-    val argParam = method.argumentParam(0)
-    if (locals < 1) {
-        throw PatchException("Twitch: Subscribe renderer has no local registers")
-    }
-    if ((selfIdx >= 16 && locals < 2) || (argIdx >= 16 && locals < 3)) {
-        throw PatchException("Twitch: Subscribe renderer lacks scratch low registers (locals=$locals)")
-    }
-    val thisReg = if (selfIdx < 16) selfParam else "v1"
-    val stateReg = if (argIdx < 16) argParam else "v2"
-    val prologue = buildString {
-        if (selfIdx >= 16) appendLine("move-object/from16 v1, $selfParam")
-        if (argIdx >= 16) appendLine("move-object/from16 v2, $argParam")
-    }
-    val visReg = if (argIdx < 16) argParam else "v2"
-    method.addCheckedInstructionsWithLabels(
-        0,
-        """
-            invoke-static {}, $TWITCH_STREAM_UI->isHidePromotionsEnabled()Z
-            move-result v0
-            if-eqz v0, :ayufa_keep_sub
-            $prologue
-            instance-of v0, $stateReg, $subscribe
-            if-nez v0, :ayufa_hide_sub
-            instance-of v0, $stateReg, $gift
-            if-eqz v0, :ayufa_keep_sub
-            :ayufa_hide_sub
-            iget-object v0, $thisReg, $viewField
-            const/16 $visReg, 0x8
-            invoke-virtual { v0, $visReg }, Landroid/view/View;->setVisibility(I)V
-            return-void
-        """,
-        ExternalLabel("ayufa_keep_sub", method.getInstruction(0)),
-    )
-}
-
 private fun BytecodePatchContext.hideChatHeaderPromotions() {
     filterUiFlag(
         ChatHeaderButtonsStateFingerprint,
         ", canShowUpgradeButton=",
         "$TWITCH_STREAM_UI->promotionVisible(Z)Z",
-    )
-    val printer = ChatHeaderButtonsStateFingerprint.method
-    val instructions = printer.implementation!!.instructions.toList()
-    val label = instructions.indices.singleOrNull {
-        ((instructions[it] as? ReferenceInstruction)?.reference as? StringReference)?.string == ", subscriptionState="
-    } ?: throw PatchException("Twitch: chat header buttons state missing subscriptionState")
-    val field = instructions.drop(label + 1).firstOrNull { it.opcode == Opcode.IGET_OBJECT }
-        ?.let { (it as ReferenceInstruction).reference as FieldReference }
-        ?.takeIf { it.definingClass == printer.definingClass }
-        ?: throw PatchException("Twitch: chat header subscriptionState is not a field")
-
-    val writes = mutableClassDefBy(field.definingClass).methods
-        .filter { it.name == "<init>" }
-        .flatMap { method ->
-            method.implementation!!.instructions.withIndex().filter {
-                it.value.opcode == Opcode.IPUT_OBJECT &&
-                    (it.value as ReferenceInstruction).reference.toString() == field.toString()
-            }.map { method to it }
-        }
-    val (constructor, write) = writes.singleOrNull()
-        ?: throw PatchException("Twitch: expected one chat header subscriptionState write, found ${writes.size}")
-    val reg = (write.value as TwoRegisterInstruction).registerA
-    if (reg > 255) throw PatchException("Twitch: subscriptionState register exceeds 8-bit range")
-    val regName = constructor.registerName(reg)
-    constructor.addCheckedInstructions(
-        write.index,
-        """
-            invoke-static/range { $regName .. $regName }, $TWITCH_STREAM_UI->subscriptionButtons(Ljava/lang/Enum;)Ljava/lang/Enum;
-            move-result-object $regName
-            check-cast $regName, ${field.type}
-        """,
     )
 }
 
@@ -708,7 +668,8 @@ private fun BytecodePatchContext.hideStreamInfoPromotions() {
         }
     }
     val instructions = method.implementation!!.instructions.toList()
-    val flags = listOf("isSubscriptionEnabled", "isGiftingEnabled").map { name ->
+    // Keep isSubscriptionEnabled visible; only hide gifting and upgrade promotions.
+    val flags = listOf("isGiftingEnabled").map { name ->
         val call = instructions.indices.singleOrNull { index ->
             val ref = (instructions[index] as? ReferenceInstruction)?.reference as? MethodReference
             instructions[index].opcode == Opcode.INVOKE_VIRTUAL &&

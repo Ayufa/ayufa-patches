@@ -61,6 +61,7 @@ val reloadStreamButtonPatch = bytecodePatch(
     description = "Adds a visible reload button beside the player's speaker (mute/unmute) button to refresh live streams and VODs with one tap.",
     default = true,
 ) {
+    category("Twitch")
     compatibleWith(COMPATIBILITY_TWITCH)
     dependsOn(twitchSettingsPatch)
 

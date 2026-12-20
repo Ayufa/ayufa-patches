@@ -147,7 +147,12 @@ public final class TwitchSettings {
 
     // Convenience getters
     public static boolean isProxyEnabled() { return isEnabled(KEY_PROXY_ENABLED, true); }
-    public static boolean isAutoFallbackEnabled() { return isEnabled(KEY_AUTO_FALLBACK, true); }
+    public static boolean isAutoFallbackEnabled() { return isEnabled(KEY_AUTO_FALLBACK, true) && fallbackRelayPatched(); }
+
+    /** Replaced at patch time when the Auto fallback relay patch is applied. */
+    public static boolean fallbackRelayPatched() {
+        return false;
+    }
     public static boolean isBlockDisplayAdsEnabled() { return isEnabled(KEY_BLOCK_DISPLAY_ADS, true); }
     public static boolean isBlockClientAdsEnabled() { return isEnabled(KEY_BLOCK_CLIENT_ADS, true); }
 

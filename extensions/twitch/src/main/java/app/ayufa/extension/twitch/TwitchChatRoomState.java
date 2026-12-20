@@ -3,7 +3,18 @@ package app.ayufa.extension.twitch;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
+import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.DialogInterface;
+import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -15,12 +26,15 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
+import android.view.Window;
+import android.view.WindowManager;
 import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
@@ -40,14 +54,23 @@ import java.util.WeakHashMap;
  *    are always shown right above the chat input when opening a live stream, then after 4 seconds
  *    smoothly fade out while sliding down behind the chat input bar.
  * 2. Also tucks Twitch's own non-blocking native chat restriction strip after 4 seconds.
- * 3. Collapses the empty chat_header_container band when leaderboards/Bits/Sub buttons are hidden.
+ * 3. Collapses the empty chat_header_container and pinned_chat_and_highlight_container bands when they have no content.
  */
 @SuppressWarnings("unused")
 public final class TwitchChatRoomState {
     private static final String OVERLAY_TAG = "ayufa_room_state_strip";
-    private static final long SHOW_DURATION_MS = 4000L;
-    private static final long SLIDE_DURATION_MS = 420L;
+    private static final long SHOW_DURATION_MS = 12000L;
+    private static final long AFTER_DETAIL_CLOSE_MS = 4000L;
+    private static final long SLIDE_DURATION_MS = 800L;
     private static final long FRESH_ROOMSTATE_WINDOW_MS = 1800L;
+
+    // Chat-like palette for the room-state strip and its detail dialog.
+    private static final int STRIP_BG = 0xFF18181B;
+    private static final int STRIP_STROKE = 0x26FFFFFF;
+    private static final int DIALOG_BG = 0xFF18181B;
+    private static final int TEXT_PRIMARY = 0xFFF4F4F5;
+    private static final int TEXT_SECONDARY = 0xFFADADB8;
+    private static final int ACCENT_PURPLE = 0xFF9146FF;
 
     private static final String[] BLOCKING_KEYWORDS = {
             "ログイン", "log in", "login", "sign in", "ban", "ブロック", "タイムアウト", "timeout"
@@ -258,6 +281,205 @@ public final class TwitchChatRoomState {
         return mins + "分";
     }
 
+    private static String formatMinutesEn(int mins) {
+        if (mins >= 60 * 24 * 30) return (mins / (60 * 24 * 30)) + " months";
+        if (mins >= 60 * 24) return (mins / (60 * 24)) + " days";
+        if (mins >= 60) return (mins / 60) + " hours";
+        return mins + " minutes";
+    }
+
+    private static final class RestrictionDetail {
+        final String title;
+        final String description;
+
+        RestrictionDetail(String title, String description) {
+            this.title = title;
+            this.description = description;
+        }
+    }
+
+    private static List<RestrictionDetail> buildRoomStateDetails(Map<String, String> tags) {
+        boolean ja = "ja".equals(TwitchI18n.resolveLanguage());
+        List<RestrictionDetail> list = new ArrayList<RestrictionDetail>(4);
+        if (tags == null || tags.isEmpty()) return list;
+
+        if ("1".equals(tags.get("r9k"))) {
+            list.add(new RestrictionDetail(
+                    ja ? "重複コメント禁止" : "Unique-Chat Mode",
+                    ja ? "同じ内容のコメントを短時間に連続して送信できません。"
+                            : "The same message cannot be sent repeatedly in a short period."
+            ));
+        }
+        if ("1".equals(tags.get("emote-only"))) {
+            list.add(new RestrictionDetail(
+                    ja ? "エモート限定チャット" : "Emote-Only Chat",
+                    ja ? "エモートのみ送信できます。テキストは送信できません。"
+                            : "Only emotes can be sent; text messages are not allowed."
+            ));
+        }
+        if ("1".equals(tags.get("subs-only"))) {
+            list.add(new RestrictionDetail(
+                    ja ? "サブスクライバー限定チャット" : "Subscribers-Only Chat",
+                    ja ? "このチャンネルのサブスクライバーのみコメントできます。"
+                            : "Only subscribers to this channel can chat."
+            ));
+        }
+        String followers = tags.get("followers-only");
+        if (followers != null) {
+            try {
+                int mins = Integer.parseInt(followers);
+                if (mins >= 0) {
+                    if (mins == 0) {
+                        list.add(new RestrictionDetail(
+                                ja ? "フォロワー限定チャット" : "Followers-Only Chat",
+                                ja ? "このチャンネルをフォローしているユーザーのみコメントできます。"
+                                        : "Only users who follow this channel can chat."
+                        ));
+                    } else {
+                        list.add(new RestrictionDetail(
+                                ja ? ("フォロワー限定 (" + formatMinutesJa(mins) + ")")
+                                        : ("Followers-Only (" + mins + "m)"),
+                                ja ? ("このチャンネルをフォローしてから " + formatMinutesJa(mins)
+                                        + " 経過したユーザーのみコメントできます。")
+                                        : ("Only users who have followed this channel for at least "
+                                        + formatMinutesEn(mins) + " can chat.")
+                        ));
+                    }
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        String slow = tags.get("slow");
+        if (slow != null) {
+            try {
+                int secs = Integer.parseInt(slow);
+                if (secs > 0) {
+                    list.add(new RestrictionDetail(
+                            ja ? ("スローモード (" + secs + "秒)") : ("Slow Mode (" + secs + "s)"),
+                            ja ? ("連続してコメントするには " + secs + " 秒の間隔が必要です。")
+                                    : ("You must wait " + secs + " seconds between messages.")
+                    ));
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return list;
+    }
+
+    private static Activity findActivity(Context ctx) {
+        Context c = ctx;
+        while (c instanceof ContextWrapper) {
+            if (c instanceof Activity) return (Activity) c;
+            Context next = ((ContextWrapper) c).getBaseContext();
+            if (next == null || next == c) break;
+            c = next;
+        }
+        return TwitchSettings.currentActivity();
+    }
+
+    private static Dialog showRoomStateDetailsDialog(Context ctx, List<RestrictionDetail> details) {
+        final Activity activity = findActivity(ctx);
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        boolean ja = "ja".equals(TwitchI18n.resolveLanguage());
+
+        final Dialog dialog = new Dialog(activity, android.R.style.Theme_Material_Dialog_Alert);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable cardBg = new GradientDrawable();
+        cardBg.setColor(DIALOG_BG);
+        cardBg.setCornerRadius(dp(activity, 14));
+        cardBg.setStroke(Math.max(1, dp(activity, 1) / 2), STRIP_STROKE);
+        card.setBackground(cardBg);
+        card.setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 14));
+
+        TextView title = new TextView(activity);
+        title.setText(ja ? "チャット設定" : "Chat Settings");
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        title.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        title.setTextColor(TEXT_PRIMARY);
+        card.addView(title);
+
+        TextView subtitle = new TextView(activity);
+        subtitle.setText(ja ? "このチャンネルで有効な設定" : "Active restrictions in this channel");
+        subtitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+        subtitle.setTextColor(TEXT_SECONDARY);
+        subtitle.setPadding(0, dp(activity, 2), 0, dp(activity, 8));
+        card.addView(subtitle);
+
+        ScrollView scroller = new ScrollView(activity);
+        scroller.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        LinearLayout list = new LinearLayout(activity);
+        list.setOrientation(LinearLayout.VERTICAL);
+
+        for (int i = 0; i < details.size(); i++) {
+            RestrictionDetail d = details.get(i);
+            LinearLayout row = new LinearLayout(activity);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setPadding(0, dp(activity, 9), 0, dp(activity, 9));
+
+            TextView rowTitle = new TextView(activity);
+            rowTitle.setText(d.title);
+            rowTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            rowTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            rowTitle.setTextColor(TEXT_PRIMARY);
+            row.addView(rowTitle);
+
+            TextView rowDesc = new TextView(activity);
+            rowDesc.setText(d.description);
+            rowDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            rowDesc.setTextColor(TEXT_SECONDARY);
+            rowDesc.setLineSpacing(dp(activity, 3), 1f);
+            rowDesc.setPadding(0, dp(activity, 3), 0, 0);
+            row.addView(rowDesc);
+
+            list.addView(row);
+            if (i < details.size() - 1) {
+                View divider = new View(activity);
+                divider.setBackgroundColor(0x1FFFFFFF);
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(activity, 1) / 2));
+                list.addView(divider, dlp);
+            }
+        }
+        scroller.addView(list);
+        card.addView(scroller, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        TextView closeBtn = new TextView(activity);
+        closeBtn.setText(ja ? "閉じる" : "Close");
+        closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        closeBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        closeBtn.setTextColor(Color.WHITE);
+        GradientDrawable btnBg = new GradientDrawable();
+        btnBg.setColor(ACCENT_PURPLE);
+        btnBg.setCornerRadius(dp(activity, 8));
+        closeBtn.setBackground(btnBg);
+        closeBtn.setPadding(dp(activity, 18), dp(activity, 8), dp(activity, 18), dp(activity, 8));
+        closeBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        LinearLayout.LayoutParams btnLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        btnLp.topMargin = dp(activity, 10);
+        btnLp.gravity = Gravity.END;
+        card.addView(closeBtn, btnLp);
+
+        dialog.setContentView(card);
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.88f);
+            w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
+        return dialog;
+    }
+
     private static void notifyWatchers() {
         for (int i = ACTIVE_WATCHERS.size() - 1; i >= 0; i--) {
             RootWatcher w = ACTIVE_WATCHERS.get(i).get();
@@ -436,7 +658,7 @@ public final class TwitchChatRoomState {
         return Math.round(value * ctx.getResources().getDisplayMetrics().density);
     }
 
-    /** Tucks Twitch's own non-blocking native restriction view after 4s if Twitch renders one. */
+    /** Tucks Twitch's own non-blocking native restriction view after 12s if Twitch renders one. */
     private static final class NativeBannerController implements View.OnAttachStateChangeListener {
         private final View banner;
         private String lastText = "";
@@ -571,16 +793,26 @@ public final class TwitchChatRoomState {
      * Watches chat_view_delegate:
      * - Collapses empty chat_header_container band when leaderboards/Bits/Sub buttons are hidden.
      * - Displays the IRC ROOMSTATE summary strip ("重複コメント禁止", "スローモード", etc.) right
-     *   above chat_message_input_view_container when opening a live stream, then after 4 seconds
-     *   fades it out while sliding it down behind the chat input bar.
+     *   above chat_message_input_view_container when opening a live stream, attached to the top of
+     *   the input bar with only its top corners rounded; tapping its info icon opens the detailed
+     *   chat restrictions dialog. After 12 seconds (or 4 seconds after the dialog closes) it fades
+     *   out while sliding down behind the chat input bar.
      */
     private static final class RootWatcher implements View.OnAttachStateChangeListener, ViewTreeObserver.OnGlobalLayoutListener {
         private final View root;
         private ViewTreeObserver observed;
         private int savedHeaderHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
         private boolean headerCollapsed = false;
+        private int savedPinnedHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
+        private boolean pinnedCollapsed = false;
+        private int savedPaidPinnedHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
+        private boolean paidPinnedCollapsed = false;
 
-        private TextView stripView;
+        private LinearLayout stripView;
+        private TextView stripText;
+        private ViewGroup stripHost;
+        private boolean stripInFlow = false;
+        private boolean stripBehindInput = false;
         private long shownVersion = -1L;
         private String shownText = "";
         private boolean stripDismissed = false;
@@ -634,6 +866,8 @@ public final class TwitchChatRoomState {
             try {
                 View header = findByName(root, "chat_header_container");
                 collapseEmptyChatHeader(header);
+                collapseEmptyPinnedBand(findByName(root, "pinned_chat_and_highlight_container"));
+                collapseEmptyPaidPinnedBand(findByName(root, "paid_pinned_chat_container"));
                 applyRoomStateIfNeeded();
                 positionStripAboveInput();
             } catch (Throwable ignored) {
@@ -671,45 +905,93 @@ public final class TwitchChatRoomState {
 
         private void showRoomStateStrip(View input, String text) {
             if (!(root instanceof ViewGroup)) return;
-            ViewGroup hostGroup = (ViewGroup) root;
             if (stripView == null) {
-                View existing = hostGroup.findViewWithTag(OVERLAY_TAG);
-                if (existing instanceof TextView) {
-                    stripView = (TextView) existing;
+                ViewGroup host = null;
+                boolean inFlow = false;
+                boolean behindInput = false;
+                ViewParent inputParent = input.getParent();
+                if (inputParent instanceof ViewGroup) {
+                    ViewGroup parent = (ViewGroup) inputParent;
+                    int inputIndex = parent.indexOfChild(input);
+                    View preceding = inputIndex > 0 ? parent.getChildAt(inputIndex - 1) : null;
+                    if (preceding instanceof ViewGroup && !(preceding instanceof LinearLayout)
+                            && preceding.getVisibility() != View.GONE) {
+                        // Overlay the strip inside the chat content frame that is drawn before the input bar,
+                        // so the input bar naturally covers the strip while it slides down behind it.
+                        host = (ViewGroup) preceding;
+                        inFlow = false;
+                        behindInput = true;
+                    } else if (parent instanceof LinearLayout
+                            && ((LinearLayout) parent).getOrientation() == LinearLayout.VERTICAL) {
+                        host = parent;
+                        inFlow = true;
+                        behindInput = true;
+                    }
+                }
+                if (host == null) {
+                    if (root instanceof LinearLayout && ((LinearLayout) root).getOrientation() == LinearLayout.VERTICAL) {
+                        host = (ViewGroup) root;
+                        inFlow = true;
+                        behindInput = true;
+                    } else if (root instanceof ViewGroup) {
+                        host = (ViewGroup) root;
+                        inFlow = false;
+                        behindInput = false;
+                    }
+                }
+                if (host == null) return;
+
+                View existing = host.findViewWithTag(OVERLAY_TAG);
+                if (!(existing instanceof LinearLayout)) {
+                    existing = ((ViewGroup) root).findViewWithTag(OVERLAY_TAG);
+                }
+                if (existing instanceof LinearLayout && ((LinearLayout) existing).getChildCount() >= 2
+                        && ((LinearLayout) existing).getChildAt(0) instanceof TextView) {
+                    stripView = (LinearLayout) existing;
+                    stripText = (TextView) stripView.getChildAt(0);
+                    ViewParent existingParent = stripView.getParent();
+                    stripHost = existingParent instanceof ViewGroup ? (ViewGroup) existingParent : host;
+                    stripInFlow = stripHost instanceof LinearLayout
+                            && ((LinearLayout) stripHost).getOrientation() == LinearLayout.VERTICAL;
+                    stripBehindInput = stripInFlow || stripHost != root;
                 } else {
-                    stripView = createStripTextView(root.getContext());
-                    if (hostGroup instanceof LinearLayout && ((LinearLayout) hostGroup).getOrientation() == LinearLayout.VERTICAL) {
+                    stripView = createStripView(root.getContext());
+                    stripText = (TextView) stripView.getChildAt(0);
+                    stripHost = host;
+                    stripInFlow = inFlow;
+                    stripBehindInput = behindInput;
+                    if (inFlow) {
                         View directChild = input;
-                        while (directChild != null && directChild.getParent() != hostGroup) {
+                        while (directChild != null && directChild.getParent() != host) {
                             ViewParent p = directChild.getParent();
                             directChild = (p instanceof View) ? (View) p : null;
                         }
-                        int idx = directChild != null ? hostGroup.indexOfChild(directChild) : -1;
-                        if (idx < 0) idx = hostGroup.getChildCount();
+                        int idx = directChild != null ? host.indexOfChild(directChild) : -1;
+                        if (idx < 0) idx = host.getChildCount();
                         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.WRAP_CONTENT
                         );
-                        hostGroup.addView(stripView, idx, lp);
-                    } else if (hostGroup instanceof FrameLayout) {
+                        host.addView(stripView, idx, lp);
+                    } else if (host instanceof FrameLayout) {
                         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.WRAP_CONTENT
                         );
                         lp.gravity = Gravity.TOP | Gravity.START;
-                        hostGroup.addView(stripView, lp);
-                    } else if (hostGroup instanceof RelativeLayout) {
+                        host.addView(stripView, lp);
+                    } else if (host instanceof RelativeLayout) {
                         RelativeLayout.LayoutParams lp = new RelativeLayout.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.WRAP_CONTENT
                         );
-                        hostGroup.addView(stripView, lp);
+                        host.addView(stripView, lp);
                     } else {
                         ViewGroup.LayoutParams lp = new ViewGroup.LayoutParams(
                                 ViewGroup.LayoutParams.MATCH_PARENT,
                                 ViewGroup.LayoutParams.WRAP_CONTENT
                         );
-                        hostGroup.addView(stripView, lp);
+                        host.addView(stripView, lp);
                     }
                 }
             }
@@ -722,7 +1004,7 @@ public final class TwitchChatRoomState {
             // Animator.cancel() dispatches onAnimationEnd synchronously, which sets stripDismissed=true.
             stripDismissed = false;
 
-            stripView.setText(text);
+            stripText.setText(text);
             stripView.setAlpha(1f);
             stripView.setTranslationY(0f);
             stripView.setTranslationZ(4f);
@@ -742,15 +1024,21 @@ public final class TwitchChatRoomState {
             if (stripView == null || stripDismissed || stripAnimating || stripView.getVisibility() != View.VISIBLE) {
                 return;
             }
-            if (root instanceof LinearLayout && ((LinearLayout) root).getOrientation() == LinearLayout.VERTICAL) {
+            if (stripInFlow) {
                 return;
             }
             View input = findByName(root, "chat_message_input_view_container");
             if (input == null || input.getHeight() <= 0) return;
+            ViewGroup host = stripHost;
+            if (host == null) {
+                ViewParent p = stripView.getParent();
+                if (p instanceof ViewGroup) host = (ViewGroup) p;
+            }
+            if (host == null) return;
 
             int stripH = stripView.getHeight();
             if (stripH <= 0) {
-                int w = input.getWidth() > 0 ? input.getWidth() : root.getWidth();
+                int w = input.getWidth() > 0 ? input.getWidth() : host.getWidth();
                 if (w > 0) {
                     stripView.measure(
                             View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
@@ -761,31 +1049,32 @@ public final class TwitchChatRoomState {
             }
             if (stripH <= 0) return;
 
-            int[] rootLoc = new int[2];
+            int[] hostLoc = new int[2];
             int[] inputLoc = new int[2];
-            root.getLocationInWindow(rootLoc);
+            host.getLocationInWindow(hostLoc);
             input.getLocationInWindow(inputLoc);
-            int inputTopInRoot = inputLoc[1] - rootLoc[1];
-            int inputLeftInRoot = inputLoc[0] - rootLoc[0];
+            int inputTopInHost = inputLoc[1] - hostLoc[1];
+            int inputLeftInHost = inputLoc[0] - hostLoc[0];
 
             ViewGroup.LayoutParams lp = stripView.getLayoutParams();
             if (lp != null && input.getWidth() > 0 && lp.width != input.getWidth()) {
                 lp.width = input.getWidth();
                 stripView.setLayoutParams(lp);
             }
-            stripView.setX(inputLeftInRoot);
-            stripView.setY(Math.max(0, inputTopInRoot - stripH));
+            stripView.setX(inputLeftInHost);
+            // Overlap the input bar by 2dp (the input is drawn above the strip) so no seam shows.
+            stripView.setY(Math.max(0, inputTopInHost - stripH + dp(root.getContext(), 2)));
         }
 
         private void animateStripIntoInput() {
-            final TextView strip = stripView;
+            final LinearLayout strip = stripView;
             if (strip == null || stripDismissed || stripAnimating || strip.getVisibility() != View.VISIBLE) {
                 return;
             }
             final int h = strip.getHeight() > 0 ? strip.getHeight() : dp(root.getContext(), 28);
-            final boolean isVerticalLinear = (root instanceof LinearLayout)
-                    && ((LinearLayout) root).getOrientation() == LinearLayout.VERTICAL;
             final float startY = strip.getY();
+            final boolean behindInput = stripBehindInput;
+            final boolean inFlow = stripInFlow;
 
             stripAnimating = true;
             ValueAnimator anim = ValueAnimator.ofFloat(0f, 1f);
@@ -795,16 +1084,10 @@ public final class TwitchChatRoomState {
                 @Override
                 public void onAnimationUpdate(ValueAnimator animation) {
                     float t = (Float) animation.getAnimatedValue();
-                    strip.setAlpha(1f - t);
-                    if (isVerticalLinear) {
-                        strip.setTranslationY(h * t);
-                        ViewGroup.LayoutParams lp = strip.getLayoutParams();
-                        if (lp != null) {
-                            lp.height = Math.max(0, Math.round(h * (1f - t)));
-                            strip.setLayoutParams(lp);
-                        }
-                    } else {
-                        strip.setY(startY + h * t);
+                    // Slide straight down so the strip disappears underneath the chat input bar.
+                    strip.setY(startY + h * t);
+                    if (!behindInput) {
+                        strip.setAlpha(1f - t);
                     }
                 }
             });
@@ -816,13 +1099,13 @@ public final class TwitchChatRoomState {
                     stripDismissed = true;
                     strip.setVisibility(View.GONE);
                     strip.setAlpha(0f);
-                    if (isVerticalLinear) {
+                    strip.setTranslationY(0f);
+                    if (inFlow) {
                         ViewGroup.LayoutParams lp = strip.getLayoutParams();
                         if (lp != null) {
                             lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
                             strip.setLayoutParams(lp);
                         }
-                        strip.setTranslationY(0f);
                     }
                 }
             });
@@ -830,23 +1113,137 @@ public final class TwitchChatRoomState {
             anim.start();
         }
 
-        private static TextView createStripTextView(Context ctx) {
+        private LinearLayout createStripView(Context ctx) {
+            LinearLayout row = new LinearLayout(ctx);
+            row.setTag(OVERLAY_TAG);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(ctx, 12), dp(ctx, 2), dp(ctx, 2), dp(ctx, 2));
+            row.setMinimumHeight(dp(ctx, 40));
+            row.setClickable(true);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openDetails();
+                }
+            });
+
+            GradientDrawable bg = new GradientDrawable();
+            bg.setColor(STRIP_BG);
+            float topRadius = dp(ctx, 12);
+            // Rounded only on the top so the strip visually merges into the chat input bar below.
+            bg.setCornerRadii(new float[]{
+                    topRadius, topRadius,
+                    topRadius, topRadius,
+                    0f, 0f,
+                    0f, 0f
+            });
+            row.setBackground(bg);
+
             TextView tv = new TextView(ctx);
-            tv.setTag(OVERLAY_TAG);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
-            tv.setTextColor(0xFFE4E4EA);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            tv.setTextColor(TEXT_PRIMARY);
             tv.setSingleLine(true);
             tv.setEllipsize(TextUtils.TruncateAt.END);
             tv.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-            int padH = dp(ctx, 12);
-            int padV = dp(ctx, 7);
-            tv.setPadding(padH, padV, padH, padV);
+            row.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
-            GradientDrawable bg = new GradientDrawable();
-            bg.setColor(0xEE18181B);
-            bg.setStroke(Math.max(1, dp(ctx, 1) / 2), 0x22FFFFFF);
-            tv.setBackground(bg);
-            return tv;
+            ImageView info = new ImageView(ctx);
+            boolean ja = "ja".equals(TwitchI18n.resolveLanguage());
+            info.setImageDrawable(new InfoIconDrawable(ctx));
+            info.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            info.setContentDescription(ja ? "チャット設定の詳細を表示" : "Show chat setting details");
+            info.setClickable(true);
+            info.setFocusable(true);
+            info.setPadding(dp(ctx, 8), dp(ctx, 8), dp(ctx, 8), dp(ctx, 8));
+            TypedValue outValue = new TypedValue();
+            if (ctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, outValue, true)) {
+                info.setBackgroundResource(outValue.resourceId);
+            }
+            info.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openDetails();
+                }
+            });
+            row.addView(info, new LinearLayout.LayoutParams(dp(ctx, 40), dp(ctx, 40)));
+            return row;
+        }
+
+        private void openDetails() {
+            Map<String, String> tagsCopy;
+            synchronized (STATE_LOCK) {
+                tagsCopy = new HashMap<String, String>(currentTags);
+            }
+            List<RestrictionDetail> details = buildRoomStateDetails(tagsCopy);
+            if (details.isEmpty()) {
+                MAIN.removeCallbacks(hideStripRunnable);
+                MAIN.postDelayed(hideStripRunnable, SHOW_DURATION_MS);
+                return;
+            }
+            MAIN.removeCallbacks(hideStripRunnable);
+            Context ctx = stripView != null ? stripView.getContext() : root.getContext();
+            final Dialog dialog = showRoomStateDetailsDialog(ctx, details);
+            if (dialog != null) {
+                dialog.setOnDismissListener(new DialogInterface.OnDismissListener() {
+                    @Override
+                    public void onDismiss(DialogInterface d) {
+                        if (root.isAttachedToWindow() && stripView != null && !stripDismissed) {
+                            MAIN.removeCallbacks(hideStripRunnable);
+                            MAIN.postDelayed(hideStripRunnable, AFTER_DETAIL_CLOSE_MS);
+                        }
+                    }
+                });
+            }
+        }
+
+        private static final class InfoIconDrawable extends Drawable {
+            private final Paint paint;
+            private final float density;
+
+            InfoIconDrawable(Context ctx) {
+                density = ctx.getResources().getDisplayMetrics().density;
+                paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+                paint.setColor(0xFFBF94FF);
+                paint.setStrokeCap(Paint.Cap.ROUND);
+            }
+
+            @Override
+            public void draw(Canvas canvas) {
+                Rect b = getBounds();
+                float size = Math.min(b.width(), b.height());
+                if (size <= 0f) return;
+                float cx = b.exactCenterX();
+                float cy = b.exactCenterY();
+                float r = size * 0.40f;
+                float stroke = Math.max(1.5f * density, size * 0.085f);
+                paint.setStrokeWidth(stroke);
+                paint.setStyle(Paint.Style.STROKE);
+                canvas.drawCircle(cx, cy, r, paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(cx, cy - r * 0.42f, stroke * 0.72f, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                canvas.drawLine(cx, cy - r * 0.08f, cx, cy + r * 0.52f, paint);
+                paint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(cx, cy + r * 0.52f, stroke * 0.40f, paint);
+            }
+
+            @Override
+            public void setAlpha(int alpha) {
+                paint.setAlpha(alpha);
+                invalidateSelf();
+            }
+
+            @Override
+            public void setColorFilter(android.graphics.ColorFilter colorFilter) {
+                paint.setColorFilter(colorFilter);
+                invalidateSelf();
+            }
+
+            @Override
+            public int getOpacity() {
+                return PixelFormat.TRANSLUCENT;
+            }
         }
 
         private void collapseEmptyChatHeader(View headerContainer) {
@@ -873,6 +1270,77 @@ public final class TwitchChatRoomState {
                     header.setLayoutParams(lp);
                 }
             }
+        }
+
+        private void collapseEmptyPinnedBand(View pinnedContainer) {
+            if (!(pinnedContainer instanceof ViewGroup)) return;
+            ViewGroup pinned = (ViewGroup) pinnedContainer;
+            boolean hasContent = hasVisiblePinnedContent(pinned);
+            ViewGroup.LayoutParams lp = pinned.getLayoutParams();
+            if (lp == null) return;
+
+            if (!hasContent) {
+                if (lp.height != 0) {
+                    savedPinnedHeight = lp.height;
+                    pinnedCollapsed = true;
+                    lp.height = 0;
+                    pinned.setLayoutParams(lp);
+                }
+            } else if (pinnedCollapsed) {
+                pinnedCollapsed = false;
+                if (lp.height == 0) {
+                    lp.height = savedPinnedHeight;
+                    pinned.setLayoutParams(lp);
+                }
+            }
+        }
+
+        private void collapseEmptyPaidPinnedBand(View paidPinnedContainer) {
+            if (!(paidPinnedContainer instanceof ViewGroup)) return;
+            ViewGroup paidPinned = (ViewGroup) paidPinnedContainer;
+            boolean hasContent = hasVisiblePinnedContent(paidPinned);
+            ViewGroup.LayoutParams lp = paidPinned.getLayoutParams();
+            if (lp == null) return;
+
+            if (!hasContent) {
+                if (lp.height != 0) {
+                    savedPaidPinnedHeight = lp.height;
+                    paidPinnedCollapsed = true;
+                    lp.height = 0;
+                    paidPinned.setLayoutParams(lp);
+                }
+            } else if (paidPinnedCollapsed) {
+                paidPinnedCollapsed = false;
+                if (lp.height == 0) {
+                    lp.height = savedPaidPinnedHeight;
+                    paidPinned.setLayoutParams(lp);
+                }
+            }
+        }
+
+        private static boolean hasVisiblePinnedContent(View view) {
+            if (view == null || view.getVisibility() != View.VISIBLE) return false;
+            if (view instanceof TextView) {
+                if (view instanceof EditText) return false;
+                CharSequence text = ((TextView) view).getText();
+                return text != null && text.toString().trim().length() > 0;
+            }
+            if (view instanceof ImageView) {
+                return ((ImageView) view).getDrawable() != null;
+            }
+            if (view instanceof ViewGroup) {
+                ViewGroup group = (ViewGroup) view;
+                String cls = view.getClass().getName();
+                if (cls.contains("Compose") && view.getWidth() > 0 && view.getHeight() > 0) {
+                    return true;
+                }
+                for (int i = 0; i < group.getChildCount(); i++) {
+                    if (hasVisiblePinnedContent(group.getChildAt(i))) return true;
+                }
+                return false;
+            }
+            CharSequence desc = view.getContentDescription();
+            return desc != null && desc.toString().trim().length() > 0;
         }
 
         private static boolean hasVisibleHeaderContent(ViewGroup group) {

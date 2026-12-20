@@ -48,6 +48,12 @@ public final class TwitchReloadButton {
             "ミュート", "消音", "音声", "音量", "mute", "unmute", "audio", "sound", "volume"
     };
 
+    private static final String[] SETTINGS_OVERLAY_IDS = {
+            "stream_settings_container",
+            "multi_option_settings",
+            "view_mode_settings_compose"
+    };
+
     private static final class AttachedPlayer {
         final WeakReference<View> view;
         final long order;
@@ -251,25 +257,57 @@ public final class TwitchReloadButton {
 
     private static ViewGroup findMeasuredOverlayHost(View seed, ViewGroup playerScope) {
         int minSize = dp(seed.getContext(), 120);
-        // Prefer playerScope itself if it is measured and not a LinearLayout, because it spans
-        // both player_control_overlay and bottom_player_overlay_controls.
-        if (!(playerScope instanceof LinearLayout)
-                && playerScope.getWidth() >= minSize
-                && playerScope.getHeight() >= minSize) {
-            return playerScope;
-        }
         ViewParent p = seed.getParent();
         int depth = 0;
-        while (p instanceof ViewGroup && depth < 8) {
+        ViewGroup best = null;
+        while (p instanceof ViewGroup && depth < 10) {
             ViewGroup g = (ViewGroup) p;
-            if (containsChatViews(g)) break;
+            String name = resourceEntryName(g);
+            // Stop before leaving the player overlay layer. In particular, never attach directly
+            // to video_presenter_container or theatre_root_container: bringToFront() there puts the
+            // reload button above stream settings bottom sheets (which live in theatre_root_container).
+            if (containsChatViews(g) || isOutsidePlayerOverlay(name)) {
+                break;
+            }
             if (!(g instanceof LinearLayout) && g.getWidth() >= minSize && g.getHeight() >= minSize) {
-                return g;
+                best = g;
+            }
+            if (g == playerScope || "player_overlay_container".equals(name)
+                    || "overlay_frame".equals(name) || "player_view_delegate".equals(name)) {
+                break;
             }
             p = g.getParent();
             depth++;
         }
+        if (best != null) return best;
+        if (playerScope != null) {
+            View overlayContainer = findByIdName(playerScope, "player_overlay_container");
+            if (overlayContainer instanceof ViewGroup) {
+                ViewGroup container = (ViewGroup) overlayContainer;
+                if (container.getWidth() >= minSize && container.getHeight() >= minSize) {
+                    return container;
+                }
+            }
+        }
         return null;
+    }
+
+    private static boolean isOutsidePlayerOverlay(String name) {
+        return "video_presenter_container".equals(name)
+                || "draggable_layout".equals(name)
+                || "draggable_container".equals(name)
+                || "theatre_root_container".equals(name)
+                || "fullscreen_layout".equals(name);
+    }
+
+    private static String resourceEntryName(View view) {
+        int id = view.getId();
+        if (id == View.NO_ID || id == 0) return null;
+        try {
+            return view.getResources().getResourceEntryName(id);
+        } catch (Throwable ignored) {
+            return null;
+        }
     }
 
     private static ImageView createBaseReloadImageView(Context ctx) {
@@ -294,6 +332,22 @@ public final class TwitchReloadButton {
             public void onClick(View v) {
                 if (!TwitchSettings.isReloadButtonEnabled()) return;
                 triggerReload(v);
+            }
+        });
+        reloadBtn.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override
+            public boolean onLongClick(View v) {
+                if (!TwitchSettings.isReloadButtonEnabled()) return false;
+                try {
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    Toast.makeText(
+                            v.getContext().getApplicationContext(),
+                            TwitchSettingsUi.statusSummary(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                } catch (Throwable ignored) {
+                }
+                return true;
             }
         });
         return reloadBtn;
@@ -353,7 +407,7 @@ public final class TwitchReloadButton {
     }
 
     private static void syncInlineState(ImageView reloadBtn, ViewGroup row, ViewGroup playerScope) {
-        boolean enabled = TwitchSettings.isReloadButtonEnabled();
+        boolean enabled = TwitchSettings.isReloadButtonEnabled() && !isSettingsOverlayOpen(row);
         int desired = enabled ? View.VISIBLE : View.GONE;
         if (reloadBtn.getVisibility() != desired) {
             reloadBtn.setVisibility(desired);
@@ -387,7 +441,8 @@ public final class TwitchReloadButton {
                 && controlRef.getVisibility() == View.VISIBLE
                 && effectiveAlpha(controlRef, overlay) > 0.03f;
 
-        int desiredVis = (enabled && controlsShown) ? View.VISIBLE : View.GONE;
+        boolean settingsOpen = isSettingsOverlayOpen(seed);
+        int desiredVis = (enabled && controlsShown && !settingsOpen) ? View.VISIBLE : View.GONE;
         if (reloadBtn.getVisibility() != desiredVis) {
             reloadBtn.setVisibility(desiredVis);
         }
@@ -424,6 +479,25 @@ public final class TwitchReloadButton {
             reloadBtn.setX(overlayW - btnW - dp(ctx, 56));
             reloadBtn.setY(overlayH - btnH - dp(ctx, 12));
         }
+    }
+
+    private static boolean isSettingsOverlayOpen(View anchor) {
+        if (anchor == null) return false;
+        try {
+            View root = anchor.getRootView();
+            if (root == null) return false;
+            String pkg = root.getContext().getPackageName();
+            for (String name : SETTINGS_OVERLAY_IDS) {
+                int id = root.getResources().getIdentifier(name, "id", pkg);
+                if (id == 0) continue;
+                View overlay = root.findViewById(id);
+                if (overlay != null && overlay.getVisibility() == View.VISIBLE && overlay.isShown()) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     private static float effectiveAlpha(View v, View stopAt) {
