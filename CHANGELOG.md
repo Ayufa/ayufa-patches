@@ -1,3 +1,9 @@
+## [2.1.0-dev.11](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.10...v2.1.0-dev.11) (2026-12-20)
+
+### ✨ New Features
+
+* **twitch:** add auto fallback relay, split patches by feature, and polish chat UI ([1c8fe70](https://github.com/Ayufa/ayufa-patches/commit/1c8fe701b08a6751877fdf69d6add26f6d936d6c))
+
 ## [2.1.0-dev.10](https://github.com/Ayufa/ayufa-patches/compare/v2.1.0-dev.9...v2.1.0-dev.10) (2026-12-19)
 
 ### 🐛 Bug Fixes
