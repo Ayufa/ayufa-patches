@@ -1,3 +1,13 @@
+## [4.0.0](https://github.com/Ayufa/ayufa-patches/compare/v2.3.0...v4.0.0) (2026-12-26)
+
+### ✨ New Features
+
+* **simeji:** add MicroG Google Sign-In patch ([44039b2](https://github.com/Ayufa/ayufa-patches/commit/44039b2fa2ec989c11cd166720812778787d14b5))
+
+### 🚀 Versioning
+
+* The major version now matches the number of supported apps (4 apps = 4.0.0): new features bump the minor version, bug fixes bump the patch version, and adding a new app bumps the major version.
+
 ## [2.3.0](https://github.com/Ayufa/ayufa-patches/compare/v2.2.1...v2.3.0) (2026-12-26)
 
 ### ✨ New Features

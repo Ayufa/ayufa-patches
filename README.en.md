@@ -50,6 +50,8 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 
 <sub>Also includes 1 universal patch (Disable Sentry telemetry).</sub>
 
+<sub>Versions use `major.minor.patch`: major = number of supported apps (4 apps → `4.0.0`), minor = new features, patch = bug fixes; adding an app bumps the major version.</sub>
+
 ### Notes
 
 **Simeji (`23.8`)**

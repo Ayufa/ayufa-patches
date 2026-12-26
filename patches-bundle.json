@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T07:52:47",
-  "description": "## [2.3.0](https://github.com/Ayufa/ayufa-patches/compare/v2.2.1...v2.3.0) (2026-12-26)\n\n### ✨ New Features\n\n* **simeji:** add MicroG Google Sign-In patch ([44039b2](https://github.com/Ayufa/ayufa-patches/commit/44039b2fa2ec989c11cd166720812778787d14b5))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v2.3.0/patches-2.3.0.mpp",
+  "created_at": "2026-12-26T07:59:07",
+  "description": "## [4.0.0](https://github.com/Ayufa/ayufa-patches/compare/v2.3.0...v4.0.0) (2026-12-26)\n\n### ✨ New Features\n\n* **simeji:** add MicroG Google Sign-In patch ([44039b2](https://github.com/Ayufa/ayufa-patches/commit/44039b2fa2ec989c11cd166720812778787d14b5))\n\n### 🚀 Versioning\n\n* The major version now matches the number of supported apps (4 apps = 4.0.0): new features bump the minor version, bug fixes bump the patch version, and adding a new app bumps the major version.",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.0.0/patches-4.0.0.mpp",
   "signature_download_url": "",
-  "version": "2.3.0"
+  "version": "4.0.0"
 }

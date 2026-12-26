@@ -50,6 +50,8 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 
 <sub>※ ほかに汎用パッチ（Disable Sentry telemetry）を 1 件含みます。</sub>
 
+<sub>バージョンは「対応アプリ数.新機能.不具合」の形式です（4 アプリなら `4.0.0`、新機能は真ん中、不具合は末尾、新アプリは先頭が増えます）。</sub>
+
 ### メモ・注意点
 
 **Simeji (`23.8`)**
@@ -81,7 +83,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v2.3.0](https://github.com/Ayufa/ayufa-patches/releases/tag/v2.3.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;123 patches total
+> **[v4.0.0](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;123 patches total
 <details>
 <summary>📦 Simeji&nbsp;&nbsp;•&nbsp;&nbsp;15 patches</summary>
 <br>
