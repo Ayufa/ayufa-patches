@@ -72,10 +72,6 @@ public final class TwitchChatRoomState {
     private static final int TEXT_SECONDARY = 0xFFADADB8;
     private static final int ACCENT_PURPLE = 0xFF9146FF;
 
-    private static final String[] BLOCKING_KEYWORDS = {
-            "ログイン", "log in", "login", "sign in", "ban", "ブロック", "タイムアウト", "timeout"
-    };
-
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Map<View, NativeBannerController> CONTROLLERS = new WeakHashMap<View, NativeBannerController>();
     private static final List<WeakReference<RootWatcher>> ACTIVE_WATCHERS = new ArrayList<WeakReference<RootWatcher>>();
@@ -261,8 +257,17 @@ public final class TwitchChatRoomState {
             } catch (NumberFormatException ignored) {
             }
         }
-        // Slow mode is intentionally omitted from the room-state notice. Users asked for the
-        // persistent slow-mode indicator not to be shown; other active restrictions still appear.
+        String slow = tags.get("slow");
+        if (slow != null) {
+            try {
+                int secs = Integer.parseInt(slow);
+                if (secs > 0) {
+                    parts.add(ja ? ("スローモード (" + secs + "秒)") : ("Slow Mode (" + secs + "s)"));
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
+
         if (parts.isEmpty()) return "";
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < parts.size(); i++) {
@@ -347,7 +352,20 @@ public final class TwitchChatRoomState {
             } catch (NumberFormatException ignored) {
             }
         }
-        // Slow mode is hidden from the details dialog as well.
+        String slow = tags.get("slow");
+        if (slow != null) {
+            try {
+                int secs = Integer.parseInt(slow);
+                if (secs > 0) {
+                    list.add(new RestrictionDetail(
+                            ja ? ("スローモード (" + secs + "秒)") : ("Slow Mode (" + secs + "s)"),
+                            ja ? ("連続してコメントするには " + secs + " 秒の間隔が必要です。")
+                                    : ("You must wait " + secs + " seconds between messages.")
+                    ));
+                }
+            } catch (NumberFormatException ignored) {
+            }
+        }
         return list;
     }
 
@@ -626,7 +644,6 @@ public final class TwitchChatRoomState {
         if (banner == null || containsEditText(banner)) return;
         if (OVERLAY_TAG.equals(banner.getTag())) return;
         String text = collectText(banner);
-        if (text.isEmpty() || isBlockingPrompt(text)) return;
 
         NativeBannerController controller;
         synchronized (CONTROLLERS) {
@@ -638,28 +655,6 @@ public final class TwitchChatRoomState {
             }
         }
         controller.onTextVisible(text);
-    }
-
-    private static boolean isSlowModeText(String text) {
-        if (text == null) return false;
-        String lower = text.toLowerCase(Locale.ROOT);
-        return lower.contains("slow")
-                || text.contains("スローモード")
-                || text.contains("슬로우 모드")
-                || text.contains("慢速")
-                || lower.contains("modo lento")
-                || lower.contains("langsamer")
-                || lower.contains("mode lent")
-                || lower.contains("медленн");
-    }
-
-    private static boolean isBlockingPrompt(String text) {
-        if (text == null) return false;
-        String lower = text.toLowerCase(Locale.ROOT);
-        for (String kw : BLOCKING_KEYWORDS) {
-            if (lower.contains(kw)) return true;
-        }
-        return false;
     }
 
     private static boolean containsEditText(View v) {
@@ -735,41 +730,11 @@ public final class TwitchChatRoomState {
         }
 
         void onTextVisible(String text) {
-            if (text == null || text.isEmpty()) return;
-            if (isSlowModeText(text)) {
-                MAIN.removeCallbacks(tuckRunnable);
-                timerScheduled = false;
-                lastText = text;
-                if (!suppressed || banner.getVisibility() != View.GONE) {
-                    suppress();
-                }
-                return;
-            }
-            if (suppressed) {
-                suppressed = false;
-                banner.setVisibility(View.VISIBLE);
-                restore();
-            }
-            if (text.equals(lastText) && (animating || tucked)) {
-                if (animating) return;
-                ViewGroup.LayoutParams lp = banner.getLayoutParams();
-                if (lp != null && lp.height != 0) {
-                    lp.height = 0;
-                    banner.setLayoutParams(lp);
-                }
-                banner.setAlpha(0f);
-                return;
-            }
-            if (!text.equals(lastText)) {
-                lastText = text;
-                tucked = false;
-                timerScheduled = false;
-                MAIN.removeCallbacks(tuckRunnable);
-                restore();
-            }
-            if (!tucked && !timerScheduled && banner.isShown() && banner.getHeight() > 0) {
-                timerScheduled = true;
-                MAIN.postDelayed(tuckRunnable, SHOW_DURATION_MS);
+            // All native restriction labels are suppressed; the mod's own room-state notice
+            // (which includes slow mode and other room restrictions) replaces them.
+            lastText = text == null ? "" : text;
+            if (!suppressed || banner.getVisibility() != View.GONE) {
+                suppress();
             }
         }
 
