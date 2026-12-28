@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-26T07:59:07",
-  "description": "## [4.0.0](https://github.com/Ayufa/ayufa-patches/compare/v2.3.0...v4.0.0) (2026-12-26)\n\n### ✨ New Features\n\n* **simeji:** add MicroG Google Sign-In patch ([44039b2](https://github.com/Ayufa/ayufa-patches/commit/44039b2fa2ec989c11cd166720812778787d14b5))\n\n### 🚀 Versioning\n\n* The major version now matches the number of supported apps (4 apps = 4.0.0): new features bump the minor version, bug fixes bump the patch version, and adding a new app bumps the major version.",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.0.0/patches-4.0.0.mpp",
+  "created_at": "2026-12-28T04:29:34",
+  "description": "## [4.1.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.0.0...v4.1.0-dev.1) (2026-12-28)\n\n### ✨ New Features\n\n* **twitch:** port VideoAdBlockForTwitch v6.1 on-device ad swap and support Twitch 32.5.0 ([8b1ee17](https://github.com/Ayufa/ayufa-patches/commit/8b1ee17e45bb8bb27ab1a9cd0b4ee65d9ddbf1a7))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.1.0-dev.1/patches-4.1.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "4.0.0"
+  "version": "4.1.0-dev.1"
 }
