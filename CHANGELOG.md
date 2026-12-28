@@ -1,3 +1,9 @@
+## [4.1.0](https://github.com/Ayufa/ayufa-patches/compare/v4.0.0...v4.1.0) (2026-12-28)
+
+### ✨ New Features
+
+* **twitch:** port VideoAdBlockForTwitch v6.1 on-device ad swap and support Twitch 32.5.0 ([8b1ee17](https://github.com/Ayufa/ayufa-patches/commit/8b1ee17e45bb8bb27ab1a9cd0b4ee65d9ddbf1a7))
+
 ## [4.1.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.0.0...v4.1.0-dev.1) (2026-12-28)
 
 ### ✨ New Features
