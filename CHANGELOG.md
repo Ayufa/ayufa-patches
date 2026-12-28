@@ -1,3 +1,9 @@
+## [4.2.1-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.2.0...v4.2.1-dev.1) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **twitch:** skip unlinked drop campaigns when auto-claiming drops ([3dd12d9](https://github.com/Ayufa/ayufa-patches/commit/3dd12d976f381bb230be2aee77020f608d4b8831))
+
 ## [4.2.0](https://github.com/Ayufa/ayufa-patches/compare/v4.1.0...v4.2.0) (2026-12-28)
 
 ### ✨ New Features
