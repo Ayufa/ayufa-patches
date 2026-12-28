@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T07:52:19",
-  "description": "## [4.2.1-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.2.0...v4.2.1-dev.1) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **twitch:** skip unlinked drop campaigns when auto-claiming drops ([3dd12d9](https://github.com/Ayufa/ayufa-patches/commit/3dd12d976f381bb230be2aee77020f608d4b8831))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.2.1-dev.1/patches-4.2.1-dev.1.mpp",
+  "created_at": "2026-12-28T09:07:04",
+  "description": "## [4.3.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.2.1-dev.1...v4.3.0-dev.1) (2026-12-28)\n\n### ✨ New Features\n\n* **twitch:** add 7TV emotes and hide slow mode indicator ([3fac9c0](https://github.com/Ayufa/ayufa-patches/commit/3fac9c0172dfc04ca7dbc5deee7fee627d8b3d66))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.1/patches-4.3.0-dev.1.mpp",
   "signature_download_url": "",
-  "version": "4.2.1-dev.1"
+  "version": "4.3.0-dev.1"
 }

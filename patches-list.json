@@ -1,7 +1,36 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "4.2.1-dev.1",
+  "version": "4.3.0-dev.1",
   "patches": [
+    {
+      "name": "7TV emotes",
+      "description": "Replaces 7TV global and channel emote names in live chat messages with inline emote images.",
+      "default": true,
+      "category": "Twitch",
+      "compatiblePackages": [
+        {
+          "packageName": "tv.twitch.android.app",
+          "name": "Twitch",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#9146FF",
+          "signatures": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "32.5.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "AIアシスタントのアイコンを非表示",
       "description": "キーボード右上に表示されるロボット（AIアシスタント）のアイコンと吹き出しメッセージを非表示にします。アイコンがあった一番上の帯も畳むので、空の帯は残りません。入力・変換には影響しません。有効・無効はアプリ内設定（Ayufaパッチ設定）でいつでも切り替えられます。",
@@ -953,7 +982,7 @@
     },
     {
       "name": "Chat restriction notices",
-      "description": "Shows a chat-native notice above the chat input with the active channel restrictions (followers-only, subscribers-only, emote-only, unique chat, slow mode), an info button with setting details, and longer display before auto-hiding.",
+      "description": "Shows a chat-native notice above the chat input with active channel restrictions (followers-only, subscribers-only, emote-only, unique chat) and an info button with setting details. Slow mode is never shown.",
       "default": true,
       "category": "Twitch",
       "compatiblePackages": [

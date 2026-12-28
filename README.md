@@ -84,7 +84,50 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v4.2.1-dev.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.2.1-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;123 patches total
+> **[v4.3.0-dev.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;124 patches total
+<details>
+<summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;27 patches</summary>
+<br>
+
+**Package name:** `tv.twitch.android.app`
+
+**🎯 Supported versions:**
+
+| 32.5.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [7TV emotes](#7tv-emotes) | Replaces 7TV global and channel emote names in live chat messages with inline emote images. |  |
+| [Auto fallback relay](#auto-fallback-relay) | プライマリのプロキシサーバーが利用できない、または Turbo を失った場合に、端末内の予備リレーへ自動で切り替えます。プライマリ復旧後は自動でプライマリへ戻り、現在の経路と状態は Ayufa 設定画面やリロードボタン長押しで確認できます。 |  |
+| [Auto-claim Drops](#auto-claim-drops) | チャンネル通知に受け取り可能な Drops が表示されたら自動で受け取ります。 |  |
+| [Auto-claim channel points](#auto-claim-channel-points) | チャット欄にボーナス宝箱が表示された際、チャンネルポイントを自動で受け取ります。 |  |
+| [Ayufa Twitch settings](#ayufa-twitch-settings) | Twitch の設定画面に独自デザインの「Ayufa設定」を追加します。端末のシステム言語に自動で対応（10言語）し、Turbo プレイリストプロキシの現在の経路・接続状態確認、サーバーURL変更、各種機能のオン/オフをアプリ内からリアルタイムで切り替えられます。 |  |
+| [Background audio](#background-audio) | 配信を離れた際のバックグラウンド音声再生の既定値（常に再生／ヘッドホン・スピーカー接続時／オフ）を変更します。 |  |
+| [Block display & tracker ads](#block-display-tracker-ads) | ディスプレイ広告・フィード広告・音声広告・トラッカーおよびネイティブプレイヤーの広告関連リクエストをブロックします。 |  |
+| [Block update prompts](#block-update-prompts) | 任意および必須のアプリ更新通知ダイアログを非表示にします。 |  |
+| [Chat restriction notices](#chat-restriction-notices) | フォロワー限定・サブスク限定・エモート限定・重複コメント禁止・スローモードなどのチャット制限を、チャット入力欄の上にチャット風の通知で表示します。情報アイコンから詳細を確認でき、表示時間も長めです。 |  |
+| [Chat timestamps](#chat-timestamps) | ライブチャットの各メッセージの前に送信時刻を表示します。 |  |
+| [Decline client-side ads](#decline-client-side-ads) | クライアント側の動画広告リクエストを拒否し、Twitch が広告を挿入しないようにします。 |  |
+| [Hide Bits buttons](#hide-bits-buttons) | チャットヘッダー・入力欄・Bits ピッカーの「ビッツを購入」ボタンを非表示にします。 |  |
+| [Hide Cast button](#hide-cast-button) | プレイヤー画面のキャストボタンを非表示にします。 |  |
+| [Hide Clip button](#hide-clip-button) | ライブ配信・VOD／クリップ・縦画面シアターのクリップボタンを非表示にします。 |  |
+| [Hide Share button](#hide-share-button) | プレイヤーオーバーレイ・VOD／クリップ・縦画面シアターの共有ボタンを非表示にします。 |  |
+| [Hide content classification notices](#hide-content-classification-notices) | コンテンツ分類ラベル（「一部の視聴者向け」など）や成熟したコンテンツの警告を非表示にします。 |  |
+| [Hide gift & Turbo promotions](#hide-gift-turbo-promotions) | 配信画面のギフト・アップグレード・Turbo／広告なし案内などのプロモーション表示を非表示にします（Subscribe ボタンは残します）。 |  |
+| [Hide leaderboards](#hide-leaderboards) | チャット上のギフト・チア・クリップのランキングを非表示にします。 |  |
+| [Hold for 2x speed](#hold-for-2x-speed) | アーカイブ動画（VOD）やクリップを長押ししている間だけ 2 倍速で再生し、指を離すと元の速度に戻します（ライブ配信はそのまま）。 |  |
+| [Ignore chat clears](#ignore-chat-clears) | チャット一括消去（CLEARCHAT）後も表示中のチャット履歴を保持します。 |  |
+| [Native player for live streams](#native-player-for-live-streams) | ライブ配信を Twitch のネイティブプレイヤーで再生するようになり、ネイティブプレイヤーの操作や各種 Twitch パッチがライブ配信でも動作します。 |  |
+| [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残します。 |  |
+| [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |
+| [Show reload stream button](#show-reload-stream-button) | プレイヤーのスピーカー（ミュート）ボタンの横にリロードボタンを表示し、ワンタップで配信・VOD を再読み込みできるようにします。 |  |
+| [Startup tab](#startup-tab) | Twitch 起動時に最初に開く画面（ホーム／ブラウズ／フォロー中／アクティビティ）をパッチオプションおよびアプリ内設定から選択できます。 | • Startup Tab |
+| [Suppress player tooltips](#suppress-player-tooltips) | プレイヤーをタップした際のツールチップやオンボーディングのヒント（チャット表示カスタマイズ案内など）を非表示にします。 |  |
+| [Turbo playlist proxy](#turbo-playlist-proxy) | アプリ内で広告を遮断するのではなく、プロキシサーバー経由で広告なしのライブ HLS プレイリストを取得します。映像本体は Twitch CDN から直接配信され、/health 監視と Auto fallback relay による自動フォールバックに対応しています。 | • Turbo Proxy Server URL |
+
+</details>
+
 <details>
 <summary>📦 Simeji&nbsp;&nbsp;•&nbsp;&nbsp;15 patches</summary>
 <br>
@@ -208,48 +251,6 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Spoof signature](#spoof-signature) | Spoofs the app signature to pass integrity checks. |  |
 | [Strip image metadata](#strip-image-metadata) | Removes EXIF metadata, including the GPS capture location, from images sent in original quality, while keeping the picture and its orientation intact. |  |
 | [Version info patch](#version-info-patch) | Patches the version info to include '(ReVanced)' in the version string. |  |
-
-</details>
-
-<details>
-<summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;26 patches</summary>
-<br>
-
-**Package name:** `tv.twitch.android.app`
-
-**🎯 Supported versions:**
-
-| 32.5.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Auto fallback relay](#auto-fallback-relay) | プライマリのプロキシサーバーが利用できない、または Turbo を失った場合に、端末内の予備リレーへ自動で切り替えます。プライマリ復旧後は自動でプライマリへ戻り、現在の経路と状態は Ayufa 設定画面やリロードボタン長押しで確認できます。 |  |
-| [Auto-claim Drops](#auto-claim-drops) | チャンネル通知に受け取り可能な Drops が表示されたら自動で受け取ります。 |  |
-| [Auto-claim channel points](#auto-claim-channel-points) | チャット欄にボーナス宝箱が表示された際、チャンネルポイントを自動で受け取ります。 |  |
-| [Ayufa Twitch settings](#ayufa-twitch-settings) | Twitch の設定画面に独自デザインの「Ayufa設定」を追加します。端末のシステム言語に自動で対応（10言語）し、Turbo プレイリストプロキシの現在の経路・接続状態確認、サーバーURL変更、各種機能のオン/オフをアプリ内からリアルタイムで切り替えられます。 |  |
-| [Background audio](#background-audio) | 配信を離れた際のバックグラウンド音声再生の既定値（常に再生／ヘッドホン・スピーカー接続時／オフ）を変更します。 |  |
-| [Block display & tracker ads](#block-display-tracker-ads) | ディスプレイ広告・フィード広告・音声広告・トラッカーおよびネイティブプレイヤーの広告関連リクエストをブロックします。 |  |
-| [Block update prompts](#block-update-prompts) | 任意および必須のアプリ更新通知ダイアログを非表示にします。 |  |
-| [Chat restriction notices](#chat-restriction-notices) | フォロワー限定・サブスク限定・エモート限定・重複コメント禁止・スローモードなどのチャット制限を、チャット入力欄の上にチャット風の通知で表示します。情報アイコンから詳細を確認でき、表示時間も長めです。 |  |
-| [Chat timestamps](#chat-timestamps) | ライブチャットの各メッセージの前に送信時刻を表示します。 |  |
-| [Decline client-side ads](#decline-client-side-ads) | クライアント側の動画広告リクエストを拒否し、Twitch が広告を挿入しないようにします。 |  |
-| [Hide Bits buttons](#hide-bits-buttons) | チャットヘッダー・入力欄・Bits ピッカーの「ビッツを購入」ボタンを非表示にします。 |  |
-| [Hide Cast button](#hide-cast-button) | プレイヤー画面のキャストボタンを非表示にします。 |  |
-| [Hide Clip button](#hide-clip-button) | ライブ配信・VOD／クリップ・縦画面シアターのクリップボタンを非表示にします。 |  |
-| [Hide Share button](#hide-share-button) | プレイヤーオーバーレイ・VOD／クリップ・縦画面シアターの共有ボタンを非表示にします。 |  |
-| [Hide content classification notices](#hide-content-classification-notices) | コンテンツ分類ラベル（「一部の視聴者向け」など）や成熟したコンテンツの警告を非表示にします。 |  |
-| [Hide gift & Turbo promotions](#hide-gift-turbo-promotions) | 配信画面のギフト・アップグレード・Turbo／広告なし案内などのプロモーション表示を非表示にします（Subscribe ボタンは残します）。 |  |
-| [Hide leaderboards](#hide-leaderboards) | チャット上のギフト・チア・クリップのランキングを非表示にします。 |  |
-| [Hold for 2x speed](#hold-for-2x-speed) | アーカイブ動画（VOD）やクリップを長押ししている間だけ 2 倍速で再生し、指を離すと元の速度に戻します（ライブ配信はそのまま）。 |  |
-| [Ignore chat clears](#ignore-chat-clears) | チャット一括消去（CLEARCHAT）後も表示中のチャット履歴を保持します。 |  |
-| [Native player for live streams](#native-player-for-live-streams) | ライブ配信を Twitch のネイティブプレイヤーで再生するようになり、ネイティブプレイヤーの操作や各種 Twitch パッチがライブ配信でも動作します。 |  |
-| [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残します。 |  |
-| [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |
-| [Show reload stream button](#show-reload-stream-button) | プレイヤーのスピーカー（ミュート）ボタンの横にリロードボタンを表示し、ワンタップで配信・VOD を再読み込みできるようにします。 |  |
-| [Startup tab](#startup-tab) | Twitch 起動時に最初に開く画面（ホーム／ブラウズ／フォロー中／アクティビティ）をパッチオプションおよびアプリ内設定から選択できます。 | • Startup Tab |
-| [Suppress player tooltips](#suppress-player-tooltips) | プレイヤーをタップした際のツールチップやオンボーディングのヒント（チャット表示カスタマイズ案内など）を非表示にします。 |  |
-| [Turbo playlist proxy](#turbo-playlist-proxy) | アプリ内で広告を遮断するのではなく、プロキシサーバー経由で広告なしのライブ HLS プレイリストを取得します。映像本体は Twitch CDN から直接配信され、/health 監視と Auto fallback relay による自動フォールバックに対応しています。 | • Turbo Proxy Server URL |
 
 </details>
 

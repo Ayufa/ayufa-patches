@@ -1,3 +1,9 @@
+## [4.3.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.2.1-dev.1...v4.3.0-dev.1) (2026-12-28)
+
+### ✨ New Features
+
+* **twitch:** add 7TV emotes and hide slow mode indicator ([3fac9c0](https://github.com/Ayufa/ayufa-patches/commit/3fac9c0172dfc04ca7dbc5deee7fee627d8b3d66))
+
 ## [4.2.1-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.2.0...v4.2.1-dev.1) (2026-12-28)
 
 ### 🐛 Bug Fixes
