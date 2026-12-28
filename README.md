@@ -84,7 +84,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v4.3.0-dev.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;124 patches total
+> **[v4.3.0-dev.2](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;124 patches total
 <details>
 <summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;27 patches</summary>
 <br>

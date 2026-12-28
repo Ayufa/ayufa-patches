@@ -1,3 +1,9 @@
+## [4.3.0-dev.2](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.1...v4.3.0-dev.2) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **twitch:** hide Twitch's native slow mode label ([111970b](https://github.com/Ayufa/ayufa-patches/commit/111970b147995bbc0384ad0b51a9bab76c90347d))
+
 ## [4.3.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.2.1-dev.1...v4.3.0-dev.1) (2026-12-28)
 
 ### ✨ New Features
