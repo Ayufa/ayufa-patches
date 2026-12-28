@@ -45,7 +45,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 | :--- | :---: | :---: |
 | **Simeji** | `23.8` | 15 |
 | **Kakao Talk** | `26.10.1` | 79 |
-| **Twitch** | `32.4.0` | 26 |
+| **Twitch** | `32.5.0` | 26 |
 | **Yahoo! Transit** | `8.5.8` | 2 |
 
 <sub>Also includes 1 universal patch (Disable Sentry telemetry).</sub>
@@ -63,9 +63,9 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 **Kakao Talk (`26.10.1`)**
 - 79 patches covering chats, Open Chat, profile media, ads, and telemetry. See the full list in the [Japanese README](README.md#パッチ一覧).
 
-**Twitch (`32.4.0`)**
+**Twitch (`32.5.0`)**
 - With `Ayufa Twitch settings` applied, a custom-designed "Ayufa Settings" screen is added to Twitch Settings with automatic 10-language detection (plus in-app language picker), live `/health` status & latency checks, and runtime toggles for all features.
-- `Turbo playlist proxy` fetches ad-free live HLS playlists via a compatible proxy server rather than blocking ads in-app (video segments stream directly from Twitch CDN). Includes `/health` monitoring, and with `Auto fallback relay` it automatically fails over to an on-device relay when the primary proxy is unavailable or loses Turbo, then returns to the primary once it recovers. With the ad guard enabled in `Auto fallback relay`, it also watches the primary playlists and, as soon as an ad or ad marker is about to be served, switches to the alternate proxy path and swaps the ad out on-device so it is never shown. The current route and status are visible in Ayufa Settings and by long-pressing the reload button; custom self-hosted servers are supported via patch option or in-app settings.
+- `Turbo playlist proxy` blocks live ads on-device by default through the built-in relay and ad swap, without any external proxy server (video segments stream directly from Twitch CDN). Normally it uses the VideoAdBlockForTwitch v6.1-style multi-session ad swap: when an ad is detected, it fetches another session's playback via GQL and splices in segments of the same quality with `EXT-X-DISCONTINUITY`, hiding the ad at full quality (only logged-out session kinds are used; VOD/archive is not handled). If no other session can be obtained, it falls back to the classic 360p relay (picture-by-picture splice). An optional self-hosted Turbo sharing server URL can be configured instead, with `/health` monitoring; paired with `Auto fallback relay`, it fails over to the on-device ad swap when the server is unavailable or loses Turbo and returns to the primary once it recovers. The current route and status are visible in Ayufa Settings and by long-pressing the reload button.
 - Includes 26 individually selectable patches covering Turbo playlist proxy, automatic fallback relay, display & client ad blocking, auto-claim channel points & Drops, chat restriction notices, deleted chat messages, ignoring chat clears, chat timestamps, native player for live streams, background audio, hold-for-2x VOD playback speed, visible reload stream button, hiding share/clip/cast buttons, content classification notices, gift & Turbo promotions, Bits buttons, leaderboards, player tooltips, startup tab selection, exact counts, and update prompt blocking (distributed as APKM).
 - By default, the chat room-state notice (unique chat, slow mode, followers-only, etc.) is shown when opening a stream with a tappable info icon for details and a longer display time, then smoothly slides down into the chat input bar.
 
