@@ -1,3 +1,9 @@
+## [4.2.0](https://github.com/Ayufa/ayufa-patches/compare/v4.1.0...v4.2.0) (2026-12-28)
+
+### ✨ New Features
+
+* **simeji:** support Simeji 24.0.1, enable MicroG by default and refresh settings UI ([ea700fa](https://github.com/Ayufa/ayufa-patches/commit/ea700faab0576e99876943201bb008a637e46439))
+
 ## [4.1.0](https://github.com/Ayufa/ayufa-patches/compare/v4.0.0...v4.1.0) (2026-12-28)
 
 ### ✨ New Features
