@@ -43,7 +43,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 
 | App | Version | Patches |
 | :--- | :---: | :---: |
-| **Simeji** | `23.8` | 15 |
+| **Simeji** | `24.0.1` | 15 |
 | **Kakao Talk** | `26.10.1` | 79 |
 | **Twitch** | `32.5.0` | 26 |
 | **Yahoo! Transit** | `8.5.8` | 2 |
@@ -54,10 +54,10 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 
 ### Notes
 
-**Simeji (`23.8`)**
+**Simeji (`24.0.1`)**
 - With 「アプリ内設定画面を追加」 applied, "Ayufaパッチ設定" appears at the bottom of Simeji's **Settings** tab to toggle every patch without re-patching (all on by default except VIP spoofing).
-- Keep 「変換エンジンの署名検証を回避」 enabled on 23.8, otherwise conversion candidates will not initialize in re-signed builds.
-- Google Sign-In requires installing MicroG RE 8.0 or later and enabling 「MicroG で Google ログイン」 (off by default) when patching. Baidu account (ID/password) login is unaffected.
+- Keep 「変換エンジンの署名検証を回避」 enabled on 24.0.1, otherwise conversion candidates will not initialize in re-signed builds.
+- Google Sign-In requires installing MicroG RE 8.0 or later and enabling 「MicroG で Google ログイン」 (on by default) when patching. Baidu account (ID/password) login is unaffected.
 - VIP spoofing only unlocks on-device features (toolbar customization, VIP parts in custom skins). Server-side perks (cloud skins, backup, translation, AI quota) remain unavailable.
 
 **Kakao Talk (`26.10.1`)**
@@ -94,7 +94,7 @@ No. Each patch is verified against the exact target version's bytecode.
 <summary>Why does Google Sign-In fail on Simeji?</summary>
 <br>
 
-Re-signed APKs cannot pass Google Play services' package + certificate check. To use Google Sign-In, install MicroG RE 8.0 or later and enable 「MicroG で Google ログイン」 (off by default) when patching. Baidu account (ID/password) login works without it.
+Re-signed APKs cannot pass Google Play services' package + certificate check. To use Google Sign-In, install MicroG RE 8.0 or later and enable 「MicroG で Google ログイン」 (on by default) when patching. Baidu account (ID/password) login works without it.
 
 </details>
 

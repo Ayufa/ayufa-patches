@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "patches": [
     {
       "name": "AIアシスタントのアイコンを非表示",
@@ -20,7 +20,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -2248,7 +2248,7 @@
     {
       "name": "MicroG で Google ログイン",
       "description": "Google Play サービスの代わりに MicroG RE を使って、Google アカウントで Simeji にログインできるようにします。MicroG RE 8.0 以降がインストールされている必要があります。",
-      "default": false,
+      "default": true,
       "category": null,
       "compatiblePackages": [
         {
@@ -2263,7 +2263,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3332,7 +3332,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3361,7 +3361,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3419,7 +3419,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3448,7 +3448,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3477,7 +3477,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3506,7 +3506,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3535,7 +3535,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3594,7 +3594,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3623,7 +3623,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3636,7 +3636,7 @@
     },
     {
       "name": "変換エンジンの署名検証を回避",
-      "description": "Simeji 22.6 以降のネイティブ変換エンジン（libbaiduime.so）が再署名ビルドで初期化を拒否し変換候補が出なくなる問題を回避します。Simeji 23.8 をパッチして使う場合はこのパッチを有効にしてください。",
+      "description": "Simeji 22.6 以降のネイティブ変換エンジン（libbaiduime.so）が再署名ビルドで初期化を拒否し変換候補が出なくなる問題を回避します。Simeji 24.0.1 をパッチして使う場合はこのパッチを有効にしてください。",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -3652,7 +3652,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3681,7 +3681,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3740,7 +3740,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
@@ -3769,7 +3769,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "23.8",
+              "version": "24.0.1",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 23,
