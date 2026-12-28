@@ -79,6 +79,7 @@ public final class TwitchChatRoomState {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Map<View, NativeBannerController> CONTROLLERS = new WeakHashMap<View, NativeBannerController>();
     private static final List<WeakReference<RootWatcher>> ACTIVE_WATCHERS = new ArrayList<WeakReference<RootWatcher>>();
+    private static final ThreadLocal<Object> PENDING_RESTRICTION_HOST = new ThreadLocal<Object>();
 
     // Latest parsed IRC ROOMSTATE tags for the active live channel.
     private static final Object STATE_LOCK = new Object();
@@ -476,7 +477,33 @@ public final class TwitchChatRoomState {
     }
 
     /**
-     * Bytecode hook: called at the end of Twitch's native chat restriction label renderer.
+     * Bytecode hook: called at the entry of Twitch's native chat restriction label renderer.
+     * The renderer reuses its "this" register, so the host must be captured before that happens.
+     */
+    public static void beginRestriction(Object host) {
+        if (host == null) return;
+        try {
+            PENDING_RESTRICTION_HOST.set(host);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Bytecode hook: called on every return of Twitch's native chat restriction label renderer.
+     */
+    public static void endRestriction() {
+        try {
+            Object host = PENDING_RESTRICTION_HOST.get();
+            PENDING_RESTRICTION_HOST.remove();
+            if (host != null) {
+                onRestrictionRendered(host);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Bytecode hook: called after Twitch's native chat restriction label renderer updated the label.
      */
     public static void onRestrictionRendered(final Object host) {
         if (host == null) return;
@@ -519,6 +546,7 @@ public final class TwitchChatRoomState {
         if (host instanceof View) {
             return pickStripView((View) host);
         }
+        List<View> fields = new ArrayList<View>(4);
         View candidate = null;
         Class<?> cls = host.getClass();
         while (cls != null && cls != Object.class) {
@@ -529,11 +557,9 @@ public final class TwitchChatRoomState {
                         Object v = f.get(host);
                         if (v instanceof View) {
                             View view = (View) v;
-                            if (!containsEditText(view)) {
-                                String t = collectText(view);
-                                if (!t.isEmpty()) return pickStripView(view);
-                                if (candidate == null) candidate = view;
-                            }
+                            if (containsEditText(view)) continue;
+                            fields.add(view);
+                            if (candidate == null) candidate = view;
                         }
                     } catch (Throwable ignored) {
                     }
@@ -541,7 +567,37 @@ public final class TwitchChatRoomState {
             }
             cls = cls.getSuperclass();
         }
-        return candidate != null ? pickStripView(candidate) : null;
+        View textView = null;
+        for (int i = 0; i < fields.size(); i++) {
+            View view = fields.get(i);
+            if (!collectText(view).isEmpty()) {
+                textView = view;
+                break;
+            }
+        }
+        if (textView == null) {
+            return candidate != null ? pickStripView(candidate) : null;
+        }
+        // The renderer exposes both the inner TextView and the label container. Hide the outermost
+        // field view that owns the text so the native background/icon strip disappears as well.
+        View best = textView;
+        for (int i = 0; i < fields.size(); i++) {
+            View view = fields.get(i);
+            if (view != best && isAncestor(view, best)) {
+                best = view;
+            }
+        }
+        return best;
+    }
+
+    private static boolean isAncestor(View ancestor, View child) {
+        if (ancestor == null || child == null) return false;
+        ViewParent p = child.getParent();
+        while (p instanceof View) {
+            if (p == ancestor) return true;
+            p = p.getParent();
+        }
+        return false;
     }
 
     private static View pickStripView(View view) {

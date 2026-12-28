@@ -65,8 +65,9 @@ val chatRoomStatePatch = bytecodePatch(
     dependsOn(twitchSettingsPatch)
 
     execute {
-        // Show chat room-state notice (unique chat / 重複コメント禁止, slow mode, followers-only, etc.)
+        // Show chat room-state notice (unique chat / 重複コメント禁止, followers-only, etc.)
         // briefly on stream open, attached above the chat input bar, with a tappable info button.
+        // Twitch's own persistent slow-mode label is captured and hidden by the same helper.
         val chatDelegateInit = ChatViewDelegateRoomStateFingerprint.method
         val chatRootParam = chatDelegateInit.argumentParam(1)
         chatDelegateInit.addCheckedInstructions(
@@ -74,26 +75,24 @@ val chatRoomStatePatch = bytecodePatch(
             "invoke-static/range { $chatRootParam .. $chatRootParam }, $TWITCH_CHAT_ROOM_STATE->attach(Landroid/view/View;)V",
         )
 
+        // The renderer overwrites its own "this" register while building the label text, so capture
+        // the host at method entry and consume it on every return via TwitchChatRoomState's ThreadLocal.
         val restrictionMethod = ChatRestrictionLabelRoomStateFingerprint.method
-        val restrictionSelfReg = restrictionMethod.thisRegister()
         val restrictionSelf = restrictionMethod.thisParam()
         val restrictionInsts = restrictionMethod.implementation!!.instructions.toList()
-        val restrictionThisOverwritten = restrictionInsts.any { inst ->
-            inst !is FiveRegisterInstruction &&
-                inst !is RegisterRangeInstruction &&
-                (inst as? OneRegisterInstruction)?.registerA == restrictionSelfReg
-        }
-        if (!restrictionThisOverwritten) {
-            restrictionInsts.indices.filter { restrictionInsts[it].opcode == Opcode.RETURN_VOID }
-                .sortedDescending()
-                .forEach { retIndex ->
-                    restrictionMethod.addCheckedInstructions(
-                        retIndex,
-                        "invoke-static/range { $restrictionSelf .. $restrictionSelf }, " +
-                            "$TWITCH_CHAT_ROOM_STATE->onRestrictionRendered(Ljava/lang/Object;)V",
-                    )
-                }
-        }
+        restrictionMethod.addCheckedInstructions(
+            0,
+            "invoke-static/range { $restrictionSelf .. $restrictionSelf }, " +
+                "$TWITCH_CHAT_ROOM_STATE->beginRestriction(Ljava/lang/Object;)V",
+        )
+        restrictionInsts.indices.filter { restrictionInsts[it].opcode == Opcode.RETURN_VOID }
+            .sortedDescending()
+            .forEach { retIndex ->
+                restrictionMethod.addCheckedInstructions(
+                    retIndex,
+                    "invoke-static {}, $TWITCH_CHAT_ROOM_STATE->endRestriction()V",
+                )
+            }
 
         // Hook parsed IRC components (IrcEventComponents) so ROOMSTATE (@r9k=1;slow=...;followers-only=...)
         // is captured on every live stream open and mid-stream mode change, even when Native Twitch omits
