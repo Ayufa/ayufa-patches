@@ -1,3 +1,9 @@
+## [4.3.0-dev.3](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.2...v4.3.0-dev.3) (2026-12-28)
+
+### 🐛 Bug Fixes
+
+* **twitch:** restore slow mode notice and hide all native restriction labels ([da381f1](https://github.com/Ayufa/ayufa-patches/commit/da381f1b7888e006e5f83d1b7123dc4300b91bb9))
+
 ## [4.3.0-dev.2](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.1...v4.3.0-dev.2) (2026-12-28)
 
 ### 🐛 Bug Fixes
