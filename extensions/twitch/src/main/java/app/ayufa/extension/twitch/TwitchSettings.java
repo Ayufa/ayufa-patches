@@ -34,6 +34,7 @@ public final class TwitchSettings {
     public static final String KEY_SHOW_DELETED_MESSAGES = "show_deleted_messages";
     public static final String KEY_IGNORE_CHAT_CLEARS = "ignore_chat_clears";
     public static final String KEY_CHAT_TIMESTAMPS = "chat_timestamps";
+    public static final String KEY_SEVEN_TV_EMOTES = "seven_tv_emotes";
 
     // Playback & Navigation
     public static final String KEY_BACKGROUND_AUDIO = "background_audio";
@@ -166,6 +167,7 @@ public final class TwitchSettings {
     public static boolean isShowDeletedMessagesEnabled() { return isEnabled(KEY_SHOW_DELETED_MESSAGES, true); }
     public static boolean isIgnoreChatClearsEnabled() { return isEnabled(KEY_IGNORE_CHAT_CLEARS, true); }
     public static boolean isChatTimestampsEnabled() { return isEnabled(KEY_CHAT_TIMESTAMPS, false); }
+    public static boolean isSevenTvEmotesEnabled() { return isEnabled(KEY_SEVEN_TV_EMOTES, true); }
 
     public static String getBackgroundAudioMode() { return getString(KEY_BACKGROUND_AUDIO, "1"); }
 

@@ -286,6 +286,10 @@ public final class TwitchSettingsUi {
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_CHAT_TIMESTAMPS),
                 TwitchI18n.t(TwitchI18n.OPT_CHAT_TIMESTAMPS_DESC), TwitchSettings.isChatTimestampsEnabled(),
                 prefToggle(TwitchSettings.KEY_CHAT_TIMESTAMPS)));
+        chatCard.addView(cardDivider(ctx));
+        chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_SEVEN_TV),
+                TwitchI18n.t(TwitchI18n.OPT_SEVEN_TV_DESC), TwitchSettings.isSevenTvEmotesEnabled(),
+                prefToggle(TwitchSettings.KEY_SEVEN_TV_EMOTES)));
         body.addView(chatCard);
 
         // 5. Playback & Navigation

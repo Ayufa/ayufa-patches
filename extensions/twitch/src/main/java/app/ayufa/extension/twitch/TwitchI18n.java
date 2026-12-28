@@ -97,6 +97,8 @@ public final class TwitchI18n {
     public static final String OPT_IGNORE_CLEARS_DESC = "opt_ignore_clears_desc";
     public static final String OPT_CHAT_TIMESTAMPS = "opt_chat_timestamps";
     public static final String OPT_CHAT_TIMESTAMPS_DESC = "opt_chat_timestamps_desc";
+    public static final String OPT_SEVEN_TV = "opt_seven_tv";
+    public static final String OPT_SEVEN_TV_DESC = "opt_seven_tv_desc";
 
     // Playback & Navigation
     public static final String OPT_BG_AUDIO = "opt_bg_audio";
@@ -311,6 +313,8 @@ public final class TwitchI18n {
         m.put(OPT_IGNORE_CLEARS_DESC, "Keep chat history when a moderator clears the chat.");
         m.put(OPT_CHAT_TIMESTAMPS, "Chat Timestamps");
         m.put(OPT_CHAT_TIMESTAMPS_DESC, "Show the time in front of every live chat message.");
+        m.put(OPT_SEVEN_TV, "7TV Emotes");
+        m.put(OPT_SEVEN_TV_DESC, "Show 7TV global and channel emotes as images in live chat.");
         m.put(OPT_BG_AUDIO, "Background Audio Default");
         m.put(OPT_BG_AUDIO_DESC, "Default setting when leaving a stream.");
         m.put(BG_AUDIO_NEVER, "Never (Stock)");
@@ -435,6 +439,8 @@ public final class TwitchI18n {
         m.put(OPT_IGNORE_CLEARS_DESC, "モデレーターによるチャット消去（CLEARCHAT）後も履歴を保持します。");
         m.put(OPT_CHAT_TIMESTAMPS, "チャットにタイムスタンプを表示");
         m.put(OPT_CHAT_TIMESTAMPS_DESC, "ライブチャットの各コメントに送信時刻を表示します。");
+        m.put(OPT_SEVEN_TV, "7TV エモート");
+        m.put(OPT_SEVEN_TV_DESC, "7TV のグローバル・チャンネルエモートをライブチャットに画像で表示します。");
         m.put(OPT_BG_AUDIO, "バックグラウンド音声再生の既定値");
         m.put(OPT_BG_AUDIO_DESC, "アプリを離れた際の音声再生の初期設定を選びます。");
         m.put(BG_AUDIO_NEVER, "オフ（標準）");
@@ -536,6 +542,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "삭제된 메시지 표시");
         m.put(OPT_IGNORE_CLEARS, "채팅 전체 삭제 무시");
         m.put(OPT_CHAT_TIMESTAMPS, "채팅 타임스탬프");
+        m.put(OPT_SEVEN_TV, "7TV 이모트");
+        m.put(OPT_SEVEN_TV_DESC, "라이브 채팅에서 7TV 글로벌 및 채널 이모트를 이미지로 표시합니다.");
         m.put(OPT_BG_AUDIO, "백그라운드 오디오 기본값");
         m.put(BG_AUDIO_NEVER, "사용 안 함(기본)");
         m.put(BG_AUDIO_ALWAYS, "항상");
@@ -629,6 +637,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "显示已删除消息");
         m.put(OPT_IGNORE_CLEARS, "忽略清屏事件");
         m.put(OPT_CHAT_TIMESTAMPS, "聊天时间戳");
+        m.put(OPT_SEVEN_TV, "7TV 表情");
+        m.put(OPT_SEVEN_TV_DESC, "在直播聊天中以图片显示 7TV 全局和频道表情。");
         m.put(OPT_BG_AUDIO, "后台音频默认设置");
         m.put(BG_AUDIO_NEVER, "从不（默认）");
         m.put(BG_AUDIO_ALWAYS, "始终播放");
@@ -722,6 +732,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "顯示已刪除訊息");
         m.put(OPT_IGNORE_CLEARS, "忽略清除聊天室");
         m.put(OPT_CHAT_TIMESTAMPS, "聊天時間戳記");
+        m.put(OPT_SEVEN_TV, "7TV 表情");
+        m.put(OPT_SEVEN_TV_DESC, "在直播聊天中以圖片顯示 7TV 全域與頻道表情。");
         m.put(OPT_BG_AUDIO, "背景音訊預設值");
         m.put(BG_AUDIO_NEVER, "永不（預設）");
         m.put(BG_AUDIO_ALWAYS, "一律播放");
@@ -814,6 +826,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "Mostrar mensajes eliminados");
         m.put(OPT_IGNORE_CLEARS, "Ignorar borrados de chat");
         m.put(OPT_CHAT_TIMESTAMPS, "Marcas de tiempo en chat");
+        m.put(OPT_SEVEN_TV, "Emotes de 7TV");
+        m.put(OPT_SEVEN_TV_DESC, "Muestra los emotes globales y del canal de 7TV como imágenes en el chat en vivo.");
         m.put(OPT_BG_AUDIO, "Audio en segundo plano");
         m.put(BG_AUDIO_NEVER, "Nunca");
         m.put(BG_AUDIO_ALWAYS, "Siempre");
@@ -906,6 +920,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "Afficher les messages supprimés");
         m.put(OPT_IGNORE_CLEARS, "Ignorer les effacements du chat");
         m.put(OPT_CHAT_TIMESTAMPS, "Horodatage du chat");
+        m.put(OPT_SEVEN_TV, "Émotes 7TV");
+        m.put(OPT_SEVEN_TV_DESC, "Affiche les émotes globales et de chaîne 7TV sous forme d'images dans le chat en direct.");
         m.put(OPT_BG_AUDIO, "Audio en arrière-plan");
         m.put(BG_AUDIO_NEVER, "Jamais");
         m.put(BG_AUDIO_ALWAYS, "Toujours");
@@ -998,6 +1014,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "Gelöschte Nachrichten anzeigen");
         m.put(OPT_IGNORE_CLEARS, "Chat-Löschungen ignorieren");
         m.put(OPT_CHAT_TIMESTAMPS, "Chat-Zeitstempel");
+        m.put(OPT_SEVEN_TV, "7TV-Emotes");
+        m.put(OPT_SEVEN_TV_DESC, "Zeigt globale 7TV-Emotes und Kanal-Emotes als Bilder im Live-Chat an.");
         m.put(OPT_BG_AUDIO, "Hintergrund-Audio");
         m.put(BG_AUDIO_NEVER, "Nie");
         m.put(BG_AUDIO_ALWAYS, "Immer");
@@ -1090,6 +1108,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "Mostrar mensagens excluídas");
         m.put(OPT_IGNORE_CLEARS, "Ignorar limpeza do chat");
         m.put(OPT_CHAT_TIMESTAMPS, "Horário no chat");
+        m.put(OPT_SEVEN_TV, "Emotes do 7TV");
+        m.put(OPT_SEVEN_TV_DESC, "Mostra os emotes globais e do canal do 7TV como imagens no chat ao vivo.");
         m.put(OPT_BG_AUDIO, "Áudio em segundo plano");
         m.put(BG_AUDIO_NEVER, "Nunca");
         m.put(BG_AUDIO_ALWAYS, "Sempre");
@@ -1182,6 +1202,8 @@ public final class TwitchI18n {
         m.put(OPT_SHOW_DELETED, "Показывать удалённые сообщения");
         m.put(OPT_IGNORE_CLEARS, "Игнорировать очистку чата");
         m.put(OPT_CHAT_TIMESTAMPS, "Время сообщений в чате");
+        m.put(OPT_SEVEN_TV, "Эмодзи 7TV");
+        m.put(OPT_SEVEN_TV_DESC, "Показывает глобальные и канальные эмодзи 7TV в виде изображений в живом чате.");
         m.put(OPT_BG_AUDIO, "Фоновый звук");
         m.put(BG_AUDIO_NEVER, "Никогда");
         m.put(BG_AUDIO_ALWAYS, "Всегда");

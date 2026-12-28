@@ -202,6 +202,12 @@ public final class TwitchChatRoomState {
 
         String roomId = clean.get("room-id");
         if (roomId == null) roomId = "";
+        if (!roomId.isEmpty()) {
+            try {
+                SevenTvEmotes.setChannel(roomId);
+            } catch (Throwable ignored) {
+            }
+        }
 
         synchronized (STATE_LOCK) {
             boolean roomChanged = !roomId.isEmpty() && !roomId.equals(currentRoomId);
@@ -254,17 +260,8 @@ public final class TwitchChatRoomState {
             } catch (NumberFormatException ignored) {
             }
         }
-        String slow = tags.get("slow");
-        if (slow != null) {
-            try {
-                int secs = Integer.parseInt(slow);
-                if (secs > 0) {
-                    parts.add(ja ? ("スローモード (" + secs + "秒)") : ("Slow Mode (" + secs + "s)"));
-                }
-            } catch (NumberFormatException ignored) {
-            }
-        }
-
+        // Slow mode is intentionally omitted from the room-state notice. Users asked for the
+        // persistent slow-mode indicator not to be shown; other active restrictions still appear.
         if (parts.isEmpty()) return "";
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < parts.size(); i++) {
@@ -349,20 +346,7 @@ public final class TwitchChatRoomState {
             } catch (NumberFormatException ignored) {
             }
         }
-        String slow = tags.get("slow");
-        if (slow != null) {
-            try {
-                int secs = Integer.parseInt(slow);
-                if (secs > 0) {
-                    list.add(new RestrictionDetail(
-                            ja ? ("スローモード (" + secs + "秒)") : ("Slow Mode (" + secs + "s)"),
-                            ja ? ("連続してコメントするには " + secs + " 秒の間隔が必要です。")
-                                    : ("You must wait " + secs + " seconds between messages.")
-                    ));
-                }
-            } catch (NumberFormatException ignored) {
-            }
-        }
+        // Slow mode is hidden from the details dialog as well.
         return list;
     }
 
@@ -600,6 +584,19 @@ public final class TwitchChatRoomState {
         controller.onTextVisible(text);
     }
 
+    private static boolean isSlowModeText(String text) {
+        if (text == null) return false;
+        String lower = text.toLowerCase(Locale.ROOT);
+        return lower.contains("slow")
+                || text.contains("スローモード")
+                || text.contains("슬로우 모드")
+                || text.contains("慢速")
+                || lower.contains("modo lento")
+                || lower.contains("langsamer")
+                || lower.contains("mode lent")
+                || lower.contains("медленн");
+    }
+
     private static boolean isBlockingPrompt(String text) {
         if (text == null) return false;
         String lower = text.toLowerCase(Locale.ROOT);
@@ -664,6 +661,7 @@ public final class TwitchChatRoomState {
         private String lastText = "";
         private int originalLayoutHeight = ViewGroup.LayoutParams.WRAP_CONTENT;
         private boolean tucked = false;
+        private boolean suppressed = false;
         private boolean animating = false;
         private boolean timerScheduled = false;
         private ValueAnimator currentAnimator;
@@ -682,6 +680,20 @@ public final class TwitchChatRoomState {
 
         void onTextVisible(String text) {
             if (text == null || text.isEmpty()) return;
+            if (isSlowModeText(text)) {
+                MAIN.removeCallbacks(tuckRunnable);
+                timerScheduled = false;
+                lastText = text;
+                if (!suppressed || banner.getVisibility() != View.GONE) {
+                    suppress();
+                }
+                return;
+            }
+            if (suppressed) {
+                suppressed = false;
+                banner.setVisibility(View.VISIBLE);
+                restore();
+            }
             if (text.equals(lastText) && (animating || tucked)) {
                 if (animating) return;
                 ViewGroup.LayoutParams lp = banner.getLayoutParams();
@@ -705,11 +717,36 @@ public final class TwitchChatRoomState {
             }
         }
 
+        private void suppress() {
+            try {
+                if (currentAnimator != null) {
+                    currentAnimator.cancel();
+                    currentAnimator = null;
+                }
+                animating = false;
+                tucked = true;
+                suppressed = true;
+                MAIN.removeCallbacks(tuckRunnable);
+                timerScheduled = false;
+                banner.setAlpha(0f);
+                ViewGroup.LayoutParams lp = banner.getLayoutParams();
+                if (lp != null) {
+                    if (lp.height > 0) originalLayoutHeight = lp.height;
+                    lp.height = 0;
+                    banner.setLayoutParams(lp);
+                }
+                banner.setVisibility(View.GONE);
+            } catch (Throwable ignored) {
+            }
+        }
+
         void resetForNewStream() {
             MAIN.removeCallbacks(tuckRunnable);
             timerScheduled = false;
             tucked = false;
             lastText = "";
+            // Keep a suppressed (slow-mode) banner hidden until non-slow text arrives; otherwise
+            // it would flash briefly when the view is re-attached / a new stream starts.
             restore();
         }
 
