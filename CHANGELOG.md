@@ -1,3 +1,9 @@
+## [4.3.0-dev.5](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.4...v4.3.0-dev.5) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **twitch:** remove bottom nav placeholder when hiding home create button ([93c45cf](https://github.com/Ayufa/ayufa-patches/commit/93c45cf72b2922009df1b8e579e041c91117f4bf))
+
 ## [4.3.0-dev.4](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.3...v4.3.0-dev.4) (2026-12-30)
 
 ### ✨ New Features
