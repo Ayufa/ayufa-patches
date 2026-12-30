@@ -2,7 +2,9 @@ package app.ayufa.extension.twitch;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
@@ -129,6 +131,53 @@ public final class TwitchSettings {
     public static boolean isEnabled(String key, boolean defaultValue) {
         SharedPreferences p = prefs();
         return p == null ? defaultValue : p.getBoolean(key, defaultValue);
+    }
+
+    // Settings whose effect is only picked up when Twitch starts fresh.
+    private static final String[] RESTART_REQUIRED_KEYS = {
+            KEY_HIDE_CREATE_BUTTON,
+            KEY_AMOLED_BLACK,
+            KEY_STARTUP_TAB,
+    };
+
+    /**
+     * True for settings that only take effect after Twitch is restarted (for example the
+     * Home '+' button is hidden once when the landing screen is created, the AMOLED theme is
+     * applied to newly created activities, and the startup tab is resolved during launch).
+     */
+    public static boolean requiresRestart(String key) {
+        if (key == null) return false;
+        for (String restartKey : RESTART_REQUIRED_KEYS) {
+            if (restartKey.equals(key)) return true;
+        }
+        return false;
+    }
+
+    /** Relaunches Twitch with a fresh task and process so restart-only settings apply. */
+    public static void restartApp(Context context) {
+        Context launchContext = context != null ? context : appContext;
+        if (launchContext == null) return;
+        try {
+            String packageName = launchContext.getPackageName();
+            Intent launch = launchContext.getPackageManager().getLaunchIntentForPackage(packageName);
+            if (launch != null) {
+                ComponentName component = launch.getComponent();
+                Intent intent;
+                if (component != null) {
+                    intent = Intent.makeRestartActivityTask(component);
+                } else {
+                    intent = new Intent(launch);
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                }
+                intent.setPackage(packageName);
+                launchContext.startActivity(intent);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            System.exit(0);
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void setEnabled(String key, boolean value) {

@@ -234,11 +234,11 @@ public final class TwitchSettingsUi {
         LinearLayout extraCard = cardContainer(ctx);
         extraCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_DISPLAY_ADS),
                 TwitchI18n.t(TwitchI18n.OPT_DISPLAY_ADS_DESC), TwitchSettings.isBlockDisplayAdsEnabled(),
-                prefToggle(TwitchSettings.KEY_BLOCK_DISPLAY_ADS)));
+                prefToggle(TwitchSettings.KEY_BLOCK_DISPLAY_ADS, activity)));
         extraCard.addView(cardDivider(ctx));
         extraCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_CLIENT_ADS),
                 TwitchI18n.t(TwitchI18n.OPT_CLIENT_ADS_DESC), TwitchSettings.isBlockClientAdsEnabled(),
-                prefToggle(TwitchSettings.KEY_BLOCK_CLIENT_ADS)));
+                prefToggle(TwitchSettings.KEY_BLOCK_CLIENT_ADS, activity)));
         body.addView(extraCard);
 
         // 4. Chat & Rewards
@@ -246,35 +246,35 @@ public final class TwitchSettingsUi {
         LinearLayout chatCard = cardContainer(ctx);
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_AUTO_CLAIM),
                 TwitchI18n.t(TwitchI18n.OPT_AUTO_CLAIM_DESC), TwitchSettings.isAutoClaimPointsEnabled(),
-                prefToggle(TwitchSettings.KEY_AUTO_CLAIM_POINTS)));
+                prefToggle(TwitchSettings.KEY_AUTO_CLAIM_POINTS, activity)));
         chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_AUTO_CLAIM_DROPS),
                 TwitchI18n.t(TwitchI18n.OPT_AUTO_CLAIM_DROPS_DESC), TwitchSettings.isAutoClaimDropsEnabled(),
-                prefToggle(TwitchSettings.KEY_AUTO_CLAIM_DROPS)));
+                prefToggle(TwitchSettings.KEY_AUTO_CLAIM_DROPS, activity)));
         chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_SHOW_DELETED),
                 TwitchI18n.t(TwitchI18n.OPT_SHOW_DELETED_DESC), TwitchSettings.isShowDeletedMessagesEnabled(),
-                prefToggle(TwitchSettings.KEY_SHOW_DELETED_MESSAGES)));
+                prefToggle(TwitchSettings.KEY_SHOW_DELETED_MESSAGES, activity)));
         chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIGHLIGHT_DELETED),
                 TwitchI18n.t(TwitchI18n.OPT_HIGHLIGHT_DELETED_DESC), TwitchSettings.isHighlightDeletedMessagesEnabled(),
-                prefToggle(TwitchSettings.KEY_HIGHLIGHT_DELETED_MESSAGES)));
+                prefToggle(TwitchSettings.KEY_HIGHLIGHT_DELETED_MESSAGES, activity)));
         chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_REVEAL_CENSORED),
                 TwitchI18n.t(TwitchI18n.OPT_REVEAL_CENSORED_DESC), TwitchSettings.isRevealCensoredMessagesEnabled(),
-                prefToggle(TwitchSettings.KEY_REVEAL_CENSORED_MESSAGES)));
+                prefToggle(TwitchSettings.KEY_REVEAL_CENSORED_MESSAGES, activity)));
         chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_IGNORE_CLEARS),
                 TwitchI18n.t(TwitchI18n.OPT_IGNORE_CLEARS_DESC), TwitchSettings.isIgnoreChatClearsEnabled(),
-                prefToggle(TwitchSettings.KEY_IGNORE_CHAT_CLEARS)));
+                prefToggle(TwitchSettings.KEY_IGNORE_CHAT_CLEARS, activity)));
         chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_CHAT_TIMESTAMPS),
                 TwitchI18n.t(TwitchI18n.OPT_CHAT_TIMESTAMPS_DESC), TwitchSettings.isChatTimestampsEnabled(),
-                prefToggle(TwitchSettings.KEY_CHAT_TIMESTAMPS)));
+                prefToggle(TwitchSettings.KEY_CHAT_TIMESTAMPS, activity)));
         chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_SEVEN_TV),
                 TwitchI18n.t(TwitchI18n.OPT_SEVEN_TV_DESC), TwitchSettings.isSevenTvEmotesEnabled(),
-                prefToggle(TwitchSettings.KEY_SEVEN_TV_EMOTES)));
+                prefToggle(TwitchSettings.KEY_SEVEN_TV_EMOTES, activity)));
         body.addView(chatCard);
 
         // 5. Playback & Navigation
@@ -324,8 +324,12 @@ public final class TwitchSettingsUi {
                                 new ChoiceListener() {
                                     @Override
                                     public void onSelected(String value, String label) {
+                                        String previous = TwitchSettings.getStartupTabMode();
                                         TwitchSettings.setString(TwitchSettings.KEY_STARTUP_TAB, value);
                                         if (tabValueHolder[0] != null) tabValueHolder[0].setText(label);
+                                        if (!value.equals(previous)) {
+                                            showRestartRequiredDialog(activity);
+                                        }
                                     }
                                 });
                     }
@@ -333,11 +337,11 @@ public final class TwitchSettingsUi {
         navCard.addView(cardDivider(ctx));
         navCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_NATIVE_PLAYER),
                 TwitchI18n.t(TwitchI18n.OPT_NATIVE_PLAYER_DESC), TwitchSettings.isNativePlayerEnabled(),
-                prefToggle(TwitchSettings.KEY_NATIVE_PLAYER)));
+                prefToggle(TwitchSettings.KEY_NATIVE_PLAYER, activity)));
         navCard.addView(cardDivider(ctx));
         navCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HOLD_2X_SPEED),
                 TwitchI18n.t(TwitchI18n.OPT_HOLD_2X_SPEED_DESC), TwitchSettings.isHold2xSpeedEnabled(),
-                prefToggle(TwitchSettings.KEY_HOLD_2X_SPEED)));
+                prefToggle(TwitchSettings.KEY_HOLD_2X_SPEED, activity)));
         body.addView(navCard);
 
         // 6. Stream Buttons & Overlays (per-button visibility controls)
@@ -345,39 +349,39 @@ public final class TwitchSettingsUi {
         LinearLayout btnCard = cardContainer(ctx);
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_RELOAD_BUTTON),
                 TwitchI18n.t(TwitchI18n.OPT_RELOAD_BUTTON_DESC), TwitchSettings.isReloadButtonEnabled(),
-                prefToggle(TwitchSettings.KEY_RELOAD_BUTTON)));
+                prefToggle(TwitchSettings.KEY_RELOAD_BUTTON, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_SHARE),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_SHARE_DESC), TwitchSettings.isHideShareButtonEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_SHARE_BUTTON)));
+                prefToggle(TwitchSettings.KEY_HIDE_SHARE_BUTTON, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CLIP),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_CLIP_DESC), TwitchSettings.isHideClipButtonEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_CLIP_BUTTON)));
+                prefToggle(TwitchSettings.KEY_HIDE_CLIP_BUTTON, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CAST),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_CAST_DESC), TwitchSettings.isHideCastButtonEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_CAST_BUTTON)));
+                prefToggle(TwitchSettings.KEY_HIDE_CAST_BUTTON, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CONTENT_LABEL),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_CONTENT_LABEL_DESC), TwitchSettings.isHideContentLabelEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_CONTENT_LABEL)));
+                prefToggle(TwitchSettings.KEY_HIDE_CONTENT_LABEL, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_PROMOTIONS_DESC), TwitchSettings.isHidePromotionsEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_PROMOTIONS)));
+                prefToggle(TwitchSettings.KEY_HIDE_PROMOTIONS, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_BITS),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_BITS_DESC), TwitchSettings.isHideBitsEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_BITS)));
+                prefToggle(TwitchSettings.KEY_HIDE_BITS, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_LEADERBOARDS),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_LEADERBOARDS_DESC), TwitchSettings.isHideLeaderboardsEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_LEADERBOARDS)));
+                prefToggle(TwitchSettings.KEY_HIDE_LEADERBOARDS, activity)));
         btnCard.addView(cardDivider(ctx));
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_EMPTY_BAND),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_EMPTY_BAND_DESC), TwitchSettings.isHideEmptyChatHeaderBandEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_EMPTY_CHAT_HEADER_BAND)));
+                prefToggle(TwitchSettings.KEY_HIDE_EMPTY_CHAT_HEADER_BAND, activity)));
         body.addView(btnCard);
 
         // 7. Interface & Theme
@@ -385,19 +389,19 @@ public final class TwitchSettingsUi {
         LinearLayout uiCard = cardContainer(ctx);
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_AMOLED),
                 TwitchI18n.t(TwitchI18n.OPT_AMOLED_DESC), TwitchSettings.isAmoledBlackEnabled(),
-                prefToggle(TwitchSettings.KEY_AMOLED_BLACK)));
+                prefToggle(TwitchSettings.KEY_AMOLED_BLACK, activity)));
         uiCard.addView(cardDivider(ctx));
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_EXACT_COUNTS),
                 TwitchI18n.t(TwitchI18n.OPT_EXACT_COUNTS_DESC), TwitchSettings.isExactCountsEnabled(),
-                prefToggle(TwitchSettings.KEY_EXACT_COUNTS)));
+                prefToggle(TwitchSettings.KEY_EXACT_COUNTS, activity)));
         uiCard.addView(cardDivider(ctx));
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_BLOCK_UPDATES),
                 TwitchI18n.t(TwitchI18n.OPT_BLOCK_UPDATES_DESC), TwitchSettings.isBlockUpdatesEnabled(),
-                prefToggle(TwitchSettings.KEY_BLOCK_UPDATES)));
+                prefToggle(TwitchSettings.KEY_BLOCK_UPDATES, activity)));
         uiCard.addView(cardDivider(ctx));
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CREATE_BUTTON),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_CREATE_BUTTON_DESC), TwitchSettings.isHideCreateButtonEnabled(),
-                prefToggle(TwitchSettings.KEY_HIDE_CREATE_BUTTON)));
+                prefToggle(TwitchSettings.KEY_HIDE_CREATE_BUTTON, activity)));
         body.addView(uiCard);
 
         // 7. Language
@@ -446,13 +450,95 @@ public final class TwitchSettingsUi {
         }
     }
 
-    private static SwitchListener prefToggle(final String key) {
+    private static SwitchListener prefToggle(final String key, final Activity activity) {
         return new SwitchListener() {
             @Override
             public void onChanged(boolean checked) {
                 TwitchSettings.setEnabled(key, checked);
+                if (TwitchSettings.requiresRestart(key)) {
+                    showRestartRequiredDialog(activity);
+                }
             }
         };
+    }
+
+    /** Shows a Twitch-styled "restart required" dialog with a restart action. */
+    private static void showRestartRequiredDialog(final Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        final Dialog modal = new Dialog(activity);
+        modal.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout box = new LinearLayout(activity);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(pillDrawable(activity, BG_CARD, 0, 8));
+        box.setPadding(dp(activity, 20), dp(activity, 18), dp(activity, 20), dp(activity, 16));
+
+        TextView title = new TextView(activity);
+        title.setText(TwitchI18n.t(TwitchI18n.DIALOG_RESTART_TITLE));
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        title.setTypeface(medium());
+        title.setTextColor(TEXT_PRIMARY);
+        box.addView(title);
+
+        TextView message = new TextView(activity);
+        message.setText(TwitchI18n.t(TwitchI18n.DIALOG_RESTART_MESSAGE));
+        message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        message.setTextColor(TEXT_SECONDARY);
+        message.setLineSpacing(dp(activity, 2), 1f);
+        LinearLayout.LayoutParams msgLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        msgLp.topMargin = dp(activity, 10);
+        box.addView(message, msgLp);
+
+        LinearLayout buttons = new LinearLayout(activity);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setGravity(Gravity.END);
+        LinearLayout.LayoutParams btnsLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        btnsLp.topMargin = dp(activity, 18);
+
+        TextView laterBtn = new TextView(activity);
+        laterBtn.setText(TwitchI18n.t(TwitchI18n.DIALOG_RESTART_LATER));
+        laterBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        laterBtn.setTypeface(medium());
+        laterBtn.setTextColor(ACCENT_LINK);
+        laterBtn.setPadding(dp(activity, 14), dp(activity, 9), dp(activity, 14), dp(activity, 9));
+        laterBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                modal.dismiss();
+            }
+        });
+        buttons.addView(laterBtn);
+
+        TextView restartBtn = new TextView(activity);
+        restartBtn.setText(TwitchI18n.t(TwitchI18n.DIALOG_RESTART_NOW));
+        restartBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        restartBtn.setTypeface(medium());
+        restartBtn.setTextColor(Color.WHITE);
+        restartBtn.setBackground(pillDrawable(activity, ACCENT_VIOLET, 0, 6));
+        restartBtn.setPadding(dp(activity, 18), dp(activity, 9), dp(activity, 18), dp(activity, 9));
+        LinearLayout.LayoutParams restartLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        restartLp.leftMargin = dp(activity, 8);
+        restartBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                modal.dismiss();
+                TwitchSettings.restartApp(activity);
+            }
+        });
+        buttons.addView(restartBtn, restartLp);
+        box.addView(buttons, btnsLp);
+
+        modal.setContentView(box);
+        Window w = modal.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.88f);
+            w.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        modal.show();
     }
 
     private static String labelFor(String[] values, String[] labels, String current) {

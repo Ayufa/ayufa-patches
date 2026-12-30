@@ -162,6 +162,10 @@ public final class TwitchI18n {
     public static final String DIALOG_BTN_CANCEL = "dialog_btn_cancel";
     public static final String DIALOG_BTN_RESET = "dialog_btn_reset";
     public static final String DIALOG_LANG_TITLE = "dialog_lang_title";
+    public static final String DIALOG_RESTART_TITLE = "dialog_restart_title";
+    public static final String DIALOG_RESTART_MESSAGE = "dialog_restart_message";
+    public static final String DIALOG_RESTART_NOW = "dialog_restart_now";
+    public static final String DIALOG_RESTART_LATER = "dialog_restart_later";
     public static final String FOOTER_NOTE = "footer_note";
 
     private static final Map<String, Map<String, String>> TABLES = new HashMap<>();
@@ -262,7 +266,7 @@ public final class TwitchI18n {
         m.put(OPT_SERVER_URL, "Turbo Proxy Server URL (optional)");
         m.put(OPT_SERVER_URL_DESC, "Empty by default = on-device ad swap, no external server. Tap to set your own VideoAdBlockForTwitch v6.1+ / Turbo sharing server.");
         m.put(DIALOG_SERVER_TITLE, "Turbo Proxy Server URL (optional)");
-        m.put(DIALOG_SERVER_HINT, "Leave empty for on-device ad swap, or enter https://your-server.example");
+        m.put(DIALOG_SERVER_HINT, "Leave empty for on-device ad swap, or enter https://example-server.example");
         m.put(DIALOG_SERVER_INVALID, "Enter a valid https:// server address (without path), or leave empty for on-device ad swap.");
         m.put(FOOTER_NOTE, "By default no server is used; ads are swapped on-device. If you set your own server, only the channel name is sent to it ・ your login token and cookies are never forwarded.");
         m.put(MENU_TITLE, "Ayufa Settings");
@@ -374,12 +378,16 @@ public final class TwitchI18n {
         m.put(OPT_LANGUAGE_DESC, "Automatically follows system language by default.");
         m.put(LANG_SYSTEM_LABEL, "System Default");
         m.put(DIALOG_SERVER_TITLE, "Proxy Server URL");
-        m.put(DIALOG_SERVER_HINT, "https://as.luminous.dev");
+        m.put(DIALOG_SERVER_HINT, "https://example-server.example");
         m.put(DIALOG_SERVER_INVALID, "Enter a valid https:// server address (without path).");
         m.put(DIALOG_BTN_SAVE, "Save");
         m.put(DIALOG_BTN_CANCEL, "Cancel");
         m.put(DIALOG_BTN_RESET, "Reset Default");
         m.put(DIALOG_LANG_TITLE, "Select Language");
+        m.put(DIALOG_RESTART_TITLE, "Restart required");
+        m.put(DIALOG_RESTART_MESSAGE, "This setting takes effect after Twitch is restarted.");
+        m.put(DIALOG_RESTART_NOW, "Restart now");
+        m.put(DIALOG_RESTART_LATER, "Later");
         m.put(FOOTER_NOTE, "Only the channel name is sent to the playlist server — your login token and cookies are never forwarded.");
     }
 
@@ -396,7 +404,7 @@ public final class TwitchI18n {
         m.put(OPT_SERVER_URL, "Turbo プロキシサーバー URL（任意）");
         m.put(OPT_SERVER_URL_DESC, "既定は空 = オンデバイス広告スワップ（外部サーバーなし）。自前の VideoAdBlockForTwitch v6.1 以降 / Turbo 共有サーバーを使う場合のみ設定します。");
         m.put(DIALOG_SERVER_TITLE, "Turbo プロキシサーバー URL（任意）");
-        m.put(DIALOG_SERVER_HINT, "空欄でオンデバイス広告スワップ / 自前サーバーは https://example.com の形式");
+        m.put(DIALOG_SERVER_HINT, "空欄でオンデバイス広告スワップ / 自前サーバーは https://example-server.example の形式");
         m.put(DIALOG_SERVER_INVALID, "有効な https:// サーバー URL（パスなし）を入力するか、オンデバイス広告スワップを使う場合は空欄にしてください。");
         m.put(FOOTER_NOTE, "既定ではサーバーを使わず端末内で広告をスワップします。自前サーバーを設定した場合も送信するのはチャンネル名のみで、ログイントークンや Cookie は転送しません。");
         m.put(MENU_TITLE, "Ayufa設定");
@@ -508,12 +516,16 @@ public final class TwitchI18n {
         m.put(OPT_LANGUAGE_DESC, "既定では端末のシステム言語に自動で合わせます。");
         m.put(LANG_SYSTEM_LABEL, "システム設定に従う");
         m.put(DIALOG_SERVER_TITLE, "プロキシサーバー URL");
-        m.put(DIALOG_SERVER_HINT, "https://as.luminous.dev");
+        m.put(DIALOG_SERVER_HINT, "https://example-server.example");
         m.put(DIALOG_SERVER_INVALID, "有効な https:// サーバーURL（パスなし）を入力してください。");
         m.put(DIALOG_BTN_SAVE, "保存");
         m.put(DIALOG_BTN_CANCEL, "キャンセル");
         m.put(DIALOG_BTN_RESET, "初期値に戻す");
         m.put(DIALOG_LANG_TITLE, "言語を選択");
+        m.put(DIALOG_RESTART_TITLE, "再起動が必要です");
+        m.put(DIALOG_RESTART_MESSAGE, "この設定を反映するには Twitch の再起動が必要です。");
+        m.put(DIALOG_RESTART_NOW, "再起動");
+        m.put(DIALOG_RESTART_LATER, "後で");
         m.put(FOOTER_NOTE, "プロキシへ送信されるのはチャンネル名のみで、ログイン情報や再生トークンは一切送信されません。");
     }
 
@@ -587,6 +599,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "취소");
         m.put(DIALOG_BTN_RESET, "기본값");
         m.put(DIALOG_LANG_TITLE, "언어 선택");
+        m.put(DIALOG_RESTART_TITLE, "재시작 필요");
+        m.put(DIALOG_RESTART_MESSAGE, "이 설정은 Twitch를 다시 시작한 후 적용됩니다.");
+        m.put(DIALOG_RESTART_NOW, "지금 재시작");
+        m.put(DIALOG_RESTART_LATER, "나중에");
         m.put(SEC_STREAM_BUTTONS, "방송 화면 버튼 · 표시 설정");
         m.put(OPT_NATIVE_PLAYER, "라이브 방송에 네이티브 플레이어 사용");
         m.put(OPT_NATIVE_PLAYER_DESC, "라이브 채널을 Twitch 네이티브 플레이어로 열어 플레이어 버튼 및 채팅 패치를 라이브 방송에도 적용합니다.");
@@ -690,6 +706,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "取消");
         m.put(DIALOG_BTN_RESET, "恢复默认");
         m.put(DIALOG_LANG_TITLE, "选择语言");
+        m.put(DIALOG_RESTART_TITLE, "需要重启");
+        m.put(DIALOG_RESTART_MESSAGE, "此设置将在重启 Twitch 后生效。");
+        m.put(DIALOG_RESTART_NOW, "立即重启");
+        m.put(DIALOG_RESTART_LATER, "稍后");
         m.put(SEC_STREAM_BUTTONS, "直播画面按钮与显示设置");
         m.put(OPT_NATIVE_PLAYER, "在直播中使用原生播放器");
         m.put(OPT_NATIVE_PLAYER_DESC, "使用 Twitch 原生播放器打开直播频道，让所有播放器按钮和聊天补丁也适用于直播。");
@@ -793,6 +813,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "取消");
         m.put(DIALOG_BTN_RESET, "重設預設值");
         m.put(DIALOG_LANG_TITLE, "選擇語言");
+        m.put(DIALOG_RESTART_TITLE, "需要重新啟動");
+        m.put(DIALOG_RESTART_MESSAGE, "此設定將在重新啟動 Twitch 後生效。");
+        m.put(DIALOG_RESTART_NOW, "立即重新啟動");
+        m.put(DIALOG_RESTART_LATER, "稍後");
         m.put(SEC_STREAM_BUTTONS, "直播畫面按鈕與顯示設定");
         m.put(OPT_NATIVE_PLAYER, "在直播中使用原生播放器");
         m.put(OPT_NATIVE_PLAYER_DESC, "使用 Twitch 原生播放器開啟直播頻道，讓所有播放器按鈕與聊天補丁也適用於直播。");
@@ -895,6 +919,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Cancelar");
         m.put(DIALOG_BTN_RESET, "Restablecer");
         m.put(DIALOG_LANG_TITLE, "Seleccionar idioma");
+        m.put(DIALOG_RESTART_TITLE, "Se requiere reiniciar");
+        m.put(DIALOG_RESTART_MESSAGE, "Este ajuste se aplicará después de reiniciar Twitch.");
+        m.put(DIALOG_RESTART_NOW, "Reiniciar ahora");
+        m.put(DIALOG_RESTART_LATER, "Más tarde");
         m.put(SEC_STREAM_BUTTONS, "BOTONES Y SUPERPOSICIONES DEL DIRECTO");
         m.put(OPT_NATIVE_PLAYER, "Usar reproductor nativo en directos");
         m.put(OPT_NATIVE_PLAYER_DESC, "Abre los canales en directo con el reproductor nativo de Twitch para que todos los parches de botones y chat se apliquen también a los directos.");
@@ -997,6 +1025,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Annuler");
         m.put(DIALOG_BTN_RESET, "Réinitialiser");
         m.put(DIALOG_LANG_TITLE, "Choisir la langue");
+        m.put(DIALOG_RESTART_TITLE, "Redémarrage requis");
+        m.put(DIALOG_RESTART_MESSAGE, "Ce paramètre prendra effet après le redémarrage de Twitch.");
+        m.put(DIALOG_RESTART_NOW, "Redémarrer");
+        m.put(DIALOG_RESTART_LATER, "Plus tard");
         m.put(SEC_STREAM_BUTTONS, "BOUTONS ET SUPERPOSITIONS DU DIRECT");
         m.put(OPT_NATIVE_PLAYER, "Utiliser le lecteur natif pour les directs");
         m.put(OPT_NATIVE_PLAYER_DESC, "Ouvre les chaînes en direct avec le lecteur natif de Twitch afin que tous les correctifs de boutons et de chat s'appliquent aussi aux directs.");
@@ -1099,6 +1131,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Abbrechen");
         m.put(DIALOG_BTN_RESET, "Zurücksetzen");
         m.put(DIALOG_LANG_TITLE, "Sprache wählen");
+        m.put(DIALOG_RESTART_TITLE, "Neustart erforderlich");
+        m.put(DIALOG_RESTART_MESSAGE, "Diese Einstellung wird nach einem Neustart von Twitch wirksam.");
+        m.put(DIALOG_RESTART_NOW, "Jetzt neu starten");
+        m.put(DIALOG_RESTART_LATER, "Später");
         m.put(SEC_STREAM_BUTTONS, "STREAM-BUTTONS & OVERLAYS");
         m.put(OPT_NATIVE_PLAYER, "Nativen Player für Livestreams verwenden");
         m.put(OPT_NATIVE_PLAYER_DESC, "Öffnet Live-Kanäle im nativen Twitch-Player, damit alle Player-Button- und Chat-Patches auch für Livestreams gelten.");
@@ -1201,6 +1237,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Cancelar");
         m.put(DIALOG_BTN_RESET, "Restaurar");
         m.put(DIALOG_LANG_TITLE, "Selecionar idioma");
+        m.put(DIALOG_RESTART_TITLE, "Reinicialização necessária");
+        m.put(DIALOG_RESTART_MESSAGE, "Esta configuração entra em vigor após reiniciar o Twitch.");
+        m.put(DIALOG_RESTART_NOW, "Reiniciar agora");
+        m.put(DIALOG_RESTART_LATER, "Mais tarde");
         m.put(SEC_STREAM_BUTTONS, "BOTÕES E SOBREPOSIÇÕES DA TRANSMISSÃO");
         m.put(OPT_NATIVE_PLAYER, "Usar player nativo em transmissões ao vivo");
         m.put(OPT_NATIVE_PLAYER_DESC, "Abre canais ao vivo no player nativo do Twitch para que todos os patches de botões e chat também se apliquem às transmissões ao vivo.");
@@ -1303,6 +1343,10 @@ public final class TwitchI18n {
         m.put(DIALOG_BTN_CANCEL, "Отмена");
         m.put(DIALOG_BTN_RESET, "Сбросить");
         m.put(DIALOG_LANG_TITLE, "Выберите язык");
+        m.put(DIALOG_RESTART_TITLE, "Требуется перезапуск");
+        m.put(DIALOG_RESTART_MESSAGE, "Эта настройка вступит в силу после перезапуска Twitch.");
+        m.put(DIALOG_RESTART_NOW, "Перезапустить");
+        m.put(DIALOG_RESTART_LATER, "Позже");
         m.put(SEC_STREAM_BUTTONS, "КНОПКИ И ОВЕРЛЕИ СТРИМА");
         m.put(OPT_NATIVE_PLAYER, "Использовать нативный плеер для стримов");
         m.put(OPT_NATIVE_PLAYER_DESC, "Открывает прямые эфиры в нативном плеере Twitch, чтобы все патчи кнопок и чата применялись и к стримам.");
