@@ -151,6 +151,16 @@ public final class TwitchStreamUi {
     }
 
     // -------------------------------------------------------------------------
+    // Home bottom navigation create (+) button
+    // -------------------------------------------------------------------------
+
+    public static void hideCreateButton(View view) {
+        if (view != null && TwitchSettings.isHideCreateButtonEnabled()) {
+            view.setVisibility(View.GONE);
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Bits ("Get Bits" / ビッツを購入), Leaderboards (ギフトランキング), Tooltips
     // -------------------------------------------------------------------------
 

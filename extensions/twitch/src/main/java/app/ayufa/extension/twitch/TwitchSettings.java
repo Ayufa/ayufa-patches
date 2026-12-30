@@ -32,7 +32,10 @@ public final class TwitchSettings {
     public static final String KEY_AUTO_CLAIM_POINTS = "auto_claim_points";
     public static final String KEY_AUTO_CLAIM_DROPS = "auto_claim_drops";
     public static final String KEY_SHOW_DELETED_MESSAGES = "show_deleted_messages";
+    public static final String KEY_HIGHLIGHT_DELETED_MESSAGES = "highlight_deleted_messages";
+    public static final String KEY_REVEAL_CENSORED_MESSAGES = "reveal_censored_messages";
     public static final String KEY_IGNORE_CHAT_CLEARS = "ignore_chat_clears";
+    public static final String KEY_HIDE_EMPTY_CHAT_HEADER_BAND = "hide_empty_chat_header_band";
     public static final String KEY_CHAT_TIMESTAMPS = "chat_timestamps";
     public static final String KEY_SEVEN_TV_EMOTES = "seven_tv_emotes";
 
@@ -54,6 +57,7 @@ public final class TwitchSettings {
     public static final String KEY_HIDE_PROMOTIONS = "hide_promotions";
     public static final String KEY_HIDE_BITS = "hide_bits";
     public static final String KEY_HIDE_LEADERBOARDS = "hide_leaderboards";
+    public static final String KEY_HIDE_CREATE_BUTTON = "hide_create_button";
 
     // Language
     public static final String KEY_LANGUAGE = "ui_language";
@@ -165,6 +169,12 @@ public final class TwitchSettings {
     public static boolean isAutoClaimPointsEnabled() { return isEnabled(KEY_AUTO_CLAIM_POINTS, true); }
     public static boolean isAutoClaimDropsEnabled() { return isEnabled(KEY_AUTO_CLAIM_DROPS, true); }
     public static boolean isShowDeletedMessagesEnabled() { return isEnabled(KEY_SHOW_DELETED_MESSAGES, true); }
+    public static boolean isHighlightDeletedMessagesEnabled() { return isEnabled(KEY_HIGHLIGHT_DELETED_MESSAGES, true) && highlightDeletedMessagesPatched(); }
+    /** Replaced at patch time when the Highlight deleted messages patch is applied. */
+    public static boolean highlightDeletedMessagesPatched() { return false; }
+    public static boolean isRevealCensoredMessagesEnabled() { return isEnabled(KEY_REVEAL_CENSORED_MESSAGES, true); }
+    public static boolean isHideEmptyChatHeaderBandEnabled() { return isEnabled(KEY_HIDE_EMPTY_CHAT_HEADER_BAND, true); }
+    public static boolean isHideCreateButtonEnabled() { return isEnabled(KEY_HIDE_CREATE_BUTTON, true); }
     public static boolean isIgnoreChatClearsEnabled() { return isEnabled(KEY_IGNORE_CHAT_CLEARS, true); }
     public static boolean isChatTimestampsEnabled() { return isEnabled(KEY_CHAT_TIMESTAMPS, false); }
     public static boolean isSevenTvEmotesEnabled() { return isEnabled(KEY_SEVEN_TV_EMOTES, true); }

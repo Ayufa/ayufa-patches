@@ -279,6 +279,14 @@ public final class TwitchSettingsUi {
                 TwitchI18n.t(TwitchI18n.OPT_SHOW_DELETED_DESC), TwitchSettings.isShowDeletedMessagesEnabled(),
                 prefToggle(TwitchSettings.KEY_SHOW_DELETED_MESSAGES)));
         chatCard.addView(cardDivider(ctx));
+        chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIGHLIGHT_DELETED),
+                TwitchI18n.t(TwitchI18n.OPT_HIGHLIGHT_DELETED_DESC), TwitchSettings.isHighlightDeletedMessagesEnabled(),
+                prefToggle(TwitchSettings.KEY_HIGHLIGHT_DELETED_MESSAGES)));
+        chatCard.addView(cardDivider(ctx));
+        chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_REVEAL_CENSORED),
+                TwitchI18n.t(TwitchI18n.OPT_REVEAL_CENSORED_DESC), TwitchSettings.isRevealCensoredMessagesEnabled(),
+                prefToggle(TwitchSettings.KEY_REVEAL_CENSORED_MESSAGES)));
+        chatCard.addView(cardDivider(ctx));
         chatCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_IGNORE_CLEARS),
                 TwitchI18n.t(TwitchI18n.OPT_IGNORE_CLEARS_DESC), TwitchSettings.isIgnoreChatClearsEnabled(),
                 prefToggle(TwitchSettings.KEY_IGNORE_CHAT_CLEARS)));
@@ -389,6 +397,10 @@ public final class TwitchSettingsUi {
         btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_LEADERBOARDS),
                 TwitchI18n.t(TwitchI18n.OPT_HIDE_LEADERBOARDS_DESC), TwitchSettings.isHideLeaderboardsEnabled(),
                 prefToggle(TwitchSettings.KEY_HIDE_LEADERBOARDS)));
+        btnCard.addView(cardDivider(ctx));
+        btnCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_EMPTY_BAND),
+                TwitchI18n.t(TwitchI18n.OPT_HIDE_EMPTY_BAND_DESC), TwitchSettings.isHideEmptyChatHeaderBandEnabled(),
+                prefToggle(TwitchSettings.KEY_HIDE_EMPTY_CHAT_HEADER_BAND)));
         body.addView(btnCard);
 
         // 7. Interface & Theme
@@ -405,6 +417,10 @@ public final class TwitchSettingsUi {
         uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_BLOCK_UPDATES),
                 TwitchI18n.t(TwitchI18n.OPT_BLOCK_UPDATES_DESC), TwitchSettings.isBlockUpdatesEnabled(),
                 prefToggle(TwitchSettings.KEY_BLOCK_UPDATES)));
+        uiCard.addView(cardDivider(ctx));
+        uiCard.addView(switchRow(ctx, TwitchI18n.t(TwitchI18n.OPT_HIDE_CREATE_BUTTON),
+                TwitchI18n.t(TwitchI18n.OPT_HIDE_CREATE_BUTTON_DESC), TwitchSettings.isHideCreateButtonEnabled(),
+                prefToggle(TwitchSettings.KEY_HIDE_CREATE_BUTTON)));
         body.addView(uiCard);
 
         // 7. Language

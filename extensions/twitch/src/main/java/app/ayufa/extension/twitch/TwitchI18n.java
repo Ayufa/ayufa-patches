@@ -93,6 +93,14 @@ public final class TwitchI18n {
     public static final String OPT_AUTO_CLAIM_DROPS_DESC = "opt_auto_claim_drops_desc";
     public static final String OPT_SHOW_DELETED = "opt_show_deleted";
     public static final String OPT_SHOW_DELETED_DESC = "opt_show_deleted_desc";
+    public static final String OPT_HIGHLIGHT_DELETED = "opt_highlight_deleted";
+    public static final String OPT_HIGHLIGHT_DELETED_DESC = "opt_highlight_deleted_desc";
+    public static final String OPT_REVEAL_CENSORED = "opt_reveal_censored";
+    public static final String OPT_REVEAL_CENSORED_DESC = "opt_reveal_censored_desc";
+    public static final String OPT_HIDE_EMPTY_BAND = "opt_hide_empty_band";
+    public static final String OPT_HIDE_EMPTY_BAND_DESC = "opt_hide_empty_band_desc";
+    public static final String OPT_HIDE_CREATE_BUTTON = "opt_hide_create_button";
+    public static final String OPT_HIDE_CREATE_BUTTON_DESC = "opt_hide_create_button_desc";
     public static final String OPT_IGNORE_CLEARS = "opt_ignore_clears";
     public static final String OPT_IGNORE_CLEARS_DESC = "opt_ignore_clears_desc";
     public static final String OPT_CHAT_TIMESTAMPS = "opt_chat_timestamps";
@@ -309,6 +317,10 @@ public final class TwitchI18n {
         m.put(OPT_AUTO_CLAIM_DROPS_DESC, "Automatically claim eligible Drops from channel notifications.");
         m.put(OPT_SHOW_DELETED, "Show Deleted Messages");
         m.put(OPT_SHOW_DELETED_DESC, "Keep moderated chat messages struck through instead of hiding them.");
+        m.put(OPT_HIGHLIGHT_DELETED, "Highlight Deleted Messages");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "Adds a subtle red background to deleted chat messages kept by Show Deleted Messages.");
+        m.put(OPT_REVEAL_CENSORED, "Reveal Censored Messages");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Show the original text of messages masked by Twitch chat filters instead of asterisks.");
         m.put(OPT_IGNORE_CLEARS, "Ignore Chat Clears");
         m.put(OPT_IGNORE_CLEARS_DESC, "Keep chat history when a moderator clears the chat.");
         m.put(OPT_CHAT_TIMESTAMPS, "Chat Timestamps");
@@ -350,10 +362,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "Hide 'Get Bits' buttons in the chat header and input bar.");
         m.put(OPT_HIDE_LEADERBOARDS, "Hide Gift & Cheer Leaderboards");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "Hide the gift sub, Bits cheer, and clip leaderboard bar above chat.");
+        m.put(OPT_HIDE_EMPTY_BAND, "Hide Empty Chat Header Band");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "Hide the empty gray band above chat when the leaderboards header has no visible content.");
         m.put(OPT_EXACT_COUNTS, "Show Exact Counts");
         m.put(OPT_EXACT_COUNTS_DESC, "Show full viewer and follower numbers (e.g. 24,213 instead of 24.2K).");
         m.put(OPT_BLOCK_UPDATES, "Block Update Prompts");
         m.put(OPT_BLOCK_UPDATES_DESC, "Hide optional and forced app update dialogs.");
+        m.put(OPT_HIDE_CREATE_BUTTON, "Hide Home Create Button");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "Hide the center '+' create button in the bottom navigation bar on Home.");
         m.put(OPT_LANGUAGE, "Display Language");
         m.put(OPT_LANGUAGE_DESC, "Automatically follows system language by default.");
         m.put(LANG_SYSTEM_LABEL, "System Default");
@@ -435,6 +451,10 @@ public final class TwitchI18n {
         m.put(OPT_AUTO_CLAIM_DROPS_DESC, "チャンネル通知に受け取り可能な Drops が表示されたら自動で受け取ります。");
         m.put(OPT_SHOW_DELETED, "削除されたメッセージを表示");
         m.put(OPT_SHOW_DELETED_DESC, "削除されたコメントに取り消し線を付けて残します。");
+        m.put(OPT_HIGHLIGHT_DELETED, "削除されたメッセージをハイライト");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "削除されたコメントに薄い赤の背景を付けて目立たせます。");
+        m.put(OPT_REVEAL_CENSORED, "伏字になった文字を表示");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Twitch のチャットフィルターで伏字にされたメッセージの元の文字を表示します。");
         m.put(OPT_IGNORE_CLEARS, "チャット一括消去を無視");
         m.put(OPT_IGNORE_CLEARS_DESC, "モデレーターによるチャット消去（CLEARCHAT）後も履歴を保持します。");
         m.put(OPT_CHAT_TIMESTAMPS, "チャットにタイムスタンプを表示");
@@ -476,10 +496,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "チャット上部や入力欄の「ビッツを購入」ボタンを非表示にし、余分な帯を消します。");
         m.put(OPT_HIDE_LEADERBOARDS, "ギフト・チアーランキングを非表示");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "チャット上部のギフトサブ・ビッツ・クリップのランキング欄を非表示にします。");
+        m.put(OPT_HIDE_EMPTY_BAND, "空のチャットヘッダーの帯を非表示");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "ランキング欄などに表示内容がないとき、チャット上部に出る空のグレーの帯を非表示にします。");
         m.put(OPT_EXACT_COUNTS, "正確な視聴者数・フォロワー数");
         m.put(OPT_EXACT_COUNTS_DESC, "24.2K のような省略ではなく 24,213 のように正確に数値表示します。");
         m.put(OPT_BLOCK_UPDATES, "アプリ更新ポップアップをブロック");
         m.put(OPT_BLOCK_UPDATES_DESC, "任意および必須のアップデート案内を非表示にします。");
+        m.put(OPT_HIDE_CREATE_BUTTON, "ホームのプラスボタンを非表示");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "ホーム画面の下部ナビゲーション中央にある「＋」作成ボタンを非表示にします。");
         m.put(OPT_LANGUAGE, "表示言語");
         m.put(OPT_LANGUAGE_DESC, "既定では端末のシステム言語に自動で合わせます。");
         m.put(LANG_SYSTEM_LABEL, "システム設定に従う");
@@ -586,6 +610,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "채팅 헤더와 입력창의 \'비트 구매\' 버튼을 숨깁니다.");
         m.put(OPT_HIDE_LEADERBOARDS, "선물 · 치어 랭킹 숨기기");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "채팅 위의 선물 구독, 비트 치어, 클립 리더보드 표시줄을 숨깁니다.");
+        m.put(OPT_HIGHLIGHT_DELETED, "삭제된 메시지 강조");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "삭제된 메시지 표시로 남긴 채팅 메시지에 은은한 빨간 배경을 추가합니다.");
+        m.put(OPT_REVEAL_CENSORED, "가려진 메시지 표시");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Twitch 채팅 필터로 별표 처리된 메시지의 원래 텍스트를 표시합니다.");
+        m.put(OPT_HIDE_EMPTY_BAND, "빈 채팅 헤더 띠 숨기기");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "채팅 상단의 리더보드 헤더에 표시할 내용이 없을 때 나타나는 빈 회색 띠를 숨깁니다.");
+        m.put(OPT_HIDE_CREATE_BUTTON, "홈 만들기 버튼 숨기기");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "홈 화면 하단 탐색 바 중앙의 «+» 만들기 버튼을 숨깁니다.");
     }
 
     private static void initZhCn() {
@@ -681,6 +713,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "隐藏聊天顶部和输入栏中的“购买 Bits”按钮。");
         m.put(OPT_HIDE_LEADERBOARDS, "隐藏礼物与 Cheer 排行榜");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "隐藏聊天上方的礼物订阅、Bits Cheer 和剪辑排行榜栏。");
+        m.put(OPT_HIGHLIGHT_DELETED, "高亮已删除消息");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "为“显示已删除消息”保留的已删除聊天消息添加柔和的红色背景。");
+        m.put(OPT_REVEAL_CENSORED, "显示被屏蔽的消息");
+        m.put(OPT_REVEAL_CENSORED_DESC, "显示被 Twitch 聊天过滤器替换为星号的消息原文。");
+        m.put(OPT_HIDE_EMPTY_BAND, "隐藏空的聊天标题带");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "当排行榜栏没有可见内容时，隐藏聊天上方的空白灰色带。");
+        m.put(OPT_HIDE_CREATE_BUTTON, "隐藏主页创建按钮");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "隐藏主页底部导航栏中央的“+”创建按钮。");
     }
 
     private static void initZhTw() {
@@ -776,6 +816,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "隱藏聊天頂端與輸入列中的「購買 Bits」按鈕。");
         m.put(OPT_HIDE_LEADERBOARDS, "隱藏禮物與 Cheer 排行榜");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "隱藏聊天上方的禮物訂閱、Bits Cheer 與剪輯排行榜列。");
+        m.put(OPT_HIGHLIGHT_DELETED, "標示已刪除訊息");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "為「顯示已刪除訊息」保留的已刪除聊天訊息加上柔和的紅色背景。");
+        m.put(OPT_REVEAL_CENSORED, "顯示被遮蔽的訊息");
+        m.put(OPT_REVEAL_CENSORED_DESC, "顯示被 Twitch 聊天篩選器替換為星號的訊息原文。");
+        m.put(OPT_HIDE_EMPTY_BAND, "隱藏空的聊天標題帶");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "當排行榜列沒有可見內容時，隱藏聊天上方的空白灰色帶。");
+        m.put(OPT_HIDE_CREATE_BUTTON, "隱藏首頁建立按鈕");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "隱藏首頁底部導覽列中央的「＋」建立按鈕。");
     }
 
     private static void initEs() {
@@ -870,6 +918,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "Oculta los botones «Comprar Bits» en la cabecera y la barra de entrada del chat.");
         m.put(OPT_HIDE_LEADERBOARDS, "Ocultar clasificaciones de regalos y Cheer");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "Oculta la barra de clasificación de suscripciones regaladas, Cheer con Bits y clips sobre el chat.");
+        m.put(OPT_HIGHLIGHT_DELETED, "Resaltar mensajes eliminados");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "Añade un sutil fondo rojo a los mensajes eliminados que se conservan con Mostrar mensajes eliminados.");
+        m.put(OPT_REVEAL_CENSORED, "Mostrar mensajes censurados");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Muestra el texto original de los mensajes ocultos por los filtros de chat de Twitch en lugar de asteriscos.");
+        m.put(OPT_HIDE_EMPTY_BAND, "Ocultar banda vacía del encabezado del chat");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "Oculta la banda gris vacía sobre el chat cuando el encabezado de clasificaciones no tiene contenido visible.");
+        m.put(OPT_HIDE_CREATE_BUTTON, "Ocultar botón Crear de Inicio");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "Oculta el botón «+» de creación en el centro de la barra de navegación inferior de Inicio.");
     }
 
     private static void initFr() {
@@ -964,6 +1020,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "Masque les boutons « Obtenir des Bits » dans l'en-tête et la barre de saisie du chat.");
         m.put(OPT_HIDE_LEADERBOARDS, "Masquer les classements cadeaux et Cheer");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "Masque la barre de classement des abonnements offerts, Cheer en Bits et clips au-dessus du chat.");
+        m.put(OPT_HIGHLIGHT_DELETED, "Mettre en surbrillance les messages supprimés");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "Ajoute un léger fond rouge aux messages supprimés conservés par Afficher les messages supprimés.");
+        m.put(OPT_REVEAL_CENSORED, "Afficher les messages censurés");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Affiche le texte d'origine des messages masqués par les filtres de chat Twitch au lieu d'astérisques.");
+        m.put(OPT_HIDE_EMPTY_BAND, "Masquer la bande vide de l'en-tête du chat");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "Masque la bande grise vide au-dessus du chat lorsque l'en-tête des classements n'a aucun contenu visible.");
+        m.put(OPT_HIDE_CREATE_BUTTON, "Masquer le bouton Créer d'accueil");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "Masque le bouton « + » de création au centre de la barre de navigation inférieure de l'accueil.");
     }
 
     private static void initDe() {
@@ -1058,6 +1122,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "Blendet die „Bits kaufen“-Buttons in Chat-Kopfzeile und Eingabeleiste aus.");
         m.put(OPT_HIDE_LEADERBOARDS, "Geschenk- & Cheer-Ranglisten ausblenden");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "Blendet die Ranglistenleiste für Geschenk-Subs, Bits-Cheer und Clips über dem Chat aus.");
+        m.put(OPT_HIGHLIGHT_DELETED, "Gelöschte Nachrichten hervorheben");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "Hebt gelöschte Chat-Nachrichten, die durch Gelöschte Nachrichten anzeigen sichtbar bleiben, mit einem dezenten roten Hintergrund hervor.");
+        m.put(OPT_REVEAL_CENSORED, "Zensierte Nachrichten anzeigen");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Zeigt den Originaltext von Nachrichten, die Twitch-Chatfilter durch Sternchen ersetzen.");
+        m.put(OPT_HIDE_EMPTY_BAND, "Leere Chat-Kopfzeilenleiste ausblenden");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "Blendet die leere graue Leiste über dem Chat aus, wenn die Ranglisten-Kopfzeile keinen sichtbaren Inhalt hat.");
+        m.put(OPT_HIDE_CREATE_BUTTON, "Startseiten-Erstellen-Button ausblenden");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "Blendet die mittlere „+“-Erstellen-Schaltfläche in der unteren Navigationsleiste der Startseite aus.");
     }
 
     private static void initPt() {
@@ -1152,6 +1224,14 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "Oculta os botões \"Comprar Bits\" no cabeçalho e na barra de entrada do chat.");
         m.put(OPT_HIDE_LEADERBOARDS, "Ocultar classificações de presentes e Cheer");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "Oculta a barra de classificação de subs presenteados, Cheer com Bits e clipes acima do chat.");
+        m.put(OPT_HIGHLIGHT_DELETED, "Destacar mensagens excluídas");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "Adiciona um fundo vermelho suave às mensagens excluídas mantidas por Mostrar mensagens excluídas.");
+        m.put(OPT_REVEAL_CENSORED, "Revelar mensagens censuradas");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Mostra o texto original das mensagens mascaradas pelos filtros de chat da Twitch em vez de asteriscos.");
+        m.put(OPT_HIDE_EMPTY_BAND, "Ocultar faixa vazia do cabeçalho do chat");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "Oculta a faixa cinza vazia acima do chat quando o cabeçalho de classificações não tem conteúdo visível.");
+        m.put(OPT_HIDE_CREATE_BUTTON, "Ocultar botão Criar da Tela Inicial");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "Oculta o botão «+» de criação no centro da barra de navegação inferior da Tela Inicial.");
     }
 
     private static void initRu() {
@@ -1246,5 +1326,13 @@ public final class TwitchI18n {
         m.put(OPT_HIDE_BITS_DESC, "Скрывает кнопки «Купить Bits» в заголовке чата и строке ввода.");
         m.put(OPT_HIDE_LEADERBOARDS, "Скрыть рейтинги подарков и Cheer");
         m.put(OPT_HIDE_LEADERBOARDS_DESC, "Скрывает панель рейтинга подарочных подписок, Cheer за Bits и клипов над чатом.");
+        m.put(OPT_HIGHLIGHT_DELETED, "Подсвечивать удалённые сообщения");
+        m.put(OPT_HIGHLIGHT_DELETED_DESC, "Добавляет лёгкий красный фон удалённым сообщениям чата, оставленным функцией «Показывать удалённые сообщения».");
+        m.put(OPT_REVEAL_CENSORED, "Показывать скрытые сообщения");
+        m.put(OPT_REVEAL_CENSORED_DESC, "Показывает исходный текст сообщений, заменённых звёздочками фильтрами чата Twitch.");
+        m.put(OPT_HIDE_EMPTY_BAND, "Скрывать пустую полосу заголовка чата");
+        m.put(OPT_HIDE_EMPTY_BAND_DESC, "Скрывает пустую серую полосу над чатом, когда в заголовке рейтингов нет видимого содержимого.");
+        m.put(OPT_HIDE_CREATE_BUTTON, "Скрывать кнопку создания на главной");
+        m.put(OPT_HIDE_CREATE_BUTTON_DESC, "Скрывает центральную кнопку «+» создания на нижней панели навигации главного экрана.");
     }
 }
