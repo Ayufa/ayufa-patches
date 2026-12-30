@@ -1,5 +1,6 @@
 package app.ayufa.extension.twitch;
 
+import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
@@ -19,6 +20,14 @@ import java.util.WeakHashMap;
  * layout height to 0 while neither the leaderboards row nor the extension icons row has visible
  * content. Twitch's header pager view may call setVisibility(VISIBLE) on this container again, so
  * height collapsing (rather than changing visibility) keeps the band gone without fighting it.
+ *
+ * Twitch sometimes leaves zero-height placeholder views (empty text rows / image widgets) inside
+ * the leaderboards pager item; those views are technically VISIBLE and would otherwise be treated
+ * as content, leaving only the item's vertical padding visible as an empty 12dp strip. To avoid
+ * that, an expanded band is only kept open when some content view actually has a positive measured
+ * height. When collapsed, the band is re-expanded only if the loose content signature changes
+ * (real leaderboard/extension content appeared), so zero-height placeholders cannot make the band
+ * oscillate between expanded and collapsed.
  */
 @SuppressWarnings("unused")
 public final class TwitchChatHeaderBand {
@@ -49,6 +58,8 @@ public final class TwitchChatHeaderBand {
         private int bandId;
         private int leaderboardsId;
         private int extensionsId;
+        private long collapsedSignature;
+        private boolean hasCollapsedSignature;
 
         BandWatcher(View root) {
             this.rootRef = new WeakReference<View>(root);
@@ -126,45 +137,155 @@ public final class TwitchChatHeaderBand {
             View extensions = findCached(root, extensionsId, "leaderboards_extensions_container");
             if (extensions != null) extensionsId = extensions.getId();
 
-            boolean hasContent = hasMeaningfulContent(leaderboards) || hasMeaningfulContent(extensions);
-            if (!hasContent) {
-                if (lp.height != 0) {
+            boolean loose = hasLooseContent(leaderboards, false) || hasLooseContent(extensions, true);
+            if (lp.height != 0) {
+                // Band is currently expanded: keep it open only when real content has a measured size.
+                boolean rendered = hasRenderedContent(leaderboards, false) || hasRenderedContent(extensions, true);
+                if (!rendered) {
                     savedHeight = lp.height;
                     collapsed = true;
+                    collapsedSignature = contentSignature(leaderboards, false) ^ (contentSignature(extensions, true) * 31L);
+                    hasCollapsedSignature = true;
                     lp.height = 0;
                     band.setLayoutParams(lp);
                 }
-            } else if (collapsed) {
-                collapsed = false;
-                if (lp.height == 0) {
+            } else if (loose) {
+                // Band is collapsed: re-expand only if the loose content signature changed since
+                // the last collapse, so zero-height placeholders cannot cause an expand/collapse loop.
+                long sig = contentSignature(leaderboards, false) ^ (contentSignature(extensions, true) * 31L);
+                if (!collapsed || !hasCollapsedSignature || sig != collapsedSignature) {
+                    collapsed = false;
+                    hasCollapsedSignature = false;
                     lp.height = savedHeight;
                     band.setLayoutParams(lp);
                 }
             }
         }
 
-        private static boolean hasMeaningfulContent(View view) {
-            if (view == null || view.getVisibility() != View.VISIBLE) return false;
+        private static boolean hasLooseContent(View view, boolean extensionRow) {
+            if (view == null || !view.isShown()) return false;
+            if (extensionRow) return hasExtensionEntryPoints(view);
+            return hasMeaningfulContent(view, false);
+        }
+
+        private static boolean hasRenderedContent(View view, boolean extensionRow) {
+            if (view == null || !view.isShown()) return false;
+            if (extensionRow) return hasExtensionEntryPoints(view) && view.getHeight() > 0;
+            return hasMeaningfulContent(view, true);
+        }
+
+        /**
+         * The extension row inflates extension_entry_point_icons, whose "default_button" (puzzle
+         * icon) is visible in XML by default and only hidden once Twitch pushes an extension state
+         * update. When no extension state ever arrives (common on channels without extensions),
+         * that leftover button keeps the whole band measured even though nothing is actually shown.
+         * Only treat the row as content when real extension icon children exist.
+         */
+        private static boolean hasExtensionEntryPoints(View extensions) {
+            try {
+                int iconsId = extensions.getResources().getIdentifier(
+                        "extension_icons_container", "id", extensions.getContext().getPackageName());
+                if (iconsId != 0) {
+                    View icons = extensions.findViewById(iconsId);
+                    if (icons instanceof ViewGroup) {
+                        ViewGroup group = (ViewGroup) icons;
+                        if (group.isShown() && group.getChildCount() > 0) return true;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            return false;
+        }
+
+        private static long contentSignature(View view, boolean extensionRow) {
+            long[] acc = new long[] { 17L };
+            collectSignature(view, extensionRow, acc);
+            return acc[0];
+        }
+
+        private static void collectSignature(View view, boolean extensionRow, long[] acc) {
+            if (view == null || !view.isShown()) return;
+            if (extensionRow) {
+                if (!hasExtensionEntryPoints(view)) return;
+                try {
+                    int iconsId = view.getResources().getIdentifier(
+                            "extension_icons_container", "id", view.getContext().getPackageName());
+                    View icons = iconsId == 0 ? null : view.findViewById(iconsId);
+                    if (icons instanceof ViewGroup) {
+                        ViewGroup group = (ViewGroup) icons;
+                        acc[0] = acc[0] * 31L + group.getChildCount();
+                        for (int i = 0; i < group.getChildCount(); i++) {
+                            acc[0] = acc[0] * 31L + System.identityHashCode(group.getChildAt(i));
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
             if (view instanceof TextView) {
                 CharSequence text = ((TextView) view).getText();
-                return text != null && text.toString().trim().length() > 0;
+                if (text != null && text.toString().trim().length() > 0) {
+                    acc[0] = acc[0] * 31L + System.identityHashCode(view);
+                    acc[0] = acc[0] * 31L + text.toString().hashCode();
+                }
+                return;
             }
             if (view instanceof ImageView) {
-                return ((ImageView) view).getDrawable() != null;
+                Drawable drawable = ((ImageView) view).getDrawable();
+                if (drawable != null) {
+                    acc[0] = acc[0] * 31L + System.identityHashCode(view);
+                    acc[0] = acc[0] * 31L + System.identityHashCode(drawable);
+                }
+                return;
             }
             if (view instanceof ViewGroup) {
                 ViewGroup group = (ViewGroup) view;
-                if (view.getClass().getName().contains("Compose")
-                        && view.getWidth() > 0 && view.getHeight() > 0) {
-                    return true;
+                if (isComposeView(view)) {
+                    if (view.getWidth() > 0 && view.getHeight() > 0) {
+                        acc[0] = acc[0] * 31L + System.identityHashCode(view);
+                    }
+                    return;
                 }
                 for (int i = 0; i < group.getChildCount(); i++) {
-                    if (hasMeaningfulContent(group.getChildAt(i))) return true;
+                    collectSignature(group.getChildAt(i), false, acc);
+                }
+                return;
+            }
+            CharSequence desc = view.getContentDescription();
+            if (desc != null && desc.toString().trim().length() > 0) {
+                acc[0] = acc[0] * 31L + System.identityHashCode(view);
+                acc[0] = acc[0] * 31L + desc.toString().hashCode();
+            }
+        }
+
+        private static boolean isComposeView(View view) {
+            return view.getClass().getName().contains("Compose");
+        }
+
+        private static boolean hasMeaningfulContent(View view, boolean requireRenderedSize) {
+            if (view == null || !view.isShown()) return false;
+            if (view instanceof TextView) {
+                CharSequence text = ((TextView) view).getText();
+                if (text == null || text.toString().trim().length() == 0) return false;
+                return !requireRenderedSize || (view.getWidth() > 0 && view.getHeight() > 0);
+            }
+            if (view instanceof ImageView) {
+                if (((ImageView) view).getDrawable() == null) return false;
+                return !requireRenderedSize || (view.getWidth() > 0 && view.getHeight() > 0);
+            }
+            if (view instanceof ViewGroup) {
+                ViewGroup group = (ViewGroup) view;
+                if (isComposeView(view)) {
+                    return view.getWidth() > 0 && view.getHeight() > 0;
+                }
+                for (int i = 0; i < group.getChildCount(); i++) {
+                    if (hasMeaningfulContent(group.getChildAt(i), requireRenderedSize)) return true;
                 }
                 return false;
             }
             CharSequence desc = view.getContentDescription();
-            return desc != null && desc.toString().trim().length() > 0;
+            if (desc == null || desc.toString().trim().length() == 0) return false;
+            return !requireRenderedSize || (view.getWidth() > 0 && view.getHeight() > 0);
         }
     }
 }

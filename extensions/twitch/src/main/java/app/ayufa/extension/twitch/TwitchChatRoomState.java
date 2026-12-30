@@ -1377,7 +1377,7 @@ public final class TwitchChatRoomState {
         }
 
         private static boolean hasVisiblePinnedContent(View view) {
-            if (view == null || view.getVisibility() != View.VISIBLE) return false;
+            if (view == null || !view.isShown()) return false;
             if (view instanceof TextView) {
                 if (view instanceof EditText) return false;
                 CharSequence text = ((TextView) view).getText();
@@ -1402,9 +1402,10 @@ public final class TwitchChatRoomState {
         }
 
         private static boolean hasVisibleHeaderContent(ViewGroup group) {
+            if (group == null || !group.isShown()) return false;
             for (int i = 0; i < group.getChildCount(); i++) {
                 View child = group.getChildAt(i);
-                if (child.getVisibility() != View.VISIBLE) continue;
+                if (!child.isShown()) continue;
                 if (child instanceof TextView) {
                     CharSequence t = ((TextView) child).getText();
                     if (t != null && t.toString().trim().length() > 0) return true;
