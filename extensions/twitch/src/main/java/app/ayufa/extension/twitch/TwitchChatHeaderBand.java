@@ -1,8 +1,10 @@
 package app.ayufa.extension.twitch;
 
+import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
@@ -19,12 +21,13 @@ import java.util.WeakHashMap;
  * content. Twitch's header pager view may call setVisibility(VISIBLE) on this container again, so
  * height collapsing (rather than changing visibility) keeps the band gone without fighting it.
  *
- * Twitch leaves the leaderboards header item visible with its 14dp quantity icon widgets even when
- * no leaderboard/suggestion text is bound, which shows up as an empty gray strip. A real
- * leaderboards header always contains text (contributor names, counts, or a suggestion callout),
- * so the leaderboards row only counts as content when it has a visible non-empty TextView. The
- * extension row only counts as content when real extension icon children exist (the default
- * puzzle button is ignored).
+ * Twitch sometimes leaves zero-height placeholder views (empty text rows / image widgets) inside
+ * the leaderboards pager item; those views are technically VISIBLE and would otherwise be treated
+ * as content, leaving only the item's vertical padding visible as an empty 12dp strip. To avoid
+ * that, an expanded band is only kept open when some content view actually has a positive measured
+ * height. When collapsed, the band is re-expanded only if the loose content signature changes
+ * (real leaderboard/extension content appeared), so zero-height placeholders cannot make the band
+ * oscillate between expanded and collapsed.
  */
 @SuppressWarnings("unused")
 public final class TwitchChatHeaderBand {
@@ -148,7 +151,7 @@ public final class TwitchChatHeaderBand {
                 }
             } else if (loose) {
                 // Band is collapsed: re-expand only if the loose content signature changed since
-                // the last collapse, so leftover placeholders cannot cause an expand/collapse loop.
+                // the last collapse, so zero-height placeholders cannot cause an expand/collapse loop.
                 long sig = contentSignature(leaderboards, false) ^ (contentSignature(extensions, true) * 31L);
                 if (!collapsed || !hasCollapsedSignature || sig != collapsedSignature) {
                     collapsed = false;
@@ -162,34 +165,13 @@ public final class TwitchChatHeaderBand {
         private static boolean hasLooseContent(View view, boolean extensionRow) {
             if (view == null || !view.isShown()) return false;
             if (extensionRow) return hasExtensionEntryPoints(view);
-            return hasVisibleText(view, false);
+            return hasMeaningfulContent(view, false);
         }
 
         private static boolean hasRenderedContent(View view, boolean extensionRow) {
             if (view == null || !view.isShown()) return false;
             if (extensionRow) return hasExtensionEntryPoints(view) && view.getHeight() > 0;
-            return hasVisibleText(view, true);
-        }
-
-        /**
-         * Real leaderboards always render text (contributor names/counts or a suggestion callout).
-         * Image widgets inside the leaderboards item (such as the 14dp quantity icon) can stay
-         * visible with a placeholder even when no text is bound, so images alone are not content.
-         */
-        private static boolean hasVisibleText(View view, boolean requireRenderedSize) {
-            if (view == null || !view.isShown()) return false;
-            if (view instanceof TextView) {
-                CharSequence text = ((TextView) view).getText();
-                if (text == null || text.toString().trim().length() == 0) return false;
-                return !requireRenderedSize || (view.getWidth() > 0 && view.getHeight() > 0);
-            }
-            if (view instanceof ViewGroup) {
-                ViewGroup group = (ViewGroup) view;
-                for (int i = 0; i < group.getChildCount(); i++) {
-                    if (hasVisibleText(group.getChildAt(i), requireRenderedSize)) return true;
-                }
-            }
-            return false;
+            return hasMeaningfulContent(view, true);
         }
 
         /**
@@ -217,16 +199,29 @@ public final class TwitchChatHeaderBand {
 
         private static long contentSignature(View view, boolean extensionRow) {
             long[] acc = new long[] { 17L };
-            if (extensionRow) {
-                collectExtensionSignature(view, acc);
-            } else {
-                collectTextSignature(view, acc);
-            }
+            collectSignature(view, extensionRow, acc);
             return acc[0];
         }
 
-        private static void collectTextSignature(View view, long[] acc) {
+        private static void collectSignature(View view, boolean extensionRow, long[] acc) {
             if (view == null || !view.isShown()) return;
+            if (extensionRow) {
+                if (!hasExtensionEntryPoints(view)) return;
+                try {
+                    int iconsId = view.getResources().getIdentifier(
+                            "extension_icons_container", "id", view.getContext().getPackageName());
+                    View icons = iconsId == 0 ? null : view.findViewById(iconsId);
+                    if (icons instanceof ViewGroup) {
+                        ViewGroup group = (ViewGroup) icons;
+                        acc[0] = acc[0] * 31L + group.getChildCount();
+                        for (int i = 0; i < group.getChildCount(); i++) {
+                            acc[0] = acc[0] * 31L + System.identityHashCode(group.getChildAt(i));
+                        }
+                    }
+                } catch (Throwable ignored) {
+                }
+                return;
+            }
             if (view instanceof TextView) {
                 CharSequence text = ((TextView) view).getText();
                 if (text != null && text.toString().trim().length() > 0) {
@@ -235,30 +230,62 @@ public final class TwitchChatHeaderBand {
                 }
                 return;
             }
+            if (view instanceof ImageView) {
+                Drawable drawable = ((ImageView) view).getDrawable();
+                if (drawable != null) {
+                    acc[0] = acc[0] * 31L + System.identityHashCode(view);
+                    acc[0] = acc[0] * 31L + System.identityHashCode(drawable);
+                }
+                return;
+            }
             if (view instanceof ViewGroup) {
                 ViewGroup group = (ViewGroup) view;
-                for (int i = 0; i < group.getChildCount(); i++) {
-                    collectTextSignature(group.getChildAt(i), acc);
+                if (isComposeView(view)) {
+                    if (view.getWidth() > 0 && view.getHeight() > 0) {
+                        acc[0] = acc[0] * 31L + System.identityHashCode(view);
+                    }
+                    return;
                 }
+                for (int i = 0; i < group.getChildCount(); i++) {
+                    collectSignature(group.getChildAt(i), false, acc);
+                }
+                return;
+            }
+            CharSequence desc = view.getContentDescription();
+            if (desc != null && desc.toString().trim().length() > 0) {
+                acc[0] = acc[0] * 31L + System.identityHashCode(view);
+                acc[0] = acc[0] * 31L + desc.toString().hashCode();
             }
         }
 
-        private static void collectExtensionSignature(View view, long[] acc) {
-            if (view == null || !view.isShown()) return;
-            if (!hasExtensionEntryPoints(view)) return;
-            try {
-                int iconsId = view.getResources().getIdentifier(
-                        "extension_icons_container", "id", view.getContext().getPackageName());
-                View icons = iconsId == 0 ? null : view.findViewById(iconsId);
-                if (icons instanceof ViewGroup) {
-                    ViewGroup group = (ViewGroup) icons;
-                    acc[0] = acc[0] * 31L + group.getChildCount();
-                    for (int i = 0; i < group.getChildCount(); i++) {
-                        acc[0] = acc[0] * 31L + System.identityHashCode(group.getChildAt(i));
-                    }
-                }
-            } catch (Throwable ignored) {
+        private static boolean isComposeView(View view) {
+            return view.getClass().getName().contains("Compose");
+        }
+
+        private static boolean hasMeaningfulContent(View view, boolean requireRenderedSize) {
+            if (view == null || !view.isShown()) return false;
+            if (view instanceof TextView) {
+                CharSequence text = ((TextView) view).getText();
+                if (text == null || text.toString().trim().length() == 0) return false;
+                return !requireRenderedSize || (view.getWidth() > 0 && view.getHeight() > 0);
             }
+            if (view instanceof ImageView) {
+                if (((ImageView) view).getDrawable() == null) return false;
+                return !requireRenderedSize || (view.getWidth() > 0 && view.getHeight() > 0);
+            }
+            if (view instanceof ViewGroup) {
+                ViewGroup group = (ViewGroup) view;
+                if (isComposeView(view)) {
+                    return view.getWidth() > 0 && view.getHeight() > 0;
+                }
+                for (int i = 0; i < group.getChildCount(); i++) {
+                    if (hasMeaningfulContent(group.getChildAt(i), requireRenderedSize)) return true;
+                }
+                return false;
+            }
+            CharSequence desc = view.getContentDescription();
+            if (desc == null || desc.toString().trim().length() == 0) return false;
+            return !requireRenderedSize || (view.getWidth() > 0 && view.getHeight() > 0);
         }
     }
 }
