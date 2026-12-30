@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-30T12:38:13",
-  "description": "## [4.3.0-dev.6](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.5...v4.3.0-dev.6) (2026-12-30)\n\n### 🐛 Bug Fixes\n\n* **twitch:** collapse empty chat header band even with leftover placeholder views ([50efd5e](https://github.com/Ayufa/ayufa-patches/commit/50efd5ea244cbf648ecbbf77f39c600605fbbcd2))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.6/patches-4.3.0-dev.6.mpp",
+  "created_at": "2026-12-30T16:28:06",
+  "description": "## [4.3.0-dev.7](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.6...v4.3.0-dev.7) (2026-12-30)\n\n### ✨ New Features\n\n* **twitch:** use example-only proxy placeholder and prompt to restart for restart-only settings ([915fe82](https://github.com/Ayufa/ayufa-patches/commit/915fe8253b9d7aa69fa3c8559cdea57d030934a8))\n\n### 🐛 Bug Fixes\n\n* **twitch:** hide empty paid pinned cheer band above chat ([e431fe9](https://github.com/Ayufa/ayufa-patches/commit/e431fe9cb676428e64805022dfd6f3224952f7fb))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.7/patches-4.3.0-dev.7.mpp",
   "signature_download_url": "",
-  "version": "4.3.0-dev.6"
+  "version": "4.3.0-dev.7"
 }

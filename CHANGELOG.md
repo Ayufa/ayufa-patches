@@ -1,3 +1,13 @@
+## [4.3.0-dev.7](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.6...v4.3.0-dev.7) (2026-12-30)
+
+### ✨ New Features
+
+* **twitch:** use example-only proxy placeholder and prompt to restart for restart-only settings ([915fe82](https://github.com/Ayufa/ayufa-patches/commit/915fe8253b9d7aa69fa3c8559cdea57d030934a8))
+
+### 🐛 Bug Fixes
+
+* **twitch:** hide empty paid pinned cheer band above chat ([e431fe9](https://github.com/Ayufa/ayufa-patches/commit/e431fe9cb676428e64805022dfd6f3224952f7fb))
+
 ## [4.3.0-dev.6](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.5...v4.3.0-dev.6) (2026-12-30)
 
 ### 🐛 Bug Fixes
