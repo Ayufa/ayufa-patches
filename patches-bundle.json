@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-30T11:51:59",
-  "description": "## [4.3.0-dev.5](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.4...v4.3.0-dev.5) (2026-12-30)\n\n### 🐛 Bug Fixes\n\n* **twitch:** remove bottom nav placeholder when hiding home create button ([93c45cf](https://github.com/Ayufa/ayufa-patches/commit/93c45cf72b2922009df1b8e579e041c91117f4bf))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.5/patches-4.3.0-dev.5.mpp",
+  "created_at": "2026-12-30T12:38:13",
+  "description": "## [4.3.0-dev.6](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.5...v4.3.0-dev.6) (2026-12-30)\n\n### 🐛 Bug Fixes\n\n* **twitch:** collapse empty chat header band even with leftover placeholder views ([50efd5e](https://github.com/Ayufa/ayufa-patches/commit/50efd5ea244cbf648ecbbf77f39c600605fbbcd2))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.6/patches-4.3.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "4.3.0-dev.5"
+  "version": "4.3.0-dev.6"
 }

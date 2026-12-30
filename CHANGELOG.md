@@ -1,3 +1,9 @@
+## [4.3.0-dev.6](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.5...v4.3.0-dev.6) (2026-12-30)
+
+### 🐛 Bug Fixes
+
+* **twitch:** collapse empty chat header band even with leftover placeholder views ([50efd5e](https://github.com/Ayufa/ayufa-patches/commit/50efd5ea244cbf648ecbbf77f39c600605fbbcd2))
+
 ## [4.3.0-dev.5](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.4...v4.3.0-dev.5) (2026-12-30)
 
 ### 🐛 Bug Fixes
