@@ -85,9 +85,9 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v4.3.0-dev.3](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;124 patches total
+> **[v4.3.0-dev.4](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
 <details>
-<summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;27 patches</summary>
+<summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;31 patches</summary>
 <br>
 
 **Package name:** `tv.twitch.android.app`
@@ -115,11 +115,15 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Hide Clip button](#hide-clip-button) | ライブ配信・VOD／クリップ・縦画面シアターのクリップボタンを非表示にします。 |  |
 | [Hide Share button](#hide-share-button) | プレイヤーオーバーレイ・VOD／クリップ・縦画面シアターの共有ボタンを非表示にします。 |  |
 | [Hide content classification notices](#hide-content-classification-notices) | コンテンツ分類ラベル（「一部の視聴者向け」など）や成熟したコンテンツの警告を非表示にします。 |  |
+| [Hide empty chat header band](#hide-empty-chat-header-band) | Hides the empty gray band above chat that remains when the leaderboards header has no visible content (for example with pinned/paid comments, Drops, or hidden leaderboards). |  |
 | [Hide gift & Turbo promotions](#hide-gift-turbo-promotions) | 配信画面のギフト・アップグレード・Turbo／広告なし案内などのプロモーション表示を非表示にします（Subscribe ボタンは残します）。 |  |
+| [Hide home create button](#hide-home-create-button) | Hides the center '+' create button in Twitch's bottom navigation bar on the Home screen (and its tablet navigation rail equivalent). |  |
 | [Hide leaderboards](#hide-leaderboards) | チャット上のギフト・チア・クリップのランキングを非表示にします。 |  |
+| [Highlight deleted messages](#highlight-deleted-messages) | Adds a subtle red background highlight to moderated chat messages shown by the Show deleted messages patch. |  |
 | [Hold for 2x speed](#hold-for-2x-speed) | アーカイブ動画（VOD）やクリップを長押ししている間だけ 2 倍速で再生し、指を離すと元の速度に戻します（ライブ配信はそのまま）。 |  |
 | [Ignore chat clears](#ignore-chat-clears) | チャット一括消去（CLEARCHAT）後も表示中のチャット履歴を保持します。 |  |
 | [Native player for live streams](#native-player-for-live-streams) | ライブ配信を Twitch のネイティブプレイヤーで再生するようになり、ネイティブプレイヤーの操作や各種 Twitch パッチがライブ配信でも動作します。 |  |
+| [Reveal censored messages](#reveal-censored-messages) | Shows the original text of chat messages masked by Twitch's chat filters instead of asterisks. |  |
 | [Show deleted messages](#show-deleted-messages) | モデレーションで削除されたチャットメッセージに取り消し線を付けて残します。 |  |
 | [Show exact counts](#show-exact-counts) | 「24.2K」のような省略表記ではなく「24,213」のように正確な視聴者数・フォロワー数を表示します。 |  |
 | [Show reload stream button](#show-reload-stream-button) | プレイヤーのスピーカー（ミュート）ボタンの横にリロードボタンを表示し、ワンタップで配信・VOD を再読み込みできるようにします。 |  |

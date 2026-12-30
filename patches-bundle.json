@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-28T12:57:01",
-  "description": "## [4.3.0-dev.3](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.2...v4.3.0-dev.3) (2026-12-28)\n\n### 🐛 Bug Fixes\n\n* **twitch:** restore slow mode notice and hide all native restriction labels ([da381f1](https://github.com/Ayufa/ayufa-patches/commit/da381f1b7888e006e5f83d1b7123dc4300b91bb9))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.3/patches-4.3.0-dev.3.mpp",
+  "created_at": "2026-12-30T09:55:33",
+  "description": "## [4.3.0-dev.4](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.3...v4.3.0-dev.4) (2026-12-30)\n\n### ✨ New Features\n\n* **twitch:** add reveal censored, highlight deleted, hide empty band and create button ([55141b2](https://github.com/Ayufa/ayufa-patches/commit/55141b21a55af8ad3d8629aeec9a9d2168b3b38a))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.4/patches-4.3.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "4.3.0-dev.3"
+  "version": "4.3.0-dev.4"
 }

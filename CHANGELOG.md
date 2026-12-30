@@ -1,3 +1,9 @@
+## [4.3.0-dev.4](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.3...v4.3.0-dev.4) (2026-12-30)
+
+### ✨ New Features
+
+* **twitch:** add reveal censored, highlight deleted, hide empty band and create button ([55141b2](https://github.com/Ayufa/ayufa-patches/commit/55141b21a55af8ad3d8629aeec9a9d2168b3b38a))
+
 ## [4.3.0-dev.3](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.2...v4.3.0-dev.3) (2026-12-28)
 
 ### 🐛 Bug Fixes
