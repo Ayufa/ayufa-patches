@@ -1356,28 +1356,39 @@ public final class TwitchChatRoomState {
         private void collapseEmptyPaidPinnedBand(View paidPinnedContainer) {
             if (!(paidPinnedContainer instanceof ViewGroup)) return;
             ViewGroup paidPinned = (ViewGroup) paidPinnedContainer;
-            boolean hasContent = hasVisiblePinnedContent(paidPinned);
-            ViewGroup.LayoutParams lp = paidPinned.getLayoutParams();
-            if (lp == null) return;
-
+            // Ignore the container's own visibility here: this method is what hides it.
+            boolean hasContent = hasVisiblePinnedContent(paidPinned, true);
             if (!hasContent) {
-                if (lp.height != 0) {
-                    savedPaidPinnedHeight = lp.height;
+                // The paid-pinned container has layout_height=0dp with weight=1, so collapsing its
+                // height does nothing. Twitch keeps the inner pinned_cheer carousel visible with an
+                // empty RecyclerView (6dp vertical margins + background_base), which draws a 12dp
+                // gray band above chat while Drops highlights or pinned cheer state are active.
+                // Hide the whole container while it has no real content and restore it when content
+                // arrives.
+                if (paidPinned.getVisibility() != View.GONE) {
+                    paidPinned.setVisibility(View.GONE);
                     paidPinnedCollapsed = true;
-                    lp.height = 0;
-                    paidPinned.setLayoutParams(lp);
                 }
             } else if (paidPinnedCollapsed) {
                 paidPinnedCollapsed = false;
-                if (lp.height == 0) {
-                    lp.height = savedPaidPinnedHeight;
-                    paidPinned.setLayoutParams(lp);
+                if (paidPinned.getVisibility() == View.GONE) {
+                    paidPinned.setVisibility(View.VISIBLE);
                 }
             }
         }
 
         private static boolean hasVisiblePinnedContent(View view) {
-            if (view == null || !view.isShown()) return false;
+            return hasVisiblePinnedContent(view, true);
+        }
+
+        private static boolean hasVisiblePinnedContent(View view, boolean isRoot) {
+            if (view == null) return false;
+            // Normally respect every view's own visibility (a hidden subtree never counts as
+            // content). The paid-pinned root is the one exception: collapseEmptyPaidPinnedBand
+            // hides that container itself, so when checking it we ignore only the root's own
+            // visibility and still walk its descendants (Twitch sets visibility on the inner
+            // pinned_cheer root, which keeps hiding/showing correctly).
+            if (!isRoot && view.getVisibility() != View.VISIBLE) return false;
             if (view instanceof TextView) {
                 if (view instanceof EditText) return false;
                 CharSequence text = ((TextView) view).getText();
@@ -1393,7 +1404,7 @@ public final class TwitchChatRoomState {
                     return true;
                 }
                 for (int i = 0; i < group.getChildCount(); i++) {
-                    if (hasVisiblePinnedContent(group.getChildAt(i))) return true;
+                    if (hasVisiblePinnedContent(group.getChildAt(i), false)) return true;
                 }
                 return false;
             }
