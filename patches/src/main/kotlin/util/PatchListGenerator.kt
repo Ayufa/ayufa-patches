@@ -40,7 +40,10 @@ fun main() {
 private fun generatePatchList(version: String, patches: Set<Patch>) {
     val listJson = File("../patches-list.json")
 
-    val patchesMap = patches.sortedBy { it.name }.map { patch ->
+    // Keep the flagship Twitch patch first in patches-list.json (and site/README listings).
+    val patchesMap = patches.sortedWith(
+        compareBy<Patch>({ it.name != "Turbo playlist proxy" }, { it.name }),
+    ).map { patch ->
         JsonPatch(
             name = patch.name!!,
             description = patch.description,
