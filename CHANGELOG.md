@@ -1,3 +1,9 @@
+## [4.3.0-dev.8](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.7...v4.3.0-dev.8) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* compile kakaotalk extension with SDK 37 for hiddenapibypass 6.2 ([bfddd19](https://github.com/Ayufa/ayufa-patches/commit/bfddd193a837460148ec1aa33a1afb486d45b5c6))
+
 ## [4.3.0-dev.7](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.6...v4.3.0-dev.7) (2026-12-30)
 
 ### ✨ New Features
