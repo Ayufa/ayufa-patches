@@ -1,3 +1,9 @@
+## [4.3.0-dev.9](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.8...v4.3.0-dev.9) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* compile patches with JVM 17 for jelf 0.12.0 ([6eb9d3a](https://github.com/Ayufa/ayufa-patches/commit/6eb9d3af14afc2365824f650dd916a343c290c42))
+
 ## [4.3.0-dev.8](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.7...v4.3.0-dev.8) (2027-01-01)
 
 ### 🐛 Bug Fixes

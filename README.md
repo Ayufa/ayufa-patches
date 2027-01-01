@@ -84,7 +84,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v4.3.0-dev.8](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.8)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
+> **[v4.3.0-dev.9](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.9)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
 <details>
 <summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;31 patches</summary>
 <br>

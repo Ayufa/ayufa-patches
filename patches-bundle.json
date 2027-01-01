@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-01T06:49:53",
-  "description": "## [4.3.0-dev.8](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.7...v4.3.0-dev.8) (2027-01-01)\n\n### 🐛 Bug Fixes\n\n* compile kakaotalk extension with SDK 37 for hiddenapibypass 6.2 ([bfddd19](https://github.com/Ayufa/ayufa-patches/commit/bfddd193a837460148ec1aa33a1afb486d45b5c6))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.8/patches-4.3.0-dev.8.mpp",
+  "created_at": "2027-01-01T06:53:10",
+  "description": "## [4.3.0-dev.9](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.8...v4.3.0-dev.9) (2027-01-01)\n\n### 🐛 Bug Fixes\n\n* compile patches with JVM 17 for jelf 0.12.0 ([6eb9d3a](https://github.com/Ayufa/ayufa-patches/commit/6eb9d3af14afc2365824f650dd916a343c290c42))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.9/patches-4.3.0-dev.9.mpp",
   "signature_download_url": "",
-  "version": "4.3.0-dev.8"
+  "version": "4.3.0-dev.9"
 }
