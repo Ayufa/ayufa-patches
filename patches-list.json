@@ -1,7 +1,46 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "4.3.1",
+  "version": "4.4.0-dev.1",
   "patches": [
+    {
+      "name": "Turbo playlist proxy",
+      "description": "Blocks live ads on-device without an external server. Hides ads at full quality when possible and falls back to a 360p relay. An optional self-hosted proxy server can be used instead.",
+      "default": true,
+      "category": "Turbo",
+      "compatiblePackages": [
+        {
+          "packageName": "tv.twitch.android.app",
+          "name": "Twitch",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#9146FF",
+          "signatures": [
+            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
+          ],
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "32.5.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "serverUrl",
+          "title": "Turbo Proxy Server URL",
+          "description": "Optional URL of your own Turbo proxy server. Leave empty (default) to block ads on-device. Can also be changed anytime in Ayufa Settings.",
+          "required": false,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "",
+          "values": null
+        }
+      ]
+    },
     {
       "name": "7TV emotes",
       "description": "Shows 7TV global and channel emotes as images in live chat.",
@@ -3419,45 +3458,6 @@
         }
       ],
       "options": []
-    },
-    {
-      "name": "Turbo playlist proxy",
-      "description": "Blocks live ads on-device without an external server. Hides ads at full quality when possible and falls back to a 360p relay. An optional self-hosted proxy server can be used instead.",
-      "default": true,
-      "category": "Turbo",
-      "compatiblePackages": [
-        {
-          "packageName": "tv.twitch.android.app",
-          "name": "Twitch",
-          "description": null,
-          "apkFileType": "APKM",
-          "appIconColor": "#9146FF",
-          "signatures": [
-            "1338f9b049893cc70b78432a177582f90bd4bc6296ea4ed35bcc7df59687ac53"
-          ],
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "32.5.0",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": 32,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "serverUrl",
-          "title": "Turbo Proxy Server URL",
-          "description": "Optional URL of your own Turbo proxy server. Leave empty (default) to block ads on-device. Can also be changed anytime in Ayufa Settings.",
-          "required": false,
-          "type": "java.lang.String (Kotlin reflection is not available)",
-          "default": "",
-          "values": null
-        }
-      ]
     },
     {
       "name": "VIPを偽装",

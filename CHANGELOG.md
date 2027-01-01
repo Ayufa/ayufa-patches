@@ -1,3 +1,9 @@
+## [4.4.0-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.3.1...v4.4.0-dev.1) (2027-01-01)
+
+### ✨ New Features
+
+* **twitch:** show Turbo playlist proxy first in patch lists ([1363273](https://github.com/Ayufa/ayufa-patches/commit/13632735d1b92a9394591aa0df03a53aba60d304))
+
 ## [4.3.1](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0...v4.3.1) (2027-01-01)
 
 ### 🐛 Bug Fixes

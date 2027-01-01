@@ -84,7 +84,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v4.3.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
+> **[v4.4.0-dev.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.4.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
 <details>
 <summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;31 patches</summary>
 <br>
@@ -98,6 +98,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
+| [Turbo playlist proxy](#turbo-playlist-proxy) | Blocks live ads on-device without an external server. Hides ads at full quality when possible and falls back to a 360p relay. An optional self-hosted proxy server can be used instead. | • Turbo Proxy Server URL |
 | [7TV emotes](#7tv-emotes) | Shows 7TV global and channel emotes as images in live chat. |  |
 | [Auto fallback relay](#auto-fallback-relay) | Switches to the built-in on-device relay when your proxy server is unavailable, and switches back once it recovers. |  |
 | [Auto-claim Drops](#auto-claim-drops) | Automatically claims eligible Drops from channel notifications. |  |
@@ -128,7 +129,6 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 | [Show reload stream button](#show-reload-stream-button) | Adds a reload button next to the mute button to refresh live streams and VODs with one tap. |  |
 | [Startup tab](#startup-tab) | Lets you choose which screen opens when launching Twitch (Home, Browse, Following, or Activity). | • Startup Tab |
 | [Suppress player tooltips](#suppress-player-tooltips) | Hides recurring player tap tooltips and onboarding hints. |  |
-| [Turbo playlist proxy](#turbo-playlist-proxy) | Blocks live ads on-device without an external server. Hides ads at full quality when possible and falls back to a 360p relay. An optional self-hosted proxy server can be used instead. | • Turbo Proxy Server URL |
 
 </details>
 

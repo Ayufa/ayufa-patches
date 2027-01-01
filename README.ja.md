@@ -84,7 +84,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 ## パッチ一覧
 
 <!-- PATCHES_START -->
-> **[v4.3.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
+> **[v4.4.0-dev.1](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.4.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
 <details>
 <summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;31 patches</summary>
 <br>
@@ -98,6 +98,7 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
+| [Turbo playlist proxy](#turbo-playlist-proxy) | 端末内だけでライブ配信の広告を回避します。通常は画質を落とさずに広告部分だけ差し替え、うまくいかないときは 360p の予備リレーに切り替えます。自前のプロキシサーバーを使う設定も可能です。 | • Turbo Proxy Server URL |
 | [7TV emotes](#7tv-emotes) | 7TV のグローバルエモートと視聴中チャンネルのエモート名を、ライブチャット内で画像に置き換えて表示します。 |  |
 | [Auto fallback relay](#auto-fallback-relay) | プライマリのプロキシサーバーが使えないとき、端末内の予備リレーへ自動で切り替えます。サーバーが復旧すると自動で戻ります。 |  |
 | [Auto-claim Drops](#auto-claim-drops) | チャンネル通知に受け取り可能な Drops が表示されたら自動で受け取ります。 |  |
@@ -128,7 +129,6 @@ Morphe 向けの個人パッチ集です。広告を消したり、細かい使�
 | [Show reload stream button](#show-reload-stream-button) | プレイヤーのミュートボタンの横にリロードボタンを追加し、ワンタップで配信や VOD を再読み込みできるようにします。 |  |
 | [Startup tab](#startup-tab) | Twitch を起動したときに最初に開く画面（ホーム／ブラウズ／フォロー中／アクティビティ）を選べます。 | • Startup Tab |
 | [Suppress player tooltips](#suppress-player-tooltips) | プレイヤーをタップしたときに出るツールチップやヒントを非表示にします。 |  |
-| [Turbo playlist proxy](#turbo-playlist-proxy) | 端末内だけでライブ配信の広告を回避します。通常は画質を落とさずに広告部分だけ差し替え、うまくいかないときは 360p の予備リレーに切り替えます。自前のプロキシサーバーを使う設定も可能です。 | • Turbo Proxy Server URL |
 
 </details>
 

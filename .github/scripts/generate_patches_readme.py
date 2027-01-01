@@ -138,7 +138,7 @@ def patches_table(patches, package_name=None):
         "| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |",
         "|----------|----------------|-----------|",
     ]
-    for p in sorted(patches, key=lambda x: x["name"]):
+    for p in sorted(patches, key=lambda x: (x["name"] != "Turbo playlist proxy", x["name"])):
         a = anchor(p["name"])
         options = p.get("options") or []
         if options:
