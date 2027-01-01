@@ -1,3 +1,9 @@
+## [4.3.0-dev.10](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.9...v4.3.0-dev.10) (2027-01-01)
+
+### 🚀 Updated App Support
+
+* **transit:** support Yahoo! Transit 8.6.2 ([d6a25d2](https://github.com/Ayufa/ayufa-patches/commit/d6a25d2811589b73f899712ac9311f1cf078da24))
+
 ## [4.3.0-dev.9](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.8...v4.3.0-dev.9) (2027-01-01)
 
 ### 🐛 Bug Fixes

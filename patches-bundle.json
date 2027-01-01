@@ -1,7 +1,7 @@
 {
-  "created_at": "2027-01-01T06:53:10",
-  "description": "## [4.3.0-dev.9](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.8...v4.3.0-dev.9) (2027-01-01)\n\n### 🐛 Bug Fixes\n\n* compile patches with JVM 17 for jelf 0.12.0 ([6eb9d3a](https://github.com/Ayufa/ayufa-patches/commit/6eb9d3af14afc2365824f650dd916a343c290c42))",
-  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.9/patches-4.3.0-dev.9.mpp",
+  "created_at": "2027-01-01T13:30:01",
+  "description": "## [4.3.0-dev.10](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0-dev.9...v4.3.0-dev.10) (2027-01-01)\n\n### 🚀 Updated App Support\n\n* **transit:** support Yahoo! Transit 8.6.2 ([d6a25d2](https://github.com/Ayufa/ayufa-patches/commit/d6a25d2811589b73f899712ac9311f1cf078da24))",
+  "download_url": "https://github.com/Ayufa/ayufa-patches/releases/download/v4.3.0-dev.10/patches-4.3.0-dev.10.mpp",
   "signature_download_url": "",
-  "version": "4.3.0-dev.9"
+  "version": "4.3.0-dev.10"
 }
