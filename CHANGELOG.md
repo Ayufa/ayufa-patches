@@ -1,3 +1,14 @@
+## [4.3.1](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0...v4.3.1) (2027-01-01)
+
+### 🐛 Bug Fixes
+
+* compile kakaotalk extension with SDK 37 for hiddenapibypass 6.2 ([bfddd19](https://github.com/Ayufa/ayufa-patches/commit/bfddd193a837460148ec1aa33a1afb486d45b5c6))
+* compile patches with JVM 17 for jelf 0.12.0 ([6eb9d3a](https://github.com/Ayufa/ayufa-patches/commit/6eb9d3af14afc2365824f650dd916a343c290c42))
+
+### 🚀 Updated App Support
+
+* **transit:** support Yahoo! Transit 8.6.2 ([d6a25d2](https://github.com/Ayufa/ayufa-patches/commit/d6a25d2811589b73f899712ac9311f1cf078da24))
+
 ## [4.3.0](https://github.com/Ayufa/ayufa-patches/compare/v4.2.0...v4.3.0) (2026-12-30)
 
 ### ✨ New Features
