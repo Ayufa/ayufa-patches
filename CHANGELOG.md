@@ -1,4 +1,4 @@
-## [4.3.1-dev.1](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0...v4.3.1-dev.1) (2027-01-01)
+## [4.3.1](https://github.com/Ayufa/ayufa-patches/compare/v4.3.0...v4.3.1) (2027-01-01)
 
 ### 🐛 Bug Fixes
 
