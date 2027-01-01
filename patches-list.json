@@ -3710,7 +3710,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "8.5.8",
+              "version": "8.6.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 26,
@@ -3856,7 +3856,7 @@
           "formFactor": "MOBILE",
           "targets": [
             {
-              "version": "8.5.8",
+              "version": "8.6.2",
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": 26,
