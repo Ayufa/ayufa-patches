@@ -46,7 +46,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 | **Simeji** | `24.0.1` | 15 |
 | **Kakao Talk** | `26.10.1` | 79 |
 | **Twitch** | `32.5.0` | 31 |
-| **Yahoo! Transit** | `8.5.8` | 2 |
+| **Yahoo! Transit** | `8.6.2` | 2 |
 
 <sub>Also includes 1 universal patch (Disable Sentry telemetry).</sub>
 
@@ -70,7 +70,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 - Chat restriction notices (followers-only, slow mode, etc.) appear above the chat input when you open a stream and slide into the input bar after a while. Tap the info icon for details. Twitch's native restriction labels are hidden to avoid duplicates.
 - Also adds 7TV emotes, deleted message highlighting, revealing censored messages, hiding the empty gray band above chat, and hiding the Home "+" button (all toggleable in Ayufa Settings).
 
-**Yahoo! Transit (`8.5.8`)**
+**Yahoo! Transit (`8.6.2`)**
 - Removes banner/native ads, full-screen overlay ads, and the LY linkage modal. Video ads are out of scope (distributed as split APKs).
 
 <p align="center">
@@ -84,7 +84,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 ## Patches
 
 <!-- PATCHES_START -->
-> **[v4.3.0](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
+> **[v4.3.0-dev.10](https://github.com/Ayufa/ayufa-patches/releases/tag/v4.3.0-dev.10)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;128 patches total
 <details>
 <summary>📦 Twitch&nbsp;&nbsp;•&nbsp;&nbsp;31 patches</summary>
 <br>
@@ -266,7 +266,7 @@ A personal Morphe patch collection — ad removal and small quality-of-life twea
 
 **🎯 Supported versions:**
 
-| 8.5.8 |
+| 8.6.2 |
 | :---: |
 
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
